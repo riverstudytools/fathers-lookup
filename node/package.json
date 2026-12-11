@@ -14,5 +14,6 @@
   },
   "bin": {
     "fathers-mcp": "mcp-server.js"
-  }
+  },
+  "license": "MIT-0"
 }

@@ -19,7 +19,14 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 
 ## Usage
 
-`fathers.sqlite` and `texts/` are not in Git. To build from a fresh clone:
+`fathers.sqlite` and `texts/` are not in Git. The prebuilt database is attached to each GitHub release:
+
+```sh
+gh release download --repo riverstudytools/fathers-lookup --pattern 'fathers.sqlite.gz*'
+sha256sum -c fathers.sqlite.gz.sha256 && gunzip fathers.sqlite.gz
+```
+
+To build it yourself from a fresh clone:
 
 ```sh
 ./fetch_texts.sh                      # CCEL's XML and PDF for ANF 1–9, and the PDF text for the page check
@@ -225,3 +232,7 @@ The Gospel and Apocalypse of Peter, the Diatessaron, the Vision of Paul and othe
 
 - Editors' introductions to each piece are editorial.
 - The Diatessaron's "Section" divisions are its chapters and its bracketed verse numbers its sections (`Diatessaron 6.3`); the Testament of Abraham's two versions are books (`Test. Abr. 2.5`); Aristides' Syriac *Apology* is the default (`Aristides 2`), the Greek is `Aristides, Apol. Gr. 1`.
+
+## License
+
+The code and data files in this repository are released under [MIT-0](LICENSE) (no attribution required). The ANF translation (1885–1896) is in the public domain; the text in `fathers.sqlite` comes from the Christian Classics Ethereal Library's ThML edition (https://ccel.org), whose own terms apply to its files.
