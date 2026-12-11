@@ -1,0 +1,17 @@
+{
+  "id": "fathers",
+  "name": "Church Fathers (ANF)",
+  "version": "0.0.0",
+  "riverApi": 1,
+  "description": "The Ante-Nicene Fathers (ANF 1–9): where the Fathers cite the passage in view, reference lookup, full-text search and quotation checking, with the printed page and CCEL's page scan for every result.",
+  "license": "Code MIT-0; ANF translation public domain (text from CCEL)",
+  "homepage": "https://github.com/riverstudytools/fathers-lookup",
+  "server": "server.js",
+  "ui": "ui.js",
+  "style": "ui.css",
+  "databases": { "main": "fathers.sqlite" },
+  "limits": { "memoryMB": 256 },
+  "contributes": {
+    "sidebarPanes": [ { "id": "fathers", "label": "Fathers", "title": "Church Fathers" } ]
+  }
+}

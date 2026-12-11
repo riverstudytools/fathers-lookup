@@ -12,7 +12,9 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9 and an end-to-end MCP test (`npm test`, 202 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, an end-to-end MCP test and the River module tests (`npm test`, 207 tests). |
+| `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
+| `build_river_module.sh` | Packs `river/`, the query module, `links.json` and `fathers.sqlite` into `dist/fathers/` and `dist/fathers-river-module.tar.gz`. |
 | `texts/` | CCEL source files per volume (`anfNN.xml`, `anfNN.pdf`, and the `anfNN.txt` made from the PDF for the page check). Not in Git: `fetch_texts.sh` downloads them. |
 | `fetch_texts.sh` | Downloads `texts/` from CCEL. |
 | `links.json` | Where text links point: CCEL now, earlychristianbible.org once the Fathers addition is live. |
@@ -96,7 +98,31 @@ Latin and English titles and their abbreviations (`Adv. Haer.`, `Haer.`, `AH`, `
 - One author's work printed in two volumes (1 Clement in ANF 1 and, newly translated, ANF 9; 2 Clement in ANF 7 and 9): the earlier volume answers, with a note naming the other; a passage it lacks (`1 Clem. 60`, which ANF 1 numbers only to 59) comes from the later; a claimed page `(ANF 9:230)` picks its volume.
 - Works outside ANF (Augustine, the Cappadocians…) are refused rather than matched to an imported title with a similar abbreviation.
 
-### Using it in River Bible
+### River Bible module
+
+`./build_river_module.sh` builds the module River installs:
+
+- `dist/fathers/` is the module folder.
+- `dist/fathers-river-module.tar.gz` is the package (about 32 MB), with a `.sha256` beside it.
+
+It needs `fathers.sqlite`. The module's version comes from `node/package.json`.
+
+To install the module:
+
+- **Desktop:** Settings ▸ Modules ▸ Install from File… takes the package. If the package and its `.sha256` are attached to a GitHub release, Install from Address takes `https://github.com/riverstudytools/fathers-lookup/releases/latest/download/fathers-river-module.tar.gz`, and Check for Update then finds later releases.
+- **Website:** `./build_river_module.sh --install /path/to/river-bible/modules`, then restart River.
+
+The pane follows the passage in view. It lists every place in ANF 1–9 that cites it, grouped by verse when a range or chapter is open, and uses River's standard numbering, so an LXX psalm finds the English one. "Direct citations only" leaves out "compare" notes and editors' remarks. The other tabs:
+
+- **Reference** looks up `AH 3.3.2`, `Diognetus 5` or `ANF 1:415`. With nothing typed, it lists the works.
+- **Search** searches the full text.
+- **Quote** checks whether a quotation is really in ANF.
+
+Every result links to the passage and to CCEL's scan of the printed page. Authorship cautions are shown where they apply.
+
+The server ops (`forPassage`, `resolve`, `search`, `verify`, `listWorks`) are in `river/server.js`. `npm test` runs them with only what River's sandbox provides. To also load the built module through River's real sandbox, run `./build_river_module.sh --no-archive`, then `RIVER_DIR=/path/to/river-bible npm test`.
+
+### Using the query module directly
 
 ```js
 db.exec("ATTACH 'fathers.sqlite' AS fathers");

@@ -8,3 +8,5 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+# built by build_river_module.sh
+dist/

@@ -1,0 +1,53 @@
+/* River Bible module: the "Fathers" pane. River's theme variables and river-* classes come from the frame. */
+
+.f-tabs { display: flex; gap: 3px; margin: 0 0 8px; }
+.f-tab { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 0.86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.f-form { margin: 0 0 8px; }
+.f-form:empty { display: none; }
+.f-row { display: flex; gap: 5px; align-items: center; margin: 0 0 5px; }
+.f-row .river-input { flex: 1 1 auto; min-width: 0; }
+.f-right { justify-content: flex-end; }
+.f-go { flex: 0 0 auto; }
+.f-quote { resize: vertical; min-height: 5em; margin: 0 0 5px; line-height: 1.45; }
+.f-check { display: flex; align-items: center; gap: 4px; font-size: 0.88em; color: var(--dim-fg); cursor: pointer; user-select: none; }
+.f-check input { margin: 0; accent-color: var(--accent); }
+
+.f-passage-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.f-passage-label { font-weight: 600; }
+
+.f-summary { margin: 2px 2px 8px; font-size: 0.9em; }
+.f-loading { padding: 30px 0; text-align: center; }
+.f-error { margin: 0 0 8px; padding: 8px 10px; border-radius: var(--radius-card); border: 1px solid var(--red-letter, #c0392b); color: var(--fg); font-size: 0.92em; }
+.f-center { text-align: center; margin: 10px 0; }
+.f-small { font-size: 0.86em; }
+.f-notes { font-size: 0.86em; margin: 0 2px 8px; }
+.f-notes p { margin: 0 0 4px; }
+
+.f-verse { margin: 12px 2px 5px; font-size: 0.82em; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--dim-fg); }
+.f-verse:first-of-type { margin-top: 4px; }
+
+.f-card { overflow-wrap: anywhere; }
+.f-click { cursor: pointer; }
+.f-click:hover { border-color: var(--accent); }
+.f-cite { font-weight: 600; font-size: 0.93em; line-height: 1.35; }
+.f-text { margin: 5px 0 0; font-size: 1.02em; line-height: 1.55; white-space: pre-line; }
+.f-text mark, .f-card mark { background: var(--hit-bg, var(--accent-bg-soft)); color: inherit; border-radius: 2px; padding: 0 1px; }
+.f-meta { margin: 5px 0 0; font-size: 0.85em; }
+.f-links { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; font-size: 0.86em; }
+
+.f-tag { display: inline-block; margin: 0 4px 0 0; padding: 0 6px; border-radius: 99px; background: var(--subtle-bg); color: var(--dim-fg); font-size: 0.78rem; font-weight: 500; line-height: 1.6; vertical-align: 1px; white-space: nowrap; }
+.f-rel-inline, .f-rel-reference { background: var(--accent-bg-soft, var(--subtle-bg)); color: var(--accent); }
+.f-tag-warn { color: var(--red-letter, #b3412e); }
+
+.f-caution, .f-note { margin: 6px 0 0; font-size: 0.86em; }
+.f-caution summary { color: var(--red-letter, #b3412e); cursor: pointer; }
+.f-note summary { color: var(--dim-fg); cursor: pointer; }
+.f-caution > div, .f-note > div { margin: 4px 0 0 14px; }
+
+.f-verdict { margin: 0 0 8px; padding: 9px 11px; border-radius: var(--radius-card); border: 1px solid var(--card-border); background: var(--view-bg); }
+.f-verdict .f-small { margin-top: 3px; color: var(--dim-fg); }
+.f-status-exact { border-color: var(--accent); }
+.f-status-exact strong { color: var(--accent); }
+.f-status-loose strong, .f-status-not_found strong { color: var(--red-letter, #b3412e); }
+.f-chapter { font-size: 0.93em; line-height: 1.4; }
