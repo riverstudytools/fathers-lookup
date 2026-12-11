@@ -15,6 +15,7 @@
  *   f.search('apostolical tradition', { author: 'Irenaeus' })
  *   f.verify('it is a matter of necessity that every Church should agree with this Church')
  *   f.scripture('John 1:14', { directOnly: true })
+ *   f.scriptureByKey('JHN', 1014, 1014, { byVerse: true })   // River Bible's form
  *
  * Every result carries the printed page(s), a link to CCEL's scan of each page, and a link to
  * the passage on the configured site (CCEL or earlychristianbible.org; see links.json).
@@ -829,11 +830,38 @@ class Fathers {
   /**
    * Every spot where a Bible passage is cited, quoted or alluded to.
    * @param opts.directOnly  only the Father's own citations and footnotes that simply give the reference
+   * @param opts.limit       most citations to return (default 200)
    */
   scripture(passage, opts = {}) {
     const b = parseBibleRef(passage);
     if (!b) return { error: `could not read the Bible reference '${passage}'` };
     if (b.lo > b.hi) return { error: `${passage}: the range runs backwards` };
+    const r = this.scriptureByKey(b.book, b.lo, b.hi, opts);
+    const out = { passage, count: r.count };
+    if (r.truncated) out.truncated = true;
+    out.citations = r.citations;
+    out.notes = ['Only passages the ANF translators/editors footnoted (or CCEL tagged) are indexed; ' +
+                 'an unfootnoted allusion will not appear. relation: inline = the Father names the passage himself; ' +
+                 'reference = a footnote gives it at that spot; compare = a "Comp./cf." note; other = mentioned in an editorial remark.'];
+    out.link_note = this.targetWarning || undefined;
+    return out;
+  }
+
+  /**
+   * scripture() for a passage already given as a USFM book code and chapter*1000+verse bounds
+   * (verse 0 = a whole-chapter reference) — what River Bible's module sends. A citation is
+   * returned when its range overlaps lo..hi, so whole-chapter and range references are found
+   * from any verse inside them.
+   * @param opts.directOnly  as for scripture()
+   * @param opts.limit       most citations to return (default 200, at most 3000)
+   * @param opts.byVerse     order by the cited verse first, then by volume and page
+   * @returns { count, truncated, citations }; each citation also carries start_key/end_key
+   *          (the range it cites) and author/work.
+   */
+  scriptureByKey(usfm, lo, hi, opts = {}) {
+    if (typeof usfm !== 'string' || !/^[1-4A-Z][A-Z0-9]{2}$/.test(usfm)) return { error: `'${usfm}' is not a USFM book code` };
+    lo = Math.trunc(Number(lo)); hi = Math.trunc(Number(hi));
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { error: 'lo and hi must be chapter*1000+verse numbers' };
     let sql = `SELECT r.*, c.vol_id, c.div_id, c.para_id, c.book, c.chapter, c.section, c.kind AS para_kind,
                       c.recension, c.work_id, n.note_id, n.text AS note_text, w.author, w.title, w.slug
                FROM {p}scripture_refs r
@@ -843,13 +871,21 @@ class Fathers {
                JOIN {p}volumes v ON v.vol_id = c.vol_id
                WHERE r.usfm_book = ? AND r.start_key <= ? AND r.end_key >= ?`;
     if (opts.directOnly) sql += " AND (r.source = 'text' OR r.relation = 'reference')";
-    sql += ' ORDER BY v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?';
-    const rows = this.q(sql).all(b.book, b.hi, b.lo, opts.limit || 200);
-    const citations = rows.map((r) => {
+    sql += opts.byVerse
+      ? ' ORDER BY r.start_key, r.end_key, v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?'
+      : ' ORDER BY v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?';
+    const limit = Math.min(Math.max(1, Math.trunc(Number(opts.limit)) || 200), 3000);
+    const rows = this.q(sql).all(usfm, hi, lo, limit + 1);
+    const truncated = rows.length > limit;
+    const citations = rows.slice(0, limit).map((r) => {
       const loc = this.locLabel(r);
       const item = {
         citation: `${r.author}, ${r.title}${loc ? ' ' + loc : ''} (${this.volLabel(r.vol_id)}:${r.anchor_page})`,
+        author: r.author,
+        work: r.title,
         scripture_as_printed: r.label,
+        start_key: r.start_key,
+        end_key: r.end_key,
         relation: r.source === 'text' ? 'inline' : r.relation,
         where: r.source === 'text' ? "in the Father's text" : `footnote ${r.note_id}`,
         cited_text: r.cited_text,
@@ -863,15 +899,7 @@ class Fathers {
       if (r.source === 'note' && r.relation !== 'reference') item.note_text = r.note_text;
       return item;
     });
-    return {
-      passage,
-      count: citations.length,
-      citations,
-      notes: ['Only passages the ANF translators/editors footnoted (or CCEL tagged) are indexed; ' +
-              'an unfootnoted allusion will not appear. relation: inline = the Father names the passage himself; ' +
-              'reference = a footnote gives it at that spot; compare = a "Comp./cf." note; other = mentioned in an editorial remark.'],
-      link_note: this.targetWarning || undefined,
-    };
+    return { count: citations.length, truncated, citations };
   }
 
   // ---------------------------------------------------------------- catalogue
