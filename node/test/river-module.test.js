@@ -103,21 +103,22 @@ test('scriptureByKey agrees with scripture()', { skip: !haveDb && 'no fathers.sq
 // requires run in QuickJS, with nothing but the packed files and a read-only database.
 const RIVER_DIR = process.env.RIVER_DIR;
 const DIST = path.join(ROOT, 'dist');
-test('dist/fathers runs in River\'s sandbox', {
+test('dist/fathers runs in River\'s sandbox, in a process of its own', {
   skip: !RIVER_DIR ? 'set RIVER_DIR to a river-bible checkout to run' :
         !fs.existsSync(path.join(DIST, 'fathers', 'manifest.json')) ? 'run ../build_river_module.sh --no-archive first' : false,
 }, async () => {
   const { createModuleHost } = require(path.join(path.resolve(RIVER_DIR), 'module-host.js'));
   const quiet = { log() {}, warn() {}, error() {} };
-  const host = await createModuleHost({ dirs: [DIST], Database, log: quiet });
+  const host = await createModuleHost({ dirs: [DIST], log: quiet });   // its own process, as in River
   try {
-    assert.deepEqual(host.problems, []);
+    for (let i = 0; i < 200 && host.list()[0].status === 'starting'; i++) await new Promise((r) => setTimeout(r, 50));
     const [m] = host.list();
     assert.equal(m.id, 'fathers');
+    assert.equal(m.status, 'ready', m.error);
     assert.equal(m.version, require('../package.json').version);
-    const r = host.call('fathers', 'forPassage', { usfm: 'PSA', chapter: 22, fromVerse: 1, toVerse: 1 });
+    const r = await host.call('fathers', 'forPassage', { usfm: 'PSA', chapter: 22, fromVerse: 1, toVerse: 1 });
     assert.ok(r.count > 0);
-    assert.equal(host.call('fathers', 'verify', { quote: 'it is a matter of necessity that every Church should agree with this Church' }).status, 'exact');
+    assert.equal((await host.call('fathers', 'verify', { quote: 'it is a matter of necessity that every Church should agree with this Church' })).status, 'exact');
     const ui = host.getUi('fathers');
     assert.match(ui.script, /river\.onContext/);
   } finally {
