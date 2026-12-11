@@ -3,18 +3,21 @@
 // results that open them. Runs in River's sandbox like server.js (no Node APIs). See River's
 // modules/README.md, "Documents" and "Search", for the shapes returned here.
 //
-// A document is one CCEL division of a volume: a chapter, a letter, an introduction, or (for a
-// division that only holds others, such as a book of Against Heresies) its table of contents.
-// Its reference is '<vol_id>/<div_id>', with '#<para_id>' or '#<para_id>~<para_id>' for the
-// paragraph(s) to show first:
+// A document is one CCEL division of a volume (a chapter, a letter, an introduction, or for a
+// division that only holds others, such as a book of Against Heresies, its table of contents), or
+// a passage: a run of paragraphs, perhaps only some of their sentences. References:
 //
-//   anf               the volumes
-//   anf01             a volume's contents
-//   anf01/ix.iv.iv    Against Heresies 3.3 (Irenaeus)
-//   anf01/ix.iv.iv#ix.iv.iv-p3
+//   anf                          the volumes
+//   anf01                        a volume's contents
+//   anf01/ix.iv.iv               Against Heresies 3.3 (Irenaeus), the whole chapter
+//   anf01/ix.iv.iv#ix.iv.iv-p3   the whole chapter, with that paragraph (or '#a~b', those) marked
+//   anf01/ix.iv.iv-p2            Against Heresies 3.3.2 alone
+//   anf01/ix.iv.xxiv-p1~ix.iv.xxv-p7    from one paragraph to another, across chapters
+//   anf01/ix.iv.iv-p2[1-2]       sentences 1 to 2 of that passage
 //
-// Anything else is read as a citation ('AH 3.3.2', 'Irenaeus, Adv. Haer. III.iii.2', 'ANF 1:415')
-// and opens the division it falls in, with the cited paragraphs marked.
+// Anything else is read as a citation ('AH 3.3.2', 'AH 3.23-3.24', 'Irenaeus, Adv. Haer.
+// III.iii.2', 'ANF 1:415'), optionally with sentences ('AH 3.3.2[1]', 'AH 3.24.1[1-2]'), and
+// opens just the passage cited.
 
 const { words } = require('./fathers-queries');
 
@@ -38,6 +41,69 @@ const BOOK_NAMES = {
 };
 
 const DOC_REF_RE = /^(anf\d\d)(?:\/([a-z0-9.]+)(?:#([a-z0-9.\-]*)(?:~([a-z0-9.\-]+))?)?)?$/i;
+const PASSAGE_RE = /^(anf\d\d)\/([a-z0-9.]+-p\d+)(?:~([a-z0-9.]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
+// Sentences after a citation: 'AH 3.3.2[1]', 'AH 3.24.1 [1-2]'.
+const SENTENCES_RE = /\s*\[\s*(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\]\s*$/;
+
+// ---------------------------------------------------------------- sentences
+
+// Words a full stop follows without ending the sentence ('cf. Matt.', 'St. Paul'); single letters
+// (initials) are also passed over.
+const ABBR = new Set(('cf viz ver vers vol vols chap chaps ch ib ibid id ed edd eds st mr dr comp lib ep epp op cit sc ' +
+  'gen ex exod lev num deut josh judg sam kgs chron neh esth ps pss prov eccl eccles cant isa jer lam ezek dan hos obad ' +
+  'mic nah hab zeph hag zech mal matt mk lk jn rom cor gal eph phil col thess tim tit philem heb jas pet rev ecclus wisd ' +
+  'macc esd tob bar sir p pp n nn l ll fol bk bks c cc no art sect sec cap capp hom serm tr trans').split(' '));
+const CLOSERS = '"\'”’)]';
+const OPENERS = '"\'“‘([';
+
+/**
+ * A paragraph's sentences, as [start, end] offsets (end before the space that follows). A sentence
+ * ends at . ? or ! (and any closing quotes or brackets) followed by a capital, but never inside
+ * balanced (…) or […], or after an abbreviation. The printed section number ('2. ', 'II. ') is
+ * not part of the first sentence.
+ */
+function sentences(text) {
+  const inside = new Uint8Array(text.length);
+  const open = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '(' || c === '[') open.push([c, i]);
+    else if ((c === ')' || c === ']') && open.length) {
+      const want = c === ')' ? '(' : '[';
+      for (let k = open.length - 1; k >= 0; k--) {
+        if (open[k][0] !== want) continue;
+        for (let x = open[k][1] + 1; x < i; x++) inside[x] = 1;
+        open.length = k;
+        break;
+      }
+    }
+  }
+  const out = [];
+  const lead = /^\s*(?:\d+|[IVXLC]+)\.\s+/.exec(text);
+  let start = lead ? lead[0].length : 0;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if ((c !== '.' && c !== '?' && c !== '!') || inside[i]) continue;
+    let j = i + 1;
+    while (j < text.length && ('.?!' + CLOSERS).includes(text[j])) j++;
+    if (j >= text.length || !/\s/.test(text[j])) continue;
+    let k = j;
+    while (k < text.length && /\s/.test(text[k])) k++;
+    let m = k;
+    while (m < text.length && OPENERS.includes(text[m])) m++;
+    if (m >= text.length || !/\p{Lu}/u.test(text[m])) continue;
+    if (c === '.' && text[i + 1] !== '.') {
+      const w = /(\p{L}+)$/u.exec(text.slice(Math.max(0, i - 12), i));
+      if (w && (w[1].length === 1 || ABBR.has(w[1].toLowerCase()))) continue;
+    }
+    out.push([start, j]);
+    start = k;
+    i = k - 1;
+  }
+  const tail = text.slice(start).trimEnd();
+  if (tail) out.push([start, start + tail.length]);
+  return out;
+}
 
 function fail(message, statusCode) {
   const e = new Error(message);
@@ -81,6 +147,20 @@ class FatherDocuments {
   constructor(fathers) {
     this.f = fathers;
     this._divs = new Map();   // vol -> { list (by ord), byId, withText:Set }
+    this._paras = new Map();  // vol -> { list (reading order), pos: para_id -> index, count: div_id -> n }
+  }
+
+  /** A volume's text paragraphs (not notes) in reading order, with what's needed to cite them. */
+  paras(vol) {
+    if (!this._paras.has(vol)) {
+      const list = this.q(`SELECT para_rowid, para_id, div_id, work_id, book, chapter, section FROM {p}paragraphs
+                           WHERE vol_id=? AND kind != 'note' ORDER BY para_rowid`).all(vol);
+      const pos = new Map(list.map((p, i) => [p.para_id, i]));
+      const count = new Map();
+      for (const p of list) count.set(p.div_id, (count.get(p.div_id) || 0) + 1);
+      this._paras.set(vol, { list, pos, count });
+    }
+    return this._paras.get(vol);
   }
 
   q(sql) { return this.f.q(sql); }
@@ -132,10 +212,19 @@ class FatherDocuments {
       if (!m[2]) return this.volumeContents(vol);
       return this.division(vol, m[2], m[3] ? [m[3], m[4] || m[3]] : null);
     }
+    const pm = PASSAGE_RE.exec(ref);
+    if (pm) {
+      const vol = pm[1].toLowerCase();
+      if (!this.f.volume(vol)) fail(`${vol} is not imported`);
+      return this.passage(vol, pm[2], pm[3] || pm[2], pm[4] ? [+pm[4], +(pm[5] || pm[4])] : null);
+    }
+    const sm = SENTENCES_RE.exec(ref);
+    const cite = sm ? ref.slice(0, sm.index).trim() : ref;
+    const sent = sm ? [+sm[1], +(sm[2] || sm[1])] : null;
     // Typed into River's address bar: only something with a number in it is taken as a citation,
     // so a word that happens to be a title ('Apology') still searches.
-    if (typed && !/\d/.test(ref)) return null;
-    const res = this.f.resolve(ref, { ids: true, recension: 'both', maxChars: 1e9 });
+    if (typed && !/\d/.test(cite)) return null;
+    const res = this.f.resolve(cite, { ids: true, recension: 'both', maxChars: 1e9 });
     if (res.error) {
       if (typed && /^no imported work matches/.test(res.error)) return null;
       fail(res.error + (res.candidates ? ': ' + res.candidates.slice(0, 8).join('; ') : ''));
@@ -144,21 +233,286 @@ class FatherDocuments {
     if (res.page_check && !res.page_check.agrees) {
       notices.push(`The citation gives ${res.page_check.claimed}, but the passage is on ${res.page_check.actual || res.pages}.`);
     }
+    if (sent && !(sent[0] >= 1 && sent[1] >= sent[0])) fail(`${ref}: the sentences are numbered from 1, first to last`);
     if (res.chapters) {
       // A whole book: its contents.
+      if (sent) fail(`${ref}: give a chapter or section to number sentences in, not a whole book`);
       const d0 = this.divs(res.vol_id).byId.get(res.chapters[0].div_id);
       const parent = d0 && d0.parent_id ? d0.parent_id : d0 && d0.div_id;
       return this.division(res.vol_id, parent, null, []);
     }
     const ps = (res.passages || []).filter((p) => p.div_id);
     if (!ps.length) fail(`nothing to show for ${ref}`);
-    const first = ps[0];
-    const inDiv = ps.filter((p) => p.div_id === first.div_id);
-    const doc = this.division(first.vol_id, first.div_id, [inDiv[0].para_id, inDiv[inDiv.length - 1].para_id], notices);
-    if (ps.length > inDiv.length) {
-      doc.notices.push(`The passage runs on past this part; read on with Next.`);
+    const vol = ps[0].vol_id;
+    const P = this.paras(vol);
+    const at = ps.map((p) => P.pos.get(p.para_id)).filter((i) => i != null);
+    if (!at.length) {
+      // Only notes were cited (rare): their chapter, with the paragraph they belong to marked.
+      return this.division(vol, ps[0].div_id, [ps[0].para_id, ps[0].para_id], notices);
     }
-    return doc;
+    const i = Math.min(...at), j = Math.max(...at);
+    return this.passage(vol, P.list[i].para_id, P.list[j].para_id, sent, notices);
+  }
+
+  /** The reference of a passage: 'anf01/ix.iv.iv-p2', 'anf01/a~b', with '[1]' or '[1-2]' for sentences. */
+  passageRef(vol, a, b, sent) {
+    return `${vol}/${a}${b !== a ? '~' + b : ''}` +
+      (sent ? `[${sent[0]}${sent[1] !== sent[0] ? '-' + sent[1] : ''}]` : '');
+  }
+
+  /** True when sel (consecutive index entries) is every paragraph of the divisions it touches. */
+  isWhole(vol, sel) {
+    const P = this.paras(vol);
+    const n = new Map();
+    for (const p of sel) n.set(p.div_id, (n.get(p.div_id) || 0) + 1);
+    return [...n].every(([d, k]) => P.count.get(d) === k);
+  }
+
+  /** 'Irenæus, Against Heresies 3.24.2', '… 3.24.1–3', '… 3.23–3.24', '… 3.24.1[1–2]'. */
+  passageTitle(vol, sel, sent) {
+    const D = this.divs(vol);
+    const first = sel[0], last = sel[sel.length - 1];
+    const d1 = D.byId.get(first.div_id), d2 = D.byId.get(last.div_id);
+    const w = first.work_id != null ? this.f.work(first.work_id) : null;
+    const a = this.f.locLabel(first), b = this.f.locLabel(last);
+    let t;
+    if (this.isWhole(vol, sel) || !w || !a) {
+      t = this.divTitle(vol, d1);
+      if (d2 !== d1) {
+        const n2 = [d2.book, d2.chapter].filter((x) => x != null).join('.');
+        t += n2 && d1.chapter != null ? '–' + n2 : ' – ' + (shortTitle(d2.title) || d2.div_id);
+      }
+    } else {
+      const who = w.author && w.author !== 'Anonymous' && !w.editorial ? `${w.author}, ` : '';
+      t = `${who}${w.title} ${a}`;
+      if (b && b !== a) {
+        const pa = a.split('.'), pb = b.split('.');
+        const sameChapter = pa.length === pb.length && pa.slice(0, -1).join('.') === pb.slice(0, -1).join('.');
+        t += '–' + (sameChapter ? pb[pb.length - 1] : b);
+      }
+    }
+    if (sent) t += sent[0] === sent[1] ? `[${sent[0]}]` : `[${sent[0]}–${sent[1]}]`;
+    return t;
+  }
+
+  /** The section (or, where a chapter has no sections, the chapter) paragraph k is in, as [from, to]. */
+  unitAround(vol, k) {
+    const L = this.paras(vol).list;
+    const key = (p) => p.div_id + '|' + (p.section == null ? '' : p.section);
+    const kk = key(L[k]);
+    let a = k, b = k;
+    while (a > 0 && key(L[a - 1]) === kk) a--;
+    while (b < L.length - 1 && key(L[b + 1]) === kk) b++;
+    return [a, b];
+  }
+
+  /** A link to the paragraphs from index a to b: the division's own reference when that's all of it. */
+  rangeLink(vol, a, b, sent) {
+    const sel = this.paras(vol).list.slice(a, b + 1);
+    const one = sel[0].div_id === sel[sel.length - 1].div_id;
+    if (one && !sent && this.isWhole(vol, sel)) return this.link(vol, this.divs(vol).byId.get(sel[0].div_id));
+    return { ref: this.passageRef(vol, sel[0].para_id, sel[sel.length - 1].para_id, sent), title: this.passageTitle(vol, sel, sent) };
+  }
+
+  /**
+   * The paragraphs from aId to bId (reading order, across divisions), and nothing else; sent:
+   * [first, last] sentence of them, counted from 1. Nothing is marked: all that's shown was asked for.
+   */
+  passage(vol, aId, bId, sent, notices) {
+    const P = this.paras(vol);
+    let i = P.pos.get(aId), j = P.pos.get(bId);
+    if (i == null || j == null) fail(`${this.volTitle(vol)} has no paragraph '${i == null ? aId : bId}'`);
+    if (j < i) [i, j] = [j, i];
+    const sel = P.list.slice(i, j + 1);
+    const divIds = [...new Set(sel.map((p) => p.div_id))];
+    const whole = this.isWhole(vol, sel);
+    if (whole && divIds.length === 1 && !sent) return this.division(vol, divIds[0], null, notices);
+
+    const lo = sel[0].para_rowid, hi = sel[sel.length - 1].para_rowid;
+    const text = this.q(`SELECT * FROM {p}paragraphs WHERE vol_id=? AND kind != 'note' AND para_rowid BETWEEN ? AND ?
+                         ORDER BY para_rowid`).all(vol, lo, hi);
+    const notes = this.q(`SELECT * FROM {p}paragraphs WHERE vol_id=? AND kind = 'note' AND note_parent BETWEEN ? AND ?
+                          ORDER BY para_rowid`).all(vol, lo, hi);
+
+    // Sentences: which part of which paragraph. A paragraph's notes go with the sentence they follow.
+    // Where ANF prints two recensions (Ignatius), each is counted on its own: [1] is the first
+    // sentence of both.
+    let excerpt = null, total = 0;
+    if (sent) {
+      const byText = new Map();
+      for (const r of text) {
+        const k = r.recension || '';
+        if (!byText.has(k)) byText.set(k, []);
+        for (const [s, e] of sentences(r.text)) byText.get(k).push({ r, s, e });
+      }
+      total = Math.max(0, ...[...byText.values()].map((a) => a.length));
+      if (sent[0] > total) {
+        fail(`${this.passageTitle(vol, sel, null)} has ${total} sentence${total === 1 ? '' : 's'}`);
+      }
+      sent = [sent[0], Math.min(sent[1], total)];
+      excerpt = new Map();
+      for (const all of byText.values()) {
+        for (let k = sent[0] - 1; k < Math.min(sent[1], all.length); k++) {
+          const { r, s, e } = all[k];
+          const after = all[k + 1] && all[k + 1].r === r ? all[k + 1].s : r.text.length;
+          const x = excerpt.get(r.para_id);
+          if (x) { x[1] = e; x[2] = after; } else excerpt.set(r.para_id, [s, e, after]);
+        }
+      }
+    }
+
+    const { blocks, pages } = this.paraBlocks(vol, text, notes, excerpt, divIds.length > 1);
+    const D = this.divs(vol);
+    const d1 = D.byId.get(divIds[0]);
+    const w = d1.work_id != null ? this.f.work(d1.work_id) : null;
+    const title = this.passageTitle(vol, sel, sent);
+
+    // Previous / next: the same kind of step as what's shown. Sentences step by sentence, then on
+    // into the neighbouring section; sections by section; whole chapters by chapter.
+    const L = P.list;
+    let prev = null, next = null;
+    if (whole && !sent) {
+      if (i > 0) prev = this.link(vol, D.byId.get(L[i - 1].div_id));
+      if (j < L.length - 1) next = this.link(vol, D.byId.get(L[j + 1].div_id));
+    } else {
+      if (sent && sent[0] > 1) prev = this.rangeLink(vol, i, j, [sent[0] - 1, sent[0] - 1]);
+      else if (i > 0) prev = this.rangeLink(vol, ...this.unitAround(vol, i - 1));
+      if (sent && sent[1] < total) next = this.rangeLink(vol, i, j, [sent[1] + 1, sent[1] + 1]);
+      else if (j < L.length - 1) next = this.rangeLink(vol, ...this.unitAround(vol, j + 1));
+    }
+
+    // Up: the whole chapter, with this passage marked in it.
+    let up;
+    if (whole) {
+      const parent = d1.parent_id ? D.byId.get(d1.parent_id) : null;
+      up = parent ? this.link(vol, parent) : { ref: vol, title: `${this.volTitle(vol)} contents` };
+    } else {
+      const inD1 = sel.filter((p) => p.div_id === d1.div_id);
+      const a = inD1[0].para_id, b = inD1[inD1.length - 1].para_id;
+      up = { ref: `${vol}/${d1.div_id}#${a}${b !== a ? '~' + b : ''}`, title: this.divTitle(vol, d1) };
+    }
+
+    const by = w && w.author && !w.editorial ? `${w.author} · ` : '';
+    const pageText = pages[0] ? `${this.volTitle(vol)}:${pages[0]}${pages[1] && pages[1] !== pages[0] ? '–' + pages[1] : ''}` : this.volTitle(vol);
+    const out = {
+      ref: this.passageRef(vol, aId === sel[0].para_id ? aId : sel[0].para_id, sel[sel.length - 1].para_id, sent),
+      title,
+      heading: divIds.length === 1 ? d1.title || this.divTitle(vol, d1) : title.replace(/^[^,]*, /, ''),
+      subtitle: `${by}${w && d1.title !== w.title ? w.title + ' · ' : ''}${pageText}`,
+      notices: [].concat(notices || []),
+      focus: [],
+      blocks,
+      up, prev, next,
+      links: [{ label: 'Read at CCEL', url: this.f.link(vol, { div_id: d1.div_id, para_id: sel[0].para_id }) }],
+    };
+    this.addNotices(out, w, text);
+    const scan = pages[0] ? this.f.scanUrl(vol, pages[0]) : null;
+    if (scan) out.links.push({ label: `Page scan (p. ${pages[0]})`, url: scan });
+    if (this.f.targetWarning) out.notices.push(this.f.targetWarning);
+    return out;
+  }
+
+  /** Authorship and Ignatius's two recensions, as notices. */
+  addNotices(out, w, rows) {
+    if (w) {
+      const a = this.f.authorship(w.work_id);
+      if (a && !rows.some((r) => r.recension === 'shorter')) out.notices.unshift(`Authorship (${a.status}): ${a.note}`);
+    }
+    if (rows.some((r) => r.recension === 'shorter') && rows.some((r) => r.recension === 'longer') &&
+        !out.notices.some((n) => /^Ignatius:/.test(n))) {
+      out.notices.push('Ignatius: ANF prints a shorter and a longer recension of this chapter. The shorter is the middle ' +
+                       'recension that modern editions follow; the longer is a later expansion.');
+    }
+  }
+
+  /**
+   * Paragraph blocks for text rows (reading order) and their notes, with Scripture links and page
+   * numbers. excerpt: para_id -> [start, end, notes up to] to show only part of each paragraph (one
+   * not in it is left out). headings: a heading before each division's paragraphs.
+   * Returns { blocks, pages: [first page, last page] }.
+   */
+  paraBlocks(vol, text, notes, excerpt, headings) {
+    const rows = text.concat(notes);
+    const refsByPara = new Map();
+    const refsByNote = new Map();
+    if (rows.length) {
+      let lo = Infinity, hi = -Infinity;
+      for (const r of rows) { lo = Math.min(lo, r.para_rowid); hi = Math.max(hi, r.para_rowid); }
+      const all = this.q(`SELECT source, cited_para, note_rowid, anchor_offset, label, usfm_book, start_key, end_key
+                          FROM {p}scripture_refs WHERE cited_para BETWEEN ? AND ? AND usfm_book IS NOT NULL`).all(lo, hi);
+      for (const s of all) {
+        const map = s.source === 'note' ? refsByNote : refsByPara;
+        const key = s.source === 'note' ? s.note_rowid : s.cited_para;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(s);
+      }
+    }
+    const bibleMarks = (str, list, inline) => {
+      const out = [];
+      for (const s of list || []) {
+        const ref = bibleRef(s.usfm_book, s.start_key, s.end_key);
+        if (!ref) continue;
+        const at = findLabel(str, s.label, inline ? s.anchor_offset : null);
+        if (at < 0) continue;
+        out.push({ type: 'bible', start: at, end: at + s.label.length, ref });
+      }
+      return out;
+    };
+    const notesByParent = new Map();
+    for (const n of notes) {
+      if (!notesByParent.has(n.note_parent)) notesByParent.set(n.note_parent, []);
+      notesByParent.get(n.note_parent).push(n);
+    }
+
+    const blocks = [];
+    const pages = [null, null];
+    const shown = new Set();
+    let lastPage = null, lastLabel = null, lastDiv = null;
+    for (const r of text) {
+      const x = excerpt ? excerpt.get(r.para_id) : null;
+      if (excerpt && !x) continue;
+      shown.add(r.para_rowid);
+      if (headings && r.div_id !== lastDiv) {
+        const d = this.divs(vol).byId.get(r.div_id);
+        if (d) blocks.push({ type: 'heading', text: d.title || this.divTitle(vol, d) });
+        lastLabel = null;
+      }
+      lastDiv = r.div_id;
+      const s = x ? x[0] : 0, e = x ? x[1] : r.text.length, upTo = x ? x[2] : r.text.length;
+      const str = r.text.slice(s, e);
+      const marks = [];
+      for (const m of bibleMarks(r.text, refsByPara.get(r.para_rowid), true)) {
+        if (m.start >= s && m.end <= e) marks.push({ type: 'bible', start: m.start - s, end: m.end - s, ref: m.ref });
+      }
+      const breaks = r.page_breaks ? JSON.parse(r.page_breaks) : [];
+      let page = r.page_start;
+      for (const [off, pg] of breaks) if (off <= s) page = pg;
+      if (pages[0] == null) pages[0] = page;
+      if (page !== lastPage) marks.push({ type: 'page', at: 0, page });
+      for (const [off, pg] of breaks) if (off > s && off < e) { marks.push({ type: 'page', at: off - s, page: pg }); page = pg; }
+      lastPage = x ? page : r.page_end;
+      pages[1] = lastPage;
+      for (const n of notesByParent.get(r.para_rowid) || []) {
+        const at = n.note_anchor == null ? r.text.length : n.note_anchor;
+        if (x && !(at <= upTo && (at > s || at === s && s === 0))) continue;
+        marks.push({ type: 'note', at: Math.max(0, Math.min(at - s, str.length)), text: n.text,
+                     marks: bibleMarks(n.text, refsByNote.get(n.para_rowid), false) });
+      }
+      let label = r.section != null ? this.f.locLabel(r) : '';
+      if (label === lastLabel) label = '';
+      else if (label) lastLabel = label;
+      if (r.recension) label = (label ? label + ' ' : '') + r.recension;
+      blocks.push({ type: 'paragraph', id: r.para_id, text: str, label,
+                    style: r.kind === 'editorial' ? 'editorial' : r.bracketed ? 'editorial' : '', marks });
+    }
+    // A note whose paragraph isn't here (rare): show it at the end rather than lose it.
+    const orphans = excerpt ? [] : notes.filter((n) => !shown.has(n.note_parent));
+    if (orphans.length) {
+      blocks.push({ type: 'heading', text: 'Notes' });
+      for (const n of orphans) blocks.push({ type: 'paragraph', id: n.para_id, text: n.text, style: 'editorial',
+                                             marks: bibleMarks(n.text, refsByNote.get(n.para_rowid), false) });
+    }
+    return { blocks, pages };
   }
 
   volumeList() {
@@ -200,39 +554,6 @@ class FatherDocuments {
     const text = rows.filter((r) => r.kind !== 'note');
     const notes = rows.filter((r) => r.kind === 'note');
 
-    // Scripture references: inline ones mark their label in the text; note ones in the note.
-    const refsByPara = new Map();
-    const refsByNote = new Map();
-    if (rows.length) {
-      let lo = Infinity, hi = -Infinity;
-      for (const r of rows) { lo = Math.min(lo, r.para_rowid); hi = Math.max(hi, r.para_rowid); }
-      const all = this.q(`SELECT source, cited_para, note_rowid, anchor_offset, label, usfm_book, start_key, end_key
-                          FROM {p}scripture_refs WHERE cited_para BETWEEN ? AND ? AND usfm_book IS NOT NULL`).all(lo, hi);
-      for (const s of all) {
-        const map = s.source === 'note' ? refsByNote : refsByPara;
-        const key = s.source === 'note' ? s.note_rowid : s.cited_para;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(s);
-      }
-    }
-    const bibleMarks = (str, list, inline) => {
-      const out = [];
-      for (const s of list || []) {
-        const ref = bibleRef(s.usfm_book, s.start_key, s.end_key);
-        if (!ref) continue;
-        const at = findLabel(str, s.label, inline ? s.anchor_offset : null);
-        if (at < 0) continue;
-        out.push({ type: 'bible', start: at, end: at + s.label.length, ref });
-      }
-      return out;
-    };
-
-    const notesByParent = new Map();
-    for (const n of notes) {
-      if (!notesByParent.has(n.note_parent)) notesByParent.set(n.note_parent, []);
-      notesByParent.get(n.note_parent).push(n);
-    }
-
     // Which paragraphs to mark: everything between the two given, in reading order.
     const focusIds = [];
     if (focus) {
@@ -247,33 +568,10 @@ class FatherDocuments {
       if (a >= 0) for (let i = a; i <= (b >= a ? b : a); i++) focusIds.push(text[i].para_id);
     }
 
-    const blocks = [];
-    let lastPage = null;
-    let lastLabel = null;
-    for (const r of text) {
-      const marks = bibleMarks(r.text, refsByPara.get(r.para_rowid), true);
-      if (r.page_start !== lastPage) marks.push({ type: 'page', at: 0, page: r.page_start });
-      for (const [off, pg] of r.page_breaks ? JSON.parse(r.page_breaks) : []) marks.push({ type: 'page', at: off, page: pg });
-      lastPage = r.page_end;
-      for (const n of notesByParent.get(r.para_rowid) || []) {
-        marks.push({ type: 'note', at: n.note_anchor == null ? r.text.length : n.note_anchor, text: n.text,
-                     marks: bibleMarks(n.text, refsByNote.get(n.para_rowid), false) });
-      }
-      let label = r.section != null ? this.f.locLabel(r) : '';
-      if (label === lastLabel) label = '';
-      else if (label) lastLabel = label;
-      if (r.recension) label = (label ? label + ' ' : '') + r.recension;
-      blocks.push({ type: 'paragraph', id: r.para_id, text: r.text, label,
-                    style: r.kind === 'editorial' ? 'editorial' : r.bracketed ? 'editorial' : '', marks });
-    }
-    // A note whose paragraph isn't here (rare): show it at the end rather than lose it.
-    const shown = new Set(text.map((r) => r.para_rowid));
-    const orphans = notes.filter((n) => !shown.has(n.note_parent));
-    if (orphans.length) {
-      blocks.push({ type: 'heading', text: 'Notes' });
-      for (const n of orphans) blocks.push({ type: 'paragraph', id: n.para_id, text: n.text, style: 'editorial',
-                                             marks: bibleMarks(n.text, refsByNote.get(n.para_rowid), false) });
-    }
+    // Marking the whole chapter would mark nothing in particular.
+    if (focusIds.length >= text.length) focusIds.length = 0;
+
+    const { blocks } = this.paraBlocks(vol, text, notes, null, false);
 
     // The parts inside this one, if any.
     const kids = D.list.filter((x) => x.parent_id === divId);
@@ -313,15 +611,7 @@ class FatherDocuments {
       next: next ? this.link(vol, next) : null,
       links: [{ label: 'Read at CCEL', url: this.f.link(vol, { div_id: divId }) }],
     };
-    if (w) {
-      const a = this.f.authorship(w.work_id);
-      if (a && !rows.some((r) => r.recension === 'shorter')) out.notices.unshift(`Authorship (${a.status}): ${a.note}`);
-    }
-    if (rows.some((r) => r.recension === 'shorter') && rows.some((r) => r.recension === 'longer') &&
-        !out.notices.some((n) => /^Ignatius:/.test(n))) {
-      out.notices.push('Ignatius: ANF prints a shorter and a longer recension of this chapter. The shorter is the middle ' +
-                       'recension that modern editions follow; the longer is a later expansion.');
-    }
+    this.addNotices(out, w, rows);
     const scan = d.first_page ? this.f.scanUrl(vol, d.first_page) : null;
     if (scan) out.links.push({ label: `Page scan (p. ${d.first_page})`, url: scan });
     if (this.f.targetWarning) out.notices.push(this.f.targetWarning);
@@ -349,4 +639,4 @@ class FatherDocuments {
   }
 }
 
-module.exports = { FatherDocuments, bibleRef };
+module.exports = { FatherDocuments, bibleRef, sentences };

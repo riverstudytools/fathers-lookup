@@ -38,6 +38,7 @@ function loadLikeRiver() {
     fn(module.exports, requireInModule, module);
     return module.exports;
   }
+  loadLikeRiver.require = requireInModule; // for tests of the packed files themselves
   const main = { exports: {} };
   const src = fs.readFileSync(path.join(ROOT, 'river', 'server.js'), 'utf8');
   vm.runInContext(`(function (exports, require, module) {${src}\n})`, ctx, { filename: 'river/server.js' })(main.exports, requireInModule, main);
@@ -87,28 +88,82 @@ test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fath
   assert.ok(ops.listWorks().length > 100);
 });
 
-test('documents: River reads a citation as a chapter, with the cited section marked', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+test('documents: a citation opens just the passage cited, with nothing marked', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   const ops = loadLikeRiver();
   const d = ops.document({ ref: 'AH 3.3.2', typed: true });
-  assert.equal(d.ref, 'anf01/ix.iv.iv#ix.iv.iv-p2');
+  assert.equal(d.ref, 'anf01/ix.iv.iv-p2');
   assert.equal(d.title, 'Irenæus, Against Heresies 3.3.2');
-  assert.equal(JSON.stringify(d.focus), '["ix.iv.iv-p2"]');
-  assert.equal(d.prev.ref, 'anf01/ix.iv.iii');
-  assert.equal(d.next.ref, 'anf01/ix.iv.v');
-  assert.equal(d.up.ref, 'anf01/ix.iv');
-  const p = d.blocks.find((b) => b.id === 'ix.iv.iv-p2');
+  assert.equal(d.focus.length, 0);
+  assert.equal(JSON.stringify(d.blocks.map((b) => b.id)), '["ix.iv.iv-p2"]');
+  // Sections step by section, across chapters; Up is the chapter with this section marked.
+  assert.equal(d.prev.ref, 'anf01/ix.iv.iv-p1');
+  assert.equal(d.prev.title, 'Irenæus, Against Heresies 3.3.1');
+  assert.equal(d.next.ref, 'anf01/ix.iv.iv-p4');
+  assert.equal(d.up.ref, 'anf01/ix.iv.iv#ix.iv.iv-p2');
+  assert.equal(ops.document({ ref: 'AH 3.24.2', typed: true }).next.title, 'Irenæus, Against Heresies 3.25.1');
+  const p = d.blocks[0];
   assert.equal(p.label, '3.3.2');
   for (const m of p.marks) {
     if (m.type === 'note' || m.type === 'page') assert.ok(m.at >= 0 && m.at <= p.text.length);
   }
   assert.ok(p.marks.some((m) => m.type === 'note'), 'footnotes come as marks');
   assert.ok(p.marks.some((m) => m.type === 'page' && m.page === '416'), 'the page break inside the paragraph');
+  // Reopening by the returned reference gives the same document.
+  assert.equal(ops.document({ ref: d.ref }).title, d.title);
+
+  // A whole chapter is the chapter, unmarked, stepping by chapter.
+  const ap = ops.document({ ref: 'Justin Apology 3', typed: true });
+  assert.equal(ap.ref, 'anf01/viii.ii.iii');
+  assert.equal(ap.focus.length, 0);
+  assert.equal(ap.next.ref, 'anf01/viii.ii.iv');
+  // Chapters to chapters: each chapter's heading, then its sections.
+  const r = ops.document({ ref: 'AH 3.23-3.24', typed: true });
+  assert.equal(r.title, 'Irenæus, Against Heresies 3.23–3.24');
+  assert.equal(r.blocks.filter((b) => b.type === 'heading').length, 2);
+  assert.equal(r.blocks.filter((b) => b.type === 'paragraph').length, 10);
+  assert.equal(r.next.ref, 'anf01/ix.iv.xxvi');
+  assert.equal(ops.document({ ref: r.ref }).title, r.title);
+  assert.equal(ops.document({ ref: 'AH 3.3.2-3', typed: true }).title, 'Irenæus, Against Heresies 3.3.2–3');
+  // A chapter's link marks a part of it, but not all of it.
+  assert.equal(ops.document({ ref: 'anf01/ix.iv.iv#ix.iv.iv-p2' }).focus.length, 1);
+  assert.equal(ops.document({ ref: 'anf01/viii.ii.iii#viii.ii.iii-p1' }).focus.length, 0);
 
   // A footnote's id marks the paragraph it is in; an empty one marks nothing.
   assert.equal(JSON.stringify(ops.document({ ref: 'anf01/ix.iv.iv#ix.iv.iv-p3' }).focus), '["ix.iv.iv-p2"]');
   assert.equal(ops.document({ ref: 'anf01/ix.iv.iv#' }).focus.length, 0);
   // Reopening by the returned reference gives the same document.
   assert.equal(ops.document({ ref: d.ref }).title, d.title);
+});
+
+test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  const one = ops.document({ ref: 'AH 3.3.2[1]', typed: true });
+  assert.equal(one.ref, 'anf01/ix.iv.iv-p2[1]');
+  assert.equal(one.title, 'Irenæus, Against Heresies 3.3.2[1]');
+  assert.match(one.blocks[0].text, /^Since, however, it would be very tedious.*successions of the bishops\.$/);
+  assert.equal(one.next.ref, 'anf01/ix.iv.iv-p2[2]');
+  assert.equal(one.prev.ref, 'anf01/ix.iv.iv-p1');
+  // The page break and footnotes that fall in sentence 2 go with it, at the right place.
+  const two = ops.document({ ref: 'AH 3.3.2[2]', typed: true });
+  assert.match(two.blocks[0].text, /^For it is a matter of necessity/);
+  for (const m of two.blocks[0].marks) if (m.at != null) assert.ok(m.at >= 0 && m.at <= two.blocks[0].text.length);
+  assert.equal(two.next.ref, 'anf01/ix.iv.iv-p4');
+  const range = ops.document({ ref: 'AH 3.24.1 [1-2]', typed: true });
+  assert.equal(range.title, 'Irenæus, Against Heresies 3.24.1[1–2]');
+  assert.equal(ops.document({ ref: range.ref }).blocks[0].text, range.blocks[0].text);
+  assert.throws(() => ops.document({ ref: 'AH 3.3.2[5]', typed: true }), /has 2 sentences/);
+  assert.throws(() => ops.document({ ref: 'AH 3[1]', typed: true }), /not a whole book/);
+  // Ignatius: each recension counted on its own.
+  const ign = ops.document({ ref: 'Ign. Smyrn. 8[1]', typed: true });
+  assert.equal(JSON.stringify(ign.blocks.map((b) => b.label)), '["shorter","longer"]');
+  assert.ok(ign.blocks.every((b) => /^See that ye all follow the bishop/.test(b.text)));
+
+  const { sentences } = loadLikeRiver.require('./documents');
+  const split = (t) => JSON.parse(JSON.stringify(sentences(t).map(([a, b]) => t.slice(a, b))));
+  assert.deepEqual(split('2. He said this (as in Matt. v. 3. Then more). And cf. St. Paul. “Who?” He asked.'),
+    ['He said this (as in Matt. v. 3. Then more).', 'And cf. St. Paul.', '“Who?”', 'He asked.']);
+  assert.deepEqual(split('II. Perhaps so. Yes.'), ['Perhaps so.', 'Yes.']);
+
   // Scripture references become links River can open, on the words printed in the text.
   const dial = ops.document({ ref: 'Dial. 81.4' });
   const notes = dial.blocks.flatMap((b) => b.marks.filter((m) => m.type === 'note'));
@@ -135,7 +190,9 @@ test('searchDocuments: results River can open', { skip: !haveDb && 'no fathers.s
   for (const r of results) {
     assert.match(r.ref, /^anf\d\d\/[a-z0-9.]+#/);
     assert.ok(r.title && r.snippet && r.detail);
-    assert.ok(ops.document({ ref: r.ref }).focus.length === 1, r.ref);
+    // The hit's paragraph is marked, unless it is all of its chapter.
+    const doc = ops.document({ ref: r.ref });
+    assert.ok(doc.focus.length === 1 || doc.blocks.filter((b) => b.type === 'paragraph').length === 1, r.ref);
   }
 });
 
