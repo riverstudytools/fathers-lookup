@@ -5,9 +5,11 @@
 // build_river_module.sh packs fathers-queries.js and links.json next to this file.
 
 const { Fathers } = require('./fathers-queries');
+const { FatherDocuments } = require('./documents');
 const links = require('./links.json');
 
 const fathers = new Fathers(river.db('main'), { links });
+const documents = new FatherDocuments(fathers);
 
 function fail(message, statusCode) {
   const e = new Error(message);
@@ -95,5 +97,26 @@ exports.ops = {
   /** Every work, with its pages, common abbreviations and any authorship caution. */
   listWorks() {
     return fathers.listWorks();
+  },
+
+  /**
+   * A document River shows in a reader tab (manifest: contributes.documents): a chapter or other
+   * part of a volume, with its footnotes, Scripture references and printed page numbers.
+   *   { ref: 'anf01/ix.iv.iv' }        a part, as this op returned it before
+   *   { ref: 'AH 3.3.2' }              a citation: the part it is in, with the cited paragraphs marked
+   *   { ref: '…', typed: true }        typed into River's address bar: null if it isn't a citation
+   */
+  document(a) {
+    a = a || {};
+    const ref = text(a.ref, 'reference', 300);
+    return documents.open(ref, !!a.typed);
+  },
+
+  /** Full-text search for River's search box (manifest: contributes.search). */
+  searchDocuments(a) {
+    a = a || {};
+    const q = text(a.q, 'search words', 500);
+    const limit = a.limit == null ? 50 : whole(a.limit, 'limit', 1, 100);
+    return documents.search(q, limit);
   },
 };

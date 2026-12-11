@@ -12,12 +12,12 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, an end-to-end MCP test and the River module tests (`npm test`, 207 tests). |
-| `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, an end-to-end MCP test and the River module tests (`npm test`, 210 tests). |
+| `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `build_river_module.sh` | Packs `river/`, the query module, `links.json` and `fathers.sqlite` into `dist/fathers/` and `dist/fathers-river-module.tar.gz`. |
 | `texts/` | CCEL source files per volume (`anfNN.xml`, `anfNN.pdf`, and the `anfNN.txt` made from the PDF for the page check). Not in Git: `fetch_texts.sh` downloads them. |
 | `fetch_texts.sh` | Downloads `texts/` from CCEL. |
-| `links.json` | Where text links point: CCEL now, earlychristianbible.org once the Fathers addition is live. |
+| `links.json` | Where text links point: CCEL now, earlychristianbible.org once the website runs a River with document tabs and this module. |
 
 ## Usage
 
@@ -120,7 +120,13 @@ The pane follows the passage in view. It lists every place in ANF 1–9 that cit
 
 Every result links to the passage and to CCEL's scan of the printed page. Authorship cautions are shown where they apply.
 
-The server ops (`forPassage`, `resolve`, `search`, `verify`, `listWorks`) are in `river/server.js`. `npm test` runs them with only what River's sandbox provides. To also load the built module through River's real sandbox, run `./build_river_module.sh --no-archive`, then `RIVER_DIR=/path/to/river-bible npm test`.
+The module also works outside its pane:
+
+- **Address bar.** A citation typed into River's address bar (or the sidebar's search box) opens the Father's text in the reader, in River's own tab: `AH 3.3.2`, `Irenaeus, Adv. Haer. III.iii.2`, `Dial. 81.4`, `Ign. Smyrn. 8`, `ANF 1:415`, or `AH 3` for a book's contents. A Bible reference always wins (`Phil. 3` is Philippians; Polycarp's is `Pol. Phil. 3`), and typed text with no number in it is left to River's search, so a word that happens to be a title (`Apology`) still searches the Bible.
+- **Reader.** The whole chapter is shown, with the cited paragraphs marked. Footnotes open in River's footnote popover, Scripture references in the text and notes open the Bible in a new tab, and the printed page numbers sit in the text. Previous/Next move through the volume a part at a time, and Up goes to the contents. Back/Forward, saved sessions and Share links work as they do for Bible passages; a link looks like `?m=fathers&d=anf01/ix.iv.iv%23ix.iv.iv-p2`.
+- **Search.** A search in River also searches ANF. On **All** a line at the top gives the number of results in the Fathers; the **Fathers** filter (beside All/OT/NT/Apoc) lists them, and each opens in the reader.
+
+The server ops (`forPassage`, `resolve`, `search`, `verify`, `listWorks`, and `document` and `searchDocuments` for the above) are in `river/server.js`. `npm test` runs them with only what River's sandbox provides. To also load the built module through River's real sandbox, run `./build_river_module.sh --no-archive`, then `RIVER_DIR=/path/to/river-bible npm test`.
 
 ### Using the query module directly
 
@@ -173,7 +179,7 @@ Limits: the index holds only what the translators and editors footnoted (Matt 16
 
 ## Link targets
 
-`links.json` holds URL templates per site. `default` is `ccel`. The `earlychristianbible` target is disabled until the Fathers addition is live; until then asking for it falls back to CCEL with a note. Its templates are a proposal built on CCEL's own ids (`/fathers/anf01/ix.iv.iv#ix.iv.iv-p2`): if River Bible's Fathers pages use the same `div_id` / `para_id` / `note_id` values from this database, links need no translation table. Change the templates to whatever routes the site ends up with, then set `"enabled": true` or make it the `default`. Scan links always go to CCEL's page images, since those are the independent check against the printed book.
+`links.json` holds URL templates per site. `default` is `ccel`. The `earlychristianbible` target is disabled until the website runs a River with document tabs and this module installed; until then asking for it falls back to CCEL with a note. Its templates are River's own document links (`?m=fathers&d=anf01/ix.iv.iv%23ix.iv.iv-p2`), which use the `div_id` and `para_id` values from this database, so no translation table is needed. Once the site has the module, set `"enabled": true` or make it the `default`. Scan links always go to CCEL's page images, since those are the independent check against the printed book.
 
 ## ANF 1 results
 

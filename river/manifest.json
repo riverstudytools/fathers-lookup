@@ -12,6 +12,8 @@
   "databases": { "main": "fathers.sqlite" },
   "limits": { "memoryMB": 256 },
   "contributes": {
-    "sidebarPanes": [ { "id": "fathers", "label": "Fathers", "title": "Church Fathers" } ]
+    "sidebarPanes": [ { "id": "fathers", "label": "Fathers", "title": "Church Fathers" } ],
+    "documents": { "op": "document", "label": "Church Fathers", "references": true },
+    "search": { "op": "searchDocuments", "label": "Fathers" }
   }
 }

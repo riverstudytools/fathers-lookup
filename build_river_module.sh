@@ -39,7 +39,7 @@ version="$(node -p "require('$ROOT/node/package.json').version")"
 
 rm -rf "$MOD"
 mkdir -p "$MOD"
-cp "$ROOT/river/server.js" "$ROOT/river/ui.js" "$ROOT/river/ui.css" "$MOD/"
+cp "$ROOT/river/server.js" "$ROOT/river/documents.js" "$ROOT/river/ui.js" "$ROOT/river/ui.css" "$MOD/"
 cp "$ROOT/node/fathers-queries.js" "$ROOT/links.json" "$ROOT/LICENSE" "$MOD/"
 # A consistent copy even if something has the database open.
 if command -v sqlite3 >/dev/null; then

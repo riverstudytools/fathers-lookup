@@ -20,6 +20,7 @@ function loadLikeRiver() {
   const db = new Database(DB_PATH, { readonly: true });
   const packed = {
     './fathers-queries': path.join(ROOT, 'node', 'fathers-queries.js'),
+    './documents': path.join(ROOT, 'river', 'documents.js'),
     './links.json': path.join(ROOT, 'links.json'),
   };
   const ctx = vm.createContext({
@@ -55,7 +56,7 @@ test('manifest declares what River needs', () => {
 });
 
 test('server.js and fathers-queries.js use no Node APIs', () => {
-  for (const f of ['river/server.js', 'node/fathers-queries.js']) {
+  for (const f of ['river/server.js', 'river/documents.js', 'node/fathers-queries.js']) {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
     assert.doesNotMatch(code, /\bprocess\.|\bBuffer\b|\bsetTimeout\b|\bsetInterval\b|\bfetch\(|require\(['"](?!\.\/)/, f);
   }
@@ -63,7 +64,7 @@ test('server.js and fathers-queries.js use no Node APIs', () => {
 
 test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   const ops = loadLikeRiver();
-  assert.deepEqual(Object.keys(ops).sort(), ['forPassage', 'listWorks', 'resolve', 'search', 'verify']);
+  assert.deepEqual(Object.keys(ops).sort(), ['document', 'forPassage', 'listWorks', 'resolve', 'search', 'searchDocuments', 'verify']);
 
   const verse = ops.forPassage({ usfm: 'JHN', chapter: 1, fromVerse: 14, toVerse: 14, directOnly: true });
   assert.ok(verse.count > 10);
@@ -84,6 +85,58 @@ test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fath
   assert.equal(ops.verify({ quote: 'it is a matter of necessity that every Church should agree with this Church' }).status, 'exact');
   assert.ok(ops.search({ q: 'apostolical tradition' }).length > 0);
   assert.ok(ops.listWorks().length > 100);
+});
+
+test('documents: River reads a citation as a chapter, with the cited section marked', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  const d = ops.document({ ref: 'AH 3.3.2', typed: true });
+  assert.equal(d.ref, 'anf01/ix.iv.iv#ix.iv.iv-p2');
+  assert.equal(d.title, 'Irenæus, Against Heresies 3.3.2');
+  assert.equal(JSON.stringify(d.focus), '["ix.iv.iv-p2"]');
+  assert.equal(d.prev.ref, 'anf01/ix.iv.iii');
+  assert.equal(d.next.ref, 'anf01/ix.iv.v');
+  assert.equal(d.up.ref, 'anf01/ix.iv');
+  const p = d.blocks.find((b) => b.id === 'ix.iv.iv-p2');
+  assert.equal(p.label, '3.3.2');
+  for (const m of p.marks) {
+    if (m.type === 'note' || m.type === 'page') assert.ok(m.at >= 0 && m.at <= p.text.length);
+  }
+  assert.ok(p.marks.some((m) => m.type === 'note'), 'footnotes come as marks');
+  assert.ok(p.marks.some((m) => m.type === 'page' && m.page === '416'), 'the page break inside the paragraph');
+
+  // A footnote's id marks the paragraph it is in; an empty one marks nothing.
+  assert.equal(JSON.stringify(ops.document({ ref: 'anf01/ix.iv.iv#ix.iv.iv-p3' }).focus), '["ix.iv.iv-p2"]');
+  assert.equal(ops.document({ ref: 'anf01/ix.iv.iv#' }).focus.length, 0);
+  // Reopening by the returned reference gives the same document.
+  assert.equal(ops.document({ ref: d.ref }).title, d.title);
+  // Scripture references become links River can open, on the words printed in the text.
+  const dial = ops.document({ ref: 'Dial. 81.4' });
+  const notes = dial.blocks.flatMap((b) => b.marks.filter((m) => m.type === 'note'));
+  const bible = notes.flatMap((n) => n.marks.map((m) => [n.text.slice(m.start, m.end), m.ref]));
+  assert.ok(bible.some(([printed, ref]) => printed === 'Isa. lxv. 17' && ref === 'Isaiah 65:17'), JSON.stringify(bible));
+  // A whole book is its contents; a volume and the volume list too.
+  assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
+  assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 9);
+});
+
+test('documents: typed text that is not a citation is left to River', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  for (const ref of ['love 1', 'Apology', 'faith hope', 'grace 3']) assert.equal(ops.document({ ref, typed: true }), null, ref);
+  // Recognized, but no such passage: an error to show, not a silent fallback.
+  assert.throws(() => ops.document({ ref: 'AH 3.99.1', typed: true }), /no such passage/);
+  assert.throws(() => ops.document({ ref: 'anf01/no.such.part' }), /has no part/);
+});
+
+test('searchDocuments: results River can open', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  const { results } = ops.searchDocuments({ q: 'succession of bishops', limit: 20 });
+  assert.ok(results.length > 2);
+  for (const r of results) {
+    assert.match(r.ref, /^anf\d\d\/[a-z0-9.]+#/);
+    assert.ok(r.title && r.snippet && r.detail);
+    assert.ok(ops.document({ ref: r.ref }).focus.length === 1, r.ref);
+  }
 });
 
 test('scriptureByKey agrees with scripture()', { skip: !haveDb && 'no fathers.sqlite' }, () => {
@@ -119,6 +172,10 @@ test('dist/fathers runs in River\'s sandbox, in a process of its own', {
     const r = await host.call('fathers', 'forPassage', { usfm: 'PSA', chapter: 22, fromVerse: 1, toVerse: 1 });
     assert.ok(r.count > 0);
     assert.equal((await host.call('fathers', 'verify', { quote: 'it is a matter of necessity that every Church should agree with this Church' })).status, 'exact');
+    const doc = await host.call('fathers', 'document', { ref: 'AH 3.3.2', typed: true });
+    assert.equal(doc.title, 'Irenæus, Against Heresies 3.3.2');
+    assert.ok((await host.call('fathers', 'searchDocuments', { q: 'apostolical tradition' })).results.length > 0);
+    assert.ok(m.contributes.documents && m.contributes.search, 'River sees the document and search contributions');
     const ui = host.getUi('fathers');
     assert.match(ui.script, /river\.onContext/);
   } finally {

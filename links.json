@@ -9,8 +9,8 @@
     },
     "earlychristianbible": {
       "enabled": false,
-      "passage": "https://earlychristianbible.org/fathers/{vol}/{div_id}#{para_id}",
-      "citation": "https://earlychristianbible.org/fathers/{vol}/{div_id}#{anchor}"
+      "passage": "https://earlychristianbible.org/?m=fathers&d={vol}/{div_id}%23{para_id}",
+      "citation": "https://earlychristianbible.org/?m=fathers&d={vol}/{div_id}%23{para_id}"
     }
   },
   "scan": "{scan_url}"

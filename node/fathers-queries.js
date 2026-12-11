@@ -339,6 +339,7 @@ class Fathers {
    * 'Ign. Smyrn. 8', 'ANF 1:415', 'Haer. 3.3.2 (ANF 1:415)'.
    * @param opts.maxChars  cap on returned text (default 15000); passages past it are listed without text
    * @param opts.recension Ignatius: 'shorter' (default), 'longer' or 'both'
+   * @param opts.ids       also give each passage's vol_id, div_id and para_id (and each chapter's div_id)
    */
   resolve(ref, opts = {}) {
     const original = ref;
@@ -560,7 +561,7 @@ class Fathers {
     // a whole book: list its chapters; a book with no chapters (a poem's) is returned as text below
     if (hasBooks && start.length === 1 && this.q(`SELECT 1 FROM {p}paragraphs WHERE work_id=? AND book=? AND kind='text'
                                                    AND chapter IS NOT NULL LIMIT 1`).get(w.work_id, start[0])) {
-      return this.bookOverview(w, start[0]);
+      return this.bookOverview(w, start[0], opts);
     }
 
     const loc = (arr) => {
@@ -632,7 +633,7 @@ class Fathers {
     return res;
   }
 
-  bookOverview(w, book) {
+  bookOverview(w, book, opts = {}) {
     const chapters = this.q(`SELECT chapter, MIN(page_start) AS page, div_id, (SELECT title FROM {p}divisions d
                                WHERE d.vol_id=p.vol_id AND d.div_id=p.div_id) AS title
                              FROM {p}paragraphs p WHERE work_id=? AND book=? AND kind='text' AND chapter IS NOT NULL
@@ -643,7 +644,8 @@ class Fathers {
       vol_id: w.vol_id,
       notes: ['A whole book is too long to return; pick a chapter. Chapters and the page each begins on:'],
       chapters: chapters.map((c) => ({ chapter: c.chapter, title: c.title, page: `${this.volLabel(w.vol_id)}:${c.page}`,
-                                       link: this.link(w.vol_id, { div_id: c.div_id }) })),
+                                       link: this.link(w.vol_id, { div_id: c.div_id }),
+                                       ...(opts.ids ? { div_id: c.div_id } : {}) })),
     };
   }
 
@@ -670,6 +672,7 @@ class Fathers {
     const pageList = [];
     for (const r of rows) {
       const p = this.passage(r, getWork(r.work_id));
+      if (opts.ids) { p.vol_id = r.vol_id; p.div_id = r.div_id; p.para_id = r.para_id; }
       for (const pg of p.pages) pageList.push(pg);
       if (used + p.text.length > maxChars && passages.length) {
         p.text = null;
