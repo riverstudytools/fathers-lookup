@@ -1,0 +1,17 @@
+{
+  "_comment": "Where text links point. Scan links always go to CCEL's page images, since those are the independent check against the printed book. Placeholders: {ccel_base} {vol} {div_id} {para_id} {note_id} {anchor} {page} {work_slug} {loc}. {anchor} is the footnote marker id when there is one, otherwise the paragraph id. A target with enabled=false falls back to the default.",
+  "default": "ccel",
+  "targets": {
+    "ccel": {
+      "enabled": true,
+      "passage": "{ccel_base}/{vol}.{div_id}.html",
+      "citation": "{ccel_base}/{vol}.{div_id}.html#fna_{note_id}"
+    },
+    "earlychristianbible": {
+      "enabled": false,
+      "passage": "https://earlychristianbible.org/fathers/{vol}/{div_id}#{para_id}",
+      "citation": "https://earlychristianbible.org/fathers/{vol}/{div_id}#{anchor}"
+    }
+  },
+  "scan": "{scan_url}"
+}

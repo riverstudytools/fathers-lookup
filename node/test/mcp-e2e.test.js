@@ -1,0 +1,81 @@
+'use strict';
+// End-to-end: start mcp-server.js over stdio with the real MCP client and walk a research workflow.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
+const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
+
+let client;
+const call = async (name, args) => {
+  const r = await client.callTool({ name, arguments: args });
+  return { isError: !!r.isError, data: JSON.parse(r.content[0].text) };
+};
+
+test.before(async () => {
+  client = new Client({ name: 'e2e', version: '0' });
+  await client.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: [path.join(__dirname, '..', 'mcp-server.js')],
+    stderr: 'ignore',
+  }));
+});
+test.after(async () => { await client.close(); });
+
+test('server advertises its tools and citing rules', async () => {
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map((t) => t.name).sort(),
+    ['list_works', 'lookup_reference', 'scripture_citations', 'search_fathers', 'verify_quote']);
+  assert.match(client.getInstructions(), /Never give a Fathers quotation from memory/);
+});
+
+test('workflow: "What did Irenaeus say about the church of Rome?"', async () => {
+  // 1. search
+  const s = await call('search_fathers', { query: 'Church founded and organized at Rome', author: 'Irenaeus' });
+  assert.ok(s.data.results.length > 0);
+  const hit = s.data.results[0];
+  assert.match(hit.citation, /Against Heresies 3\.3\.2 \(ANF 1:41[56]\)/);
+  // 2. the AI wants to quote a sentence it remembers; verify it
+  const v = await call('verify_quote', { quote: 'every Church should agree with this Church, on account of its pre-eminent authority' });
+  assert.equal(v.data.status, 'exact');
+  assert.equal(v.data.matches[0].citation, 'Irenæus, Against Heresies 3.3.2 (ANF 1:415)');
+  assert.equal(v.data.matches[0].scan_urls[0], 'https://ccel.org/ccel/schaff/anf01/Page_415.html');
+  // 3. a citation the AI found elsewhere, with the page it claims
+  const l = await call('lookup_reference', { reference: 'Adv. Haer. III.iii.2 (ANF 1:415)' });
+  assert.equal(l.data.page_check.agrees, true);
+  assert.match(l.data.passages[0].link, /anf01\.ix\.iv\.iv\.html$/);
+});
+
+test('workflow: a misremembered quotation is caught and corrected', async () => {
+  const v = await call('verify_quote', { quote: 'The glory of God is man fully alive' });
+  assert.notEqual(v.data.status, 'exact');
+  assert.match(v.data.anf_sentence, /the glory of God is a living man/);
+  assert.equal(v.data.matches[0].pages[0], '490');
+});
+
+test('workflow: Fathers on a verse', async () => {
+  const r = await call('scripture_citations', { passage: 'John 1:14', direct_only: true });
+  assert.ok(r.data.count >= 10);
+  const c = r.data.citations.find((x) => /Against Heresies/.test(x.citation));
+  assert.match(c.link, /#fna_/);
+  assert.match(c.scan_url, /Page_\d+\.html$/);
+});
+
+test('errors come back as tool errors with a reason', async () => {
+  const r = await call('lookup_reference', { reference: 'Augustine, Conf. 1.1' });
+  assert.equal(r.isError, true);
+  assert.match(r.data.error, /no imported work/);
+  const s = await call('search_fathers', { query: '' });
+  assert.equal(s.isError, true);
+  assert.match(s.data.error, /empty query/);
+  const p = await call('lookup_reference', { reference: 'ANF 1:415-410' });
+  assert.equal(p.isError, true);
+  assert.match(p.data.error, /runs backwards/);
+});
+
+test('list_works', async () => {
+  const r = await call('list_works', {});
+  assert.deepEqual(r.data.imported_volumes, ['ANF 1', 'ANF 2', 'ANF 3', 'ANF 4', 'ANF 5', 'ANF 6', 'ANF 7', 'ANF 8', 'ANF 9']);
+  assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
+  assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));
+});

@@ -1,0 +1,10 @@
+# built by import_ccel_thml.py (about 100 MB); rebuild it, see README
+fathers.sqlite
+fathers.sqlite-journal
+# CCEL source files; ./fetch_texts.sh downloads them
+texts/
+node/node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/

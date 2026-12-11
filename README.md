@@ -1,0 +1,227 @@
+# Fathers lookup (ANF vols. 1–9 imported)
+
+Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.* III.iii.2 or "ANF 1:415" resolves to the exact text, the printed page(s), and links to CCEL's scan of each printed page.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `import_ccel_thml.py` | ThML XML → `fathers.sqlite`. Re-running for a volume replaces that volume. |
+| `work_aliases.json` | Abbreviations and Latin titles per work (Adv. Haer., Dial., 1 Apol., Ign. Smyrn., …), keyed by volume; author aliases; and `volumes`, per-volume settings the XML cannot supply: `author` (a volume whose top divisions are Parts, ANF 3), `work_authors` (works printed under another author's name), `div1_authors`, `div1_works` (a top division that is one work, its divisions books: the *Apostolic Constitutions*), `collections` (divisions whose children are separate works, with their author if different, or `"=title"` when the division itself names the author), `editorial_divs` (translator's material not titled as such), `editorial_paras` (openings of unmarked editor's remarks), `bare_arabic_divs` (divisions numbered "1 But…" with no point). The importer warns about any setting or alias that names a work it did not find. |
+| `verify_pages.py` | Checks page placement against the margin page numbers in CCEL's PDF and against the printed subject index. |
+| `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
+| `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
+| `node/mcp-server.js` | MCP server exposing the module to an AI. |
+| `node/test/` | Citation/lookup tests for ANF 1–9 and an end-to-end MCP test (`npm test`, 202 tests). |
+| `texts/` | CCEL source files per volume (`anfNN.xml`, `anfNN.pdf`, and the `anfNN.txt` made from the PDF for the page check). Not in Git: `fetch_texts.sh` downloads them. |
+| `fetch_texts.sh` | Downloads `texts/` from CCEL. |
+| `links.json` | Where text links point: CCEL now, earlychristianbible.org once the Fathers addition is live. |
+
+## Usage
+
+`fathers.sqlite` and `texts/` are not in Git. To build from a fresh clone:
+
+```sh
+./fetch_texts.sh                      # CCEL's XML and PDF for ANF 1–9, and the PDF text for the page check
+for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
+(cd node && npm install && npm test)
+```
+
+Single steps:
+
+```sh
+python3 import_ccel_thml.py texts/anf02.xml --db fathers.sqlite
+pdftotext -layout texts/anf02.pdf texts/anf02.txt
+python3 verify_pages.py anf02 texts/anf02.txt --report page_check_anf02.tsv
+
+python3 lookup.py ref "Irenaeus, Adv. Haer. III.iii.2"
+python3 lookup.py ref "ANF 1:415"
+python3 lookup.py search "bishop catholic church" --author Ignatius
+python3 lookup.py verify "it is a matter of necessity that every Church should agree with this Church"
+python3 lookup.py scripture "John 1:14" --direct
+python3 lookup.py ref "AH 3.3.2" --target earlychristianbible
+```
+
+Needs Python 3 with `lxml`, plus `pdftotext` (poppler-utils) for the check.
+
+## The AI tool (MCP server)
+
+```sh
+cd node && npm install && npm test
+```
+
+Claude Code:
+
+```sh
+claude mcp add fathers -- node /path/to/fathers/node/mcp-server.js
+```
+
+Claude Desktop (`~/.config/Claude/claude_desktop_config.json` on Linux):
+
+```json
+{ "mcpServers": { "fathers": { "command": "node", "args": ["/path/to/fathers/node/mcp-server.js"] } } }
+```
+
+Options: `--db PATH` (default `../fathers.sqlite`), `--links PATH` (default `../links.json`), `--target ccel|earlychristianbible`; or the environment variables `FATHERS_DB`, `FATHERS_LINKS`, `FATHERS_LINK_TARGET`.
+
+Tools:
+
+| Tool | Use |
+|---|---|
+| `lookup_reference` | A citation → text, printed page(s), scan and passage links. Checks a claimed page if the citation carries one, e.g. `Haer. 3.3.2 (ANF 1:415)`. |
+| `verify_quote` | `exact` / `close` / `loose` / `not_found`, the ANF wording and differences for near matches, and the exact page(s) of the matched words. |
+| `search_fathers` | Full-text search of the Fathers' own text, filterable by author or work. |
+| `scripture_citations` | Every spot a verse, range or chapter is cited, with the quoted words and a link to the footnote marker. |
+| `list_works` | What's imported, with abbreviations. |
+
+The server also sends the AI rules for citing: verify before quoting, always give the page and scan link, never pass off footnotes as the Father's words, and say so when a page or quotation doesn't check out.
+
+### Citation forms understood
+
+Latin and English titles and their abbreviations (`Adv. Haer.`, `Haer.`, `AH`, `Dial.`, `1 Apol.` / `Apol. I` / `Apol. 1.66`, `Ign. Smyrn.`, `Ad Smyrnaeos`, `1 Clem.`, `Diogn.`, `Mart. Pol.`, `Pol. Phil.`, `Barn.`), with or without the author, which is used to choose between works. Numbers may be Arabic or Roman, separated by `.`, `,` or spaces, with words like `book`, `ch.`, `sec.`, `§`. Also handled: ranges (`AH 3.3.1-3`, `AH 3.3.2–3.4.1`, `Dial. 80-81`), prefaces (`AH 3 praef`), an author alone when they have one main work (`Irenaeus 3.3.2`), and page citations (`ANF 1:415`, `ANF I, p. 415`).
+
+- Modern section numbers ANF doesn't print (`Dial. 81.4`, `1 Clem. 42.4`, `Ign. Eph. 7.2`): the whole chapter is returned with a note. In vol. 1 only *Against Heresies* numbers its sections.
+- A whole book (`AH 3`) returns a chapter list with pages, not the text.
+- Ignatius: paragraphs are tagged `shorter` / `longer`. Lookups return the shorter (middle) recension unless asked; three chapters printed in one version only are untagged.
+- A title alone (`Nicene Creed`, `Acts of Paul and Thecla`) returns a short unnumbered work whole; for a numbered or long work it says what to give instead. An author alone returns their default work on the same terms, or lists their works.
+- A number given for a work ANF does not number (`Bardesan 1`) is refused with the work's page range, so it can be cited by page.
+- Section numbers printed inside a paragraph (`Didache 9.5`, the Diatessaron's `[5] … [6] …`) return the paragraph where that number falls.
+- One author's work printed in two volumes (1 Clement in ANF 1 and, newly translated, ANF 9; 2 Clement in ANF 7 and 9): the earlier volume answers, with a note naming the other; a passage it lacks (`1 Clem. 60`, which ANF 1 numbers only to 59) comes from the later; a claimed page `(ANF 9:230)` picks its volume.
+- Works outside ANF (Augustine, the Cappadocians…) are refused rather than matched to an imported title with a similar abbreviation.
+
+### Using it in River Bible
+
+```js
+db.exec("ATTACH 'fathers.sqlite' AS fathers");
+const fathers = new Fathers(db, { schema: 'fathers', links, target: 'earlychristianbible' });
+```
+
+Every result already carries the CCEL `div_id`, `para_id` and `note_id` for the links, so River Bible's Fathers pages can be routed on the same ids (see Link targets).
+
+## Authorship cautions
+
+Works whose authorship is doubtful carry an `authorship` object (`status`, `note`, `advice`) on lookups, on search, quote-verification and Scripture results, and in `list_works`. The MCP server tells the AI to research the authorship before attributing such a work and to write "attributed to" or "Pseudo-X". The statuses are:
+
+- `spurious` (not by the named author);
+- `pseudepigraphal` (written in another's name);
+- `misattributed` (wrong author, e.g. the *Acta Archelai*, by Hegemonius);
+- `disputed` (debated);
+- `anonymous`;
+- `mixed` (genuine and spurious parts, e.g. Ignatius' longer recension or the Irenaeus fragments with Pfaff's forgeries);
+- `revised` (Victorinus' commentary in Jerome's revision).
+
+The notes cover works ANF itself marks spurious and works judged spurious or doubtful since. Every work under a Pseudo- author gets a default note. The rest are listed by hand in the `authorship` section of `work_aliases.json`, which is where to add, correct or remove one. They are brief starting points for research, not verdicts.
+
+A citation that names a work's traditional author still finds it when the work is filed elsewhere (`Tertullian, Pass. Perp. 1`, `Cyprian, De Spectaculis 1`), with a note saying where it is filed. *Perpetua and Felicitas* is filed under Anonymous.
+
+## Schema notes
+
+- `paragraphs.kind`: `text` (the Father's words), `editorial` (introductory notes, elucidations, preface), `note` (footnotes; `bracketed=1` when the whole note is in [brackets], Coxe's convention for the American editor's notes). Search and `verify` use only `text` unless asked otherwise.
+- `paragraphs.page_start` / `page_end` / `page_breaks`: printed pages, with the character offset of every break inside a paragraph, so a quotation can be pinned to the exact page.
+- `paragraphs.book` / `chapter` / `section`: parsed from division titles (Book III, Chapter III.—…) and numbered paragraphs ("2. Since, however…"). A preface is chapter 0.
+- `paragraphs.recension`: Ignatius only, `shorter` or `longer`.
+- `work_authorship`: one row per work with doubtful authorship (`status`, `note`), from the `authorship` section of `work_aliases.json`.
+- `author_aliases`: names a citation may use for an author, with an optional default work; from the `authors` section of `work_aliases.json`.
+- `text_search` is normalized the same way as River Bible's search index (NFD, combining marks removed, final sigma folded, æ→ae) and is what `paragraphs_fts` indexes.
+- Links: scan = `https://ccel.org/ccel/schaff/anf01/Page_<n>.html`; text = `https://ccel.org/ccel/schaff/anf01/anf01.<div_id>.html`.
+
+## Scripture index
+
+`scripture_refs` has one row per passage cited (CCEL's multi-passage references are split), placed at the spot in the Father's text where the citation applies:
+
+- `source`: `text` (the reference is in the Father's own words) or `note` (it is in a footnote).
+- `relation` (notes only): `reference` when nothing but other citations come before it in the note (the Father is quoting or alluding at that spot), `compare` for "Comp. / cf. / See", and `other` when it is mentioned inside a longer translator's or editor's remark.
+- `cited_para`, `anchor_offset`, `anchor_page`: the paragraph, the character position of the footnote marker (or the inline reference), and the printed page that marker is on, which may differ from the paragraph's first page.
+- `cited_text`: the quotation that ends at the marker, or the clause leading up to it when there are no quotation marks.
+- `usfm_book`, `start_key`, `end_key`: the passage as a range (chapter×1000+verse; a whole chapter is verse 0–999). Verse queries use overlap (`start_key <= hi AND end_key >= lo`), so ranges and whole-chapter references are found from any verse inside them. Book codes match River Bible's USFM codes.
+- `paragraphs.note_id` is CCEL's id for the footnote; CCEL's chapter pages anchor the marker as `#fna_<note_id>`, so a citation link opens at the exact spot.
+
+Limits: the index holds only what the translators and editors footnoted (Matt 16:18, for instance, is never tagged in vol. 1), and Psalm numbers are as printed in the footnotes.
+
+## Link targets
+
+`links.json` holds URL templates per site. `default` is `ccel`. The `earlychristianbible` target is disabled until the Fathers addition is live; until then asking for it falls back to CCEL with a note. Its templates are a proposal built on CCEL's own ids (`/fathers/anf01/ix.iv.iv#ix.iv.iv-p2`): if River Bible's Fathers pages use the same `div_id` / `para_id` / `note_id` values from this database, links need no translation table. Change the templates to whatever routes the site ends up with, then set `"enabled": true` or make it the `default`. Scan links always go to CCEL's page images, since those are the independent check against the printed book.
+
+## ANF 1 results
+
+- 571 printed page breaks: 567 confirmed against the PDF margin numbers. Page 273 has no margin marker in CCEL's PDF; the break sits at the start of the *Hortatory Address* and looks right. Pages 4, 98 and 304 are breaks CCEL placed at the very end of a section with no text after them (probably blank or near-blank pages); worth an eye check on the scans.
+- All 2,388 subject-index entries agree with the page placement.
+- Scripture: 3,084 citation rows, all with a parsed book and range: 13 inline in the Fathers' text, 2,650 footnote references, 269 "compare" notes, 152 mentions inside editorial remarks.
+- Ignatius' shorter and longer recensions (printed side by side) come through as alternating paragraphs, shorter first, and are tagged as such in 96 chapters.
+
+## ANF 2 results
+
+Hermas, Tatian, Theophilus, Athenagoras, Clement of Alexandria: 13 works, 3,332 paragraphs of text, 2,784 Scripture citation rows.
+
+- 617 printed page breaks: 584 confirmed against the PDF margin numbers, none missing or misplaced. The other 33 have no text after them: author title pages, half-titles and blank pages between works (1, 59–60, 64, 84–86, 122–124, 128, 163–164, 170, 207–208, 570, 588–590), and 13 index pages from 607 on, whose text is not imported.
+- No subject-index check: CCEL's ANF 2 XML has none of the `<index>` anchors ANF 1 has; its printed indexes are plain lists.
+- Layouts the importer handles that ANF 1 did not have:
+  - books as `Book I` divisions inside the work (*Stromata*, *Instructor*, *To Autolycus*);
+  - `Chap. I.` and Latin `Caput I.` chapter titles (*Stromata* Book III is printed in Latin, as ANF has it);
+  - Hermas: `Vision Third`, `Commandment Twelfth` and inline `Chap. IV.` headings, so *Herm. Vis.* 3.4 = Vision 3, chapter 4; the author is Hermas and the works are *Visions*, *Commandments*, *Similitudes*;
+  - *Who is the Rich Man*: chapters given only as the paragraph's opening numeral (`XLII. And that…`);
+  - the subject indexes and CCEL's generated indexes are skipped (their page breaks are kept);
+  - *Fragments of Clemens Alexandrinus*, printed under the *Stromata*, is its own work.
+- Unnumbered in ANF, so reachable by page (`ANF 2:575`) or search but not by a chapter citation: Tatian's *Fragments* and Clement's *Fragments*.
+- Titles two authors share need the author: `De Res. 3` is refused; `Justin, De Res. 3` and `Athenagoras, De Res. 3` resolve.
+
+## ANF 3 results
+
+Tertullian: 24 works, 898 paragraphs of text, 4,289 Scripture citation rows. All 703 page breaks confirmed against the PDF margin numbers. No subject-index check (no `<index>` anchors, as in ANF 2).
+
+- The top divisions are Parts (Apologetic, Anti-Marcion, Ethical), not authors; `work_aliases.json` → `volumes.anf03.author` supplies Tertullian. *The Passion of Perpetua and Felicitas* is filed under Tertullian, as ANF prints it, though it is not generally held to be his.
+- Most chapter divisions are titled without their number; the number comes from the printed heading paragraph (`Chapter II.—The Heathen Perverted Judgment…`). That heading, and each work's title block before it (`VI.`, `Ad Nationes.`, `Book I.`, `[Translated by Dr. Holmes.]`, the rule line), are filed as editorial, so search and quote checks see only Tertullian's text.
+- Where CCEL titles a division `Preface…` but ANF prints `Chapter I.—Preface…` (*Against Marcion* I), the printed number wins: *Adv. Marc.* 1.1, not 1.0.
+- Editorial too: the American editor's introduction, postscript (*Against Praxeas*), and Dr. Holmes' and additional notes (*Against Marcion* IV).
+- The *Ad Nationes* appendix fragment is unnumbered in ANF, so it has no chapter.
+- Shared abbreviations need the author: `Apology 46` (Justin or Tertullian), `Res. 8`, `Or. 9`. `Herm.` alone is Hermas; `Tert. Herm.` is *Against Hermogenes*.
+
+## ANF 4 results
+
+Tertullian Part 4, Minucius Felix, Commodianus, Origen: 22 works, 4,396 paragraphs of text, 2,931 Scripture citation rows.
+
+- Pages: 564 of 664 breaks confirmed. **pp. 571–670 (end of *Against Celsus*) need an eye check:** from p. 571 on, every break in CCEL's XML sits where CCEL's PDF prints the previous number (the XML's 572 is at the PDF's 571, and so on), and the PDF's own markers are irregular there (its 572 and 573 are 15 lines apart). One of CCEL's two files is off by a page; only the scans (https://ccel.org/ccel/schaff/anf04/Page_572.html and its neighbours) can tell which. Until then, page citations in that range may be one page out. p. 272 has no margin marker.
+- The anonymous poems ANF prints after Tertullian (*Jonah*, *Sodom*, *Genesis*, *Judgment of the Lord*, the five books *Against Marcion* in verse) are works of their own under Pseudo-Tertullian, as is ANF 3's *Against All Heresies*. They are printed one verse line per paragraph and have no chapter numbers; the verse *Against Marcion* is cited by book (`Carm. adv. Marc. 2`). A quotation spanning lines is checked line by line.
+- Rufinus' prologue to *De Principiis* is filed under Rufinus, and the letter to Origen under Julius Africanus.
+- Commodianus' *Instructions* 67 is missing from CCEL's text (it goes from LXVI to LXVIII).
+
+## ANF 5 results
+
+Hippolytus, Cyprian, Caius, Novatian and anonymous works: 52 works, 2,792 paragraphs of text, 3,229 Scripture citation rows. Pages: 666 of 669 confirmed, none misplaced (177, 509, 575 lack a nearby margin marker).
+
+- Collections are split into works: Cyprian's treatises (`De unit. 4`, `De laps. 1`), Hippolytus' exegetical and dogmatic pieces (`Antichr. 5`, `C. Noet. 1`, `In Dan. 1`). Cyprian's *Epistles* stay one work, with the epistle as the chapter and the paragraph number as the section (`Ep. 62.2`).
+- **Cyprian's letters are numbered as in ANF (the Oxford order), not as in Hartel/CSEL**: ANF Ep. 62 is modern Ep. 63. The MCP server tells the AI so.
+- Dubious and spurious pieces are filed under Pseudo-Hippolytus and Pseudo-Cyprian, the volume's Appendix under Anonymous, and the *Life of Cyprian* under Pontius the Deacon.
+- Translator's "Argument.—…" summaries, "Epistle LXII." / "Treatise I." labels and source notes such as "(Preserved in Eusebius…)" are editorial.
+- Unnumbered in ANF and so reachable only by page or search: most of Hippolytus' fragments, the bishops' votes at the Seventh Council of Carthage, the Alexandrian canons.
+
+## ANF 6 results
+
+Gregory Thaumaturgus, Dionysius of Alexandria, Julius Africanus, the minor Alexandrians, Archelaus, Alexander of Lycopolis, Peter and Alexander of Alexandria, Methodius, Arnobius: 72 works, 1,674 paragraphs of text, 1,423 Scripture citation rows. Pages: 527 of 530 confirmed (52, 134, 363 lack a nearby margin marker).
+
+- "Anatolius and Minor Writers" is split by author (Anatolius, Alexander of Cappadocia, Theognostus, Pierius, Theonas, Phileas, Pamphilus, Malchion); Gregory's dubious works are under Pseudo-Gregory Thaumaturgus; Dionysius' fragments and letters are works of their own (`Dionysius of Alexandria, To Fabius 1`). He is "Dionysius of Alexandria", ANF 7's "Dionysius of Rome".
+- Numbered from "Argument I.—" (Gregory's *Panegyric*), "Topic I." (*Twelve Topics*), "Canon I." (Peter); Balsamon's and Zonaras' commentaries on Peter's canons are editorial. The *Banquet*'s discourses are books (`Symp. 3.8`).
+- Unnumbered in ANF: Methodius' *Free-Will*, Peter's *Genuine Acts*, some fragments.
+
+## ANF 7 results
+
+Lactantius, Venantius, Asterius Urbanus, Victorinus, Dionysius of Rome, the Didache, the *Apostolic Constitutions*, 2 Clement, the Nicene Creed, the early liturgies: 18 works, 2,837 paragraphs of text, 1,981 Scripture citation rows. Pages: 552 of 574 confirmed; 3 lack a nearby marker and 19 are half-titles or blanks between works.
+
+- The *Epitome* is a work of its own (`Epit. 5`), not part of the *Institutes*.
+- The *Apostolic Constitutions* are one work in eight books; chapter numerals run on across ANF's "Sec." divisions (`Const. Ap. 2.57`). The Didache, *Constitutions*, liturgies and other anonymous texts are under Anonymous; 2 Clement under Clement of Rome; the Creed under the Council of Nicaea.
+- The liturgies number their prayers in small capitals with no point ("II Glory to…") in only part of the text, so a few prayers in the Liturgy of James are unnumbered.
+
+## ANF 8 results
+
+The Testaments of the Twelve Patriarchs, Excerpts of Theodotus, the Pseudo-Clementines, New Testament apocrypha, the Decretals, the Syriac documents, Remains of the second and third centuries: 107 works, 4,247 paragraphs of text, 1,625 Scripture citation rows. Pages: 770 of 774 confirmed (43, 550, 579, 589 lack a nearby marker).
+
+- Authors: Anonymous for the Testaments, apocrypha and Syriac acts; Clement of Alexandria for the *Excerpts of Theodotus*; Pseudo-Clement for the *Recognitions*, *Homilies* and *Epistles concerning Virginity* (plain "Clement" still means Clement of Rome; `Clem. Hom. 3.4` and `Clem. Recog. 1.1` work); Pseudo-Isidore for the Decretals; Jacob of Serug, Bardesanes, Mara bar Serapion, Moses of Chorene and "Ambrose" (ANF's name for the Syriac *Hypomnemata*) where ANF names them; each of the Remains under its own author. Melito's fragments are split into his named works.
+- The Clementine Homilies are books (`Clem. Hom. 3.4`); the Gospel of Nicodemus' "Chapter 1." and "Chapter 1 (17)." heads are numbered.
+- **Half of this volume's text is unnumbered in ANF** (2,171 paragraphs): most apostolic acts and apocalypses, the Syriac acts and martyrdoms, Mar Jacob's homilies, Bardesanes. The title alone returns a short work whole; longer ones are reached by page or search.
+
+## ANF 9 results
+
+The Gospel and Apocalypse of Peter, the Diatessaron, the Vision of Paul and other apocalypses, the Testament of Abraham, Xanthippe and Polyxena, Zosimus, 1 and 2 Clement (new translation), Aristides, the Scillitan Martyrs, Origen on John and Matthew: 20 works, 1,351 paragraphs of text, 5,300 Scripture citation rows. Pages: all 481 breaks confirmed.
+
+- Editors' introductions to each piece are editorial.
+- The Diatessaron's "Section" divisions are its chapters and its bracketed verse numbers its sections (`Diatessaron 6.3`); the Testament of Abraham's two versions are books (`Test. Abr. 2.5`); Aristides' Syriac *Apology* is the default (`Aristides 2`), the Greek is `Aristides, Apol. Gr. 1`.

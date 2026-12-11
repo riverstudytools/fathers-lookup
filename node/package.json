@@ -1,0 +1,18 @@
+{
+  "name": "fathers-lookup",
+  "version": "0.1.0",
+  "description": "Church Fathers (ANF/NPNF) reference lookup, quote verification and MCP server",
+  "main": "fathers-queries.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "mcp": "node mcp-server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^13.2.0",
+    "zod": "^4.6.7"
+  },
+  "bin": {
+    "fathers-mcp": "mcp-server.js"
+  }
+}

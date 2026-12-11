@@ -1,0 +1,364 @@
+'use strict';
+// node --test test/   (run from the node/ folder; expects ../fathers.sqlite built from anf01.xml)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const Database = require('better-sqlite3');
+const { Fathers, parseBibleRef } = require('../fathers-queries');
+
+const db = new Database(path.join(__dirname, '..', '..', 'fathers.sqlite'), { readonly: true });
+const links = require('../../links.json');
+const f = new Fathers(db, { links });
+
+const AH = 'against-heresies', DIAL = 'dialogue-with-trypho', APOL1 = 'the-first-apology', APOL2 = 'the-second-apology';
+const SMYRN = 'epistle-to-the-smyrnaeans-shorter-and-longer-versions', CLEM = 'first-epistle-to-the-corinthians';
+
+// [citation, expectation]
+//   slug/loc: work and first passage location; pages: a printed page that must be among the result's pages
+//   (pages are the standard ANF citations found in secondary literature, not values read back from the db)
+//   note: a regex one of the notes must match; error: the lookup must fail (regex on the message)
+const CASES = [
+  // Irenaeus, Against Heresies — the many ways it is cited
+  ['Irenaeus, Adv. Haer. III.iii.2', { slug: AH, loc: '3.3.2', pages: ['415', '416'] }],
+  ['AH 3.3.2', { slug: AH, loc: '3.3.2', pages: ['415'] }],
+  ['Haer. 3.3.2', { slug: AH, loc: '3.3.2' }],
+  ['Adversus Haereses 3,3,2', { slug: AH, loc: '3.3.2' }],
+  ['Iren. Haer. III, 3, 2', { slug: AH, loc: '3.3.2' }],
+  ['Against Heresies III.iii.2', { slug: AH, loc: '3.3.2' }],
+  ['Irenaeus 3.3.2', { slug: AH, loc: '3.3.2' }],
+  ['Irenaeus, Against Heresies, Book III, ch. 3, sec. 2', { slug: AH, loc: '3.3.2' }],
+  ['St. Irenaeus of Lyons, AH 3.3.2', { slug: AH, loc: '3.3.2' }],
+  ['AH 4.20.7', { slug: AH, loc: '4.20.7', pages: ['490'] }],
+  ['Adv. haer. 4.20.7', { slug: AH, loc: '4.20.7' }],
+  ['AH 3.1.1', { slug: AH, loc: '3.1.1', pages: ['414'] }],
+  ['AH 5.33.3', { slug: AH, loc: '5.33.3', pages: ['562'] }],
+  ['AH 3.3.1-3', { slug: AH, loc: '3.3.1', count: 3 }],
+  ['AH 3.3.2–3.4.1', { slug: AH, loc: '3.3.2', lastLoc: '3.4.1' }],
+  ['AH 3 praef', { slug: AH, loc: '3.0' }],
+  ['AH III.Pref.', { slug: AH, loc: '3.0' }],
+  ['AH 3', { overview: true }],
+  ['AH 3.99', { error: /no such passage/ }],
+  // Justin Martyr
+  ['Dial. 81', { slug: DIAL, loc: '81', pages: ['239', '240'] }],
+  ['Dial. 81.4', { slug: DIAL, loc: '81', note: /does not number sections/ }],
+  ['Justin, Dialogue with Trypho, ch. 81', { slug: DIAL, loc: '81' }],
+  ['Dialogus cum Tryphone 81', { slug: DIAL, loc: '81' }],
+  ['Dial. Tryph. 80-81', { slug: DIAL, loc: '80', lastLoc: '81' }],
+  ['Dial. 200', { error: /no such passage/ }],
+  ['1 Apol. 66', { slug: APOL1, loc: '66', pages: ['185'] }],
+  ['Apol. 1.66', { slug: APOL1, loc: '66' }],
+  ['Apol. I, 66', { slug: APOL1, loc: '66' }],
+  ['Justin Martyr, First Apology 66.3', { slug: APOL1, loc: '66', note: /does not number sections/ }],
+  ['I Apol 67', { slug: APOL1, loc: '67' }],
+  ['Apology 46', { error: /more than one work/ }], // Justin's or Tertullian's
+  ['Justin, Apology 46', { slug: APOL1, loc: '46' }],
+  ['2 Apol. 10', { slug: APOL2, loc: '10' }],
+  ['Apol. 2.10', { slug: APOL2, loc: '10' }],
+  ['Justin 66', { error: /which work/ }],
+  // Ignatius
+  ['Ign. Smyrn. 8', { slug: SMYRN, loc: '8', pages: ['89'], recension: 'shorter' }],
+  ['Ignatius, To the Smyrnaeans 8.2', { slug: SMYRN, loc: '8', note: /does not number sections/ }],
+  ['Ad Smyrnaeos 8', { slug: SMYRN, loc: '8' }],
+  ['Ign. Eph. 7.2', { slug: 'epistle-to-the-ephesians-shorter-and-longer-versions', loc: '7' }],
+  ['Ignatius, Letter to the Romans 4', { slug: 'epistle-to-the-romans-shorter-and-longer-versions', loc: '4' }],
+  ['Ign. Rom. 4.1', { slug: 'epistle-to-the-romans-shorter-and-longer-versions', loc: '4' }],
+  ['Ign. Magn. 6', { slug: 'epistle-to-the-magnesians-shorter-and-longer-versions', loc: '6' }],
+  ['Ign. Trall. 9', { slug: 'epistle-to-the-trallians-shorter-and-longer-versions', loc: '9' }],
+  ['Ign. Phld. 4', { slug: 'epistle-to-the-philadelphians-shorter-and-longer-versions', loc: '4' }],
+  ['Ign. Pol. 3', { slug: 'epistle-to-polycarp-shorter-and-longer-versions', loc: '3' }],
+  // Clement, Diognetus, Polycarp, Barnabas
+  ['1 Clem. 42', { slug: CLEM, loc: '42', pages: ['16'] }],
+  ['1 Clem 42.4', { slug: CLEM, loc: '42', note: /does not number sections/ }],
+  ['Clement of Rome, 1 Cor. 42', { slug: CLEM, loc: '42' }],
+  ['I Clement 5', { slug: CLEM, loc: '5', pages: ['6'] }],
+  ['Diogn. 5', { slug: 'epistle-to-diognetus', loc: '5', pages: ['26'] }],
+  ['Epistle to Diognetus 5.5', { slug: 'epistle-to-diognetus', loc: '5' }],
+  ['Mart. Pol. 9', { slug: 'the-martyrdom-of-polycarp', loc: '9', pages: ['41'] }],
+  ['Martyrdom of Polycarp 9.3', { slug: 'the-martyrdom-of-polycarp', loc: '9' }],
+  ['Pol. Phil. 7', { slug: 'epistle-to-the-philippians', loc: '7', pages: ['34'] }],
+  ['Polycarp, Philippians 7.1', { slug: 'epistle-to-the-philippians', loc: '7' }],
+  ['Barn. 6', { slug: 'the-epistle-of-barnabas', loc: '6' }],
+  ['Epistle of Barnabas 6.13', { slug: 'the-epistle-of-barnabas', loc: '6' }],
+  // page citations
+  ['ANF 1:415', { pagesExact: 'ANF 1:415' }],
+  ['ANF I, p. 415', { pagesExact: 'ANF 1:415' }],
+  ['ANF 1:415-416', { pagesExact: 'ANF 1:415–416' }],
+  ['NPNF1 1:1', { error: /not imported/ }],
+  ['ANF 1:415-410', { error: /runs backwards/ }],
+  ['ANF 1:415-9999', { error: /not found/ }],
+  // things that must NOT resolve to something in the imported volumes
+  ['Augustine, Conf. 1.1', { error: /no imported work/ }],   // a Nicene Father: not in ANF at all
+  // a title two imported authors share needs the author
+  ['De Res. 3', { error: /more than one work/ }],
+  ['Justin, De Res. 3', { slug: 'on-the-resurrection-fragments', loc: '3' }],
+  ['Athenagoras, De Res. 3', { slug: 'the-resurrection-of-the-dead', loc: '3' }],
+
+  // ANF 2. Hermas: Vision / Commandment / Similitude as works, 'Vision Third' + inline 'Chap. IV.' -> 3.4
+  ['Herm. Vis. 3.4', { slug: 'visions', loc: '3.4' }],
+  ['Shepherd of Hermas, Mand. 4', { slug: 'commandments', loc: '4.1' }],
+  ['Herm. Sim. 9.12', { slug: 'similitudes', loc: '9.12' }],
+  ['Hermas 3.4', { error: /which work of Hermas/ }],
+  ['Tatian, Or. 5', { slug: 'address-to-the-greeks', loc: '5' }],
+  ['Tatian 5', { slug: 'address-to-the-greeks', loc: '5' }],
+  // books nested as 'Book I' divisions inside the work
+  ['Theophilus, Ad Autol. 2.10', { slug: 'theophilus-to-autolycus', loc: '2.10' }],
+  ['Theophilus 2.22', { slug: 'theophilus-to-autolycus', loc: '2.22' }],
+  ['Athenagoras, Leg. 10', { slug: 'a-plea-for-the-christians', loc: '10' }],
+  ['Clem. Alex. Strom. 7.16', { slug: 'the-stromata-or-miscellanies', loc: '7.16' }],
+  ['Clement of Alexandria, Stromata 1.5', { slug: 'the-stromata-or-miscellanies', loc: '1.5' }],
+  ['Strom. 3.1', { slug: 'the-stromata-or-miscellanies', loc: '3.1' }], // Book III, printed in Latin; 'Caput I.' headings
+  ['Paed. 1.6', { slug: 'the-instructor', loc: '1.6' }],
+  ['Paed. 2.1', { slug: 'the-instructor', loc: '2.1' }], // 'Chap. I.—On Eating.'
+  ['Protr. 11', { slug: 'exhortation-to-the-heathen', loc: '11' }],
+  ['Quis div. 42', { slug: 'who-is-the-rich-man-that-shall-be-saved', loc: '42' }], // chapter from the opening 'XLII.'
+  ['Strom. 9.1', { error: /no such passage/ }],
+  ['Paed. 1.99', { error: /no such passage/ }],
+  ['ANF 2:14', { pagesExact: 'ANF 2:14' }],
+
+  // ANF 3, Tertullian. Div1s are Parts, not authors; chapter numbers come from 'Chapter II.—…' heading
+  // paragraphs, which (with the work's title block before them) are editorial, not Tertullian's text.
+  ['Tert. Apol. 39', { slug: 'apology', loc: '39' }],
+  ['Tertullian, Apologeticum 50', { slug: 'apology', loc: '50' }],
+  ['Tert. Apol. 51', { error: /no such passage/ }],
+  ['Praescr. 7', { slug: 'the-prescription-against-heretics', loc: '7' }],
+  ['De Praescriptione Haereticorum 36', { slug: 'the-prescription-against-heretics', loc: '36' }],
+  ['Adv. Marc. 1.1', { slug: 'the-five-books-against-marcion', loc: '1.1' }], // CCEL titles it 'Preface.'; ANF prints Chapter I
+  ['Tert. Marc. 4.5', { slug: 'the-five-books-against-marcion', loc: '4.5' }],
+  ['Ad Nat. 2.1', { slug: 'ad-nationes', loc: '2.1' }],
+  ['Ad Nat. 1.21', { error: /no such passage/ }],
+  ['De Anima 1', { slug: 'a-treatise-on-the-soul', loc: '1' }],
+  ['Tert. Prax. 2', { slug: 'against-praxeas', loc: '2' }],
+  ['Tertullian, De Carne Christi 5', { slug: 'on-the-flesh-of-christ', loc: '5' }],
+  ['Res. carn. 8', { slug: 'on-the-resurrection-of-the-flesh', loc: '8' }],
+  ['Res. 8', { error: /more than one work/ }],
+  ['Tert. Bapt. 1', { slug: 'on-baptism', loc: '1' }],
+  ['De Oratione 9', { slug: 'on-prayer', loc: '9' }],
+  ['Tert. Herm. 1', { slug: 'against-hermogenes', loc: '1' }],
+  ['Herm. Vis. 1', { slug: 'visions', loc: '1.1' }],
+  ['Pass. Perp. 0', { slug: 'the-passion-of-the-holy-martyrs-perpetua-and-felicitas', loc: '0' }],
+  ['Tertullian 39', { error: /which work of Tertullian/ }],
+
+  // ANF 4. Part Fourth of Tertullian; the anonymous poems as works of their own (Pseudo-Tertullian)
+  ['Tert. Pud. 21', { slug: 'on-modesty', loc: '21' }],
+  ['Tert. Ux. 2.8', { slug: 'to-his-wife', loc: '2.8' }], // books titled just 'I', 'II'
+  ['De Fuga 14', { slug: 'de-fuga-in-persecutione', loc: '14' }], // chapters only as '14. But how…'
+  ['Ps.-Tert. Carmen adversus Marcionem 1', { slug: 'five-books-in-reply-to-marcion' }], // a book with no chapters
+  ['Pseudo-Tertullian, Adv. omn. haer. 3', { slug: 'appendix-against-all-heresies', loc: '3' }],
+  ['Minucius Felix, Octavius 9', { slug: 'the-octavius-of-minucius-felix', loc: '9' }],
+  ['Commodianus 66', { slug: 'the-instructions-of-commodianus', loc: '66' }], // 'LXVI.—Of a Deceitful Peace.'
+  ['Commod. Instr. 67', { error: /no such passage/ }], // missing from CCEL's text
+  ['Origen, De Principiis 1.1', { slug: 'origen-de-principiis', loc: '1.1.1' }],
+  ['C. Cels. 8.75', { slug: 'origen-against-celsus', loc: '8.75' }],
+  ['Origen, Ep. ad Afr. 1', { slug: 'a-letter-from-origen-to-africanus', loc: '1' }], // unnumbered opening = §1
+  ['Africanus, Letter to Origen 1', { slug: 'a-letter-to-origen-from-africanus-about-the-history-of-susanna', loc: '1' }],
+
+  // ANF 5. Collections split into works (Cyprian's treatises, Hippolytus' pieces); the epistles stay one work
+  ['Cyprian, Ep. 62.2', { slug: 'the-epistles-of-cyprian', loc: '62.2' }], // ANF (Oxford) numbering
+  ['Cyprian, De unitate 4', { slug: 'on-the-unity-of-the-church', loc: '4' }],
+  ['De Dominica Oratione 8', { slug: 'on-the-lord-s-prayer', loc: '8' }],
+  ['Cypr. Test. 1.1', { slug: 'three-books-of-testimonies-against-the-jews', loc: '1.1' }],
+  ['Hipp. Ref. 9.7', { slug: 'the-refutation-of-all-heresies', loc: '9.7' }],
+  ['Hippolytus, Antichr. 5', { slug: 'treatise-on-christ-and-antichrist', loc: '5' }],
+  ['C. Noet. 1', { slug: 'against-the-heresy-of-one-noetus', loc: '1' }],
+  ['Novat. Trin. 31', { slug: 'a-treatise-of-novatian-concerning-the-trinity', loc: '31' }], // 'Chapter XXXI. Argument.—'
+  ['Pontius, Vita Cypriani 1', { slug: 'the-life-and-passion-of-cyprian-bishop-and-martyr-by-pontius-the-deacon', loc: '1' }],
+  ['Ps.-Cypr. De Spectaculis 1', { slug: 'on-the-public-shows', loc: '1' }],
+  ['De Spectaculis 1', { error: /more than one work/ }], // Tertullian's or pseudo-Cyprian's
+  ['Ps.-Hipp. De Consummatione Mundi 2', { slug: 'a-discourse-by-the-most-blessed-hippolytus-bishop-and-martyr-on-the-end-of-the-world-and-on-antichrist-and-on-the-second-coming-of-our-lord-jesus-christ', loc: '2' }],
+  ['Caius 2', { slug: 'fragments-of-caius', loc: '2' }],
+
+  // ANF 6. Minor writers as authors, 'Argument I.' / 'Topic I.' / 'Canon I.' heads, the Banquet's discourses as books
+  ['Greg. Thaum. Paneg. 6', { slug: 'the-oration-and-panegyric-addressed-to-origen', loc: '6' }],
+  ['Ps.-Greg. Thaum. Twelve Topics 1', { slug: 'twelve-topics-on-the-faith', loc: '1' }],
+  ['Methodius, Symp. 3.8', { slug: 'the-banquet-of-the-ten-virgins-or-concerning-chastity', loc: '3.8' }],
+  ['Meth. Res. 1.1', { slug: 'from-the-discourse-on-the-resurrection', loc: '1.1' }],
+  ['Peter of Alexandria, Can. 1', { slug: 'the-canonical-epistle-with-the-commentaries-of-theodore-balsamon-and-john-zonaras', loc: '1', count: 1 }],
+  ['Arnobius 2.5', { slug: 'the-seven-books-of-arnobius-against-the-heathen-adversus-gentes', loc: '2.5', count: 1 }],
+  ['Africanus, Ep. ad Arist. 2', { slug: 'the-epistle-to-aristides', loc: '2' }],
+  ['Dionysius of Alexandria, To Fabius 1', { slug: 'to-fabius-bishop-of-antioch', loc: '1' }],
+  ['Theonas 1', { slug: 'the-epistle-of-theonas-bishop-of-alexandria-to-lucianus-the-chief-chamberlain', loc: '1' }],
+
+  // ANF 7. Lactantius with the Epitome apart; the Apostolic Constitutions one work in eight books
+  ['Lact. Inst. 4.13', { slug: 'the-divine-institutes', loc: '4.13' }],
+  ['Lactantius, Epit. 5', { slug: 'the-epitome-of-the-divine-institutes', loc: '5' }],
+  ['De Mort. Pers. 44', { slug: 'of-the-manner-in-which-the-persecutors-died', loc: '44', pages: ['318'] }],
+  ['Const. Ap. 2.57', { slug: 'constitutions-of-the-holy-apostles', loc: '2.57' }],
+  ['Const. Ap. 1.10', { slug: 'constitutions-of-the-holy-apostles', loc: '1.10' }],   // the run carries across 'Sec. III.'
+  ['Did. 9', { slug: 'the-teaching-of-the-twelve-apostles', loc: '9.1' }],   // verse numbers are sections
+  ['Didache 9.5', { slug: 'the-teaching-of-the-twelve-apostles', note: /no paragraph numbered/ }],   // verse numbers inside the text
+  ['2 Clem. 1', { slug: 'the-second-epistle-of-clement', loc: '1' }],
+  ['Victorinus, In Apoc. 4', { slug: 'commentary-on-the-apocalypse-of-the-blessed-john', loc: '4.1' }],   // Apocalypse 4:1
+  ['Nicene Creed', { slug: 'the-nicene-creed', note: /does not number/ }],   // a short unnumbered work comes back whole
+  ['Didache', { error: /give a chapter/ }],
+
+  // ANF 8. Pseudo-Clementines, apocrypha with arabic chapter heads, Remains split by author
+  ['Clem. Hom. 3.4', { slug: 'the-clementine-homilies', loc: '3.4' }],
+  ['Clem. Recog. 1.1', { slug: 'the-recognitions-of-clement', loc: '1.1' }],
+  ['Clement 1', { slug: 'first-epistle-to-the-corinthians' }],   // plain 'Clement' is still Clement of Rome
+  ['T. Levi 3', { slug: 'the-testament-of-levi-concerning-the-priesthood-and-arrogance', loc: '3' }],
+  ['Prot. Jas. 19', { slug: 'the-protevangelium-of-james', loc: '19' }],
+  ['Gos. Nic. 1', { slug: 'the-gospel-of-nicodemus-part-i-the-acts-of-pilate-first-greek-form', loc: '1' }],
+  ['Descent into Hell 1', { slug: 'the-gospel-of-nicodemus-part-ii-the-descent-of-christ-into-hell-greek-form', loc: '1' }],
+  ['Hegesippus 1', { slug: 'fragments-from-his-five-books-of-commentaries-on-the-acts-of-the-church', loc: '1' }],
+  ['Acts of Paul and Thecla', { slug: 'acts-of-paul-and-thecla' }],
+  ['Bardesan 1', { error: /not numbered in ANF/ }],
+  ['Mar Jacob, Homilies', { error: /too long to return whole/ }],
+  ['Methodius', { error: /only the author/ }],
+
+  // ANF 9. A work in two volumes: the earlier first, the later as fallback or when its volume is claimed
+  ['1 Clem. 5', { slug: 'first-epistle-to-the-corinthians', loc: '5', note: /Also in ANF 9/ }],
+  ['1 Clem. 60', { slug: 'the-first-epistle-of-clement-to-the-corinthians', loc: '60', note: /does not have this passage/ }],
+  ['1 Clem. 5 (ANF 9:230)', { slug: 'the-first-epistle-of-clement-to-the-corinthians', loc: '5' }],
+  ['Diatessaron 6.3', { slug: 'the-diatessaron', loc: '6.1', note: /paragraph that contains it/ }],   // [1]…[4] in one paragraph
+  ['Diatessaron 6.1-6.21', { slug: 'the-diatessaron', count: 3 }],
+  ['Test. Abr. 2.5', { slug: 'the-testament-of-abraham', loc: '2.5' }],   // Version II, chapter 5
+  ['Aristides 2', { slug: 'the-apology-of-aristides-the-philosopher-translated-from-the-syriac', loc: '2' }],
+  ['Aristides, Apol. Gr. 1', { slug: 'the-apology-of-aristides-as-it-is-preserved-in-the-history-of-barlaam-and-josaphat-translated-from-the-greek', loc: '1' }],
+  ['Gos. Pet. 2', { slug: 'the-gospel-according-to-peter', loc: '2' }],   // '2 And there was standing…'
+  ['Orig. Comm. Mt. 10.1', { slug: 'origen-s-commentary-on-matthew', loc: '10.1' }],
+];
+
+for (const [ref, exp] of CASES) {
+  test(ref, () => {
+    const r = f.resolve(ref);
+    if (exp.error) {
+      assert.ok(r.error, `expected an error, got ${r.reference}`);
+      assert.match(r.error, exp.error);
+      return;
+    }
+    assert.ok(!r.error, r.error);
+    if (exp.overview) { assert.ok(r.chapters && r.chapters.length > 10); return; }
+    if (exp.pagesExact) { assert.equal(r.pages, exp.pagesExact); return; }
+    const first = r.passages[0];
+    const last = r.passages[r.passages.length - 1];
+    const locOf = (p) => (/ (\d+(?:\.\d+)*) \(/.exec(p.citation) || [])[1];
+    if (exp.slug) assert.equal(r.work.slug, exp.slug);
+    if (exp.loc) assert.equal(locOf(first), exp.loc);
+    if (exp.lastLoc) assert.equal(locOf(last), exp.lastLoc);
+    if (exp.count) assert.equal(r.passages.length, exp.count);
+    for (const pg of exp.pages || []) assert.ok(r.page_list.includes(pg), `page ${pg} not in ${r.pages}`);
+    if (exp.note) assert.ok((r.notes || []).some((n) => exp.note.test(n)), JSON.stringify(r.notes));
+    if (exp.recension) assert.ok(r.passages.every((p) => p.recension === exp.recension));
+  });
+}
+
+test('claimed page that agrees', () => {
+  assert.equal(f.resolve('AH 3.3.2 (ANF 1:415)').page_check.agrees, true);
+});
+test('claimed page that disagrees', () => {
+  const r = f.resolve('AH 3.3.2 (ANF 1:300)');
+  assert.equal(r.page_check.agrees, false);
+});
+test('Ignatius: both recensions on request', () => {
+  const r = f.resolve('Ign. Smyrn. 8', { recension: 'both' });
+  assert.deepEqual(r.passages.map((p) => p.recension), ['shorter', 'longer']);
+});
+
+// verify
+test('verify: exact quotation, pinned to its page', () => {
+  const r = f.verify('it is a matter of necessity that every Church should agree with this Church');
+  assert.equal(r.status, 'exact');
+  assert.deepEqual(r.matches[0].pages, ['415']);
+});
+test('verify: quotation across a page break', () => {
+  const r = f.verify('that is, the faithful everywhere, inasmuch as the apostolical tradition');
+  assert.equal(r.status, 'exact');
+  assert.deepEqual(r.matches[0].pages, ['415', '416']);
+});
+test('verify: modernized wording is close, with the ANF wording returned', () => {
+  const r = f.verify('See that you all follow the bishop, as Jesus Christ follows the Father');
+  assert.ok(['close', 'loose'].includes(r.status), r.status);
+  assert.match(r.matches[0].citation, /Smyrn/);
+  assert.match(r.anf_wording, /ye all follow the bishop/);
+});
+test('verify: popular misquotation is not passed as exact', () => {
+  const r = f.verify('The glory of God is man fully alive');
+  assert.notEqual(r.status, 'exact');
+});
+test('verify: invented sentence is not found', () => {
+  const r = f.verify('The bishop of Rome holds universal jurisdiction over every church in the world by divine right');
+  assert.ok(['not_found', 'loose'].includes(r.status), r.status);
+});
+test('verify: Greek words are matched without accents', () => {
+  const r = f.search('ευχαριστια');
+  assert.ok(r.length > 0);
+});
+
+// search and scripture
+test('ANF 2 back matter (subject indexes, CCEL indexes) is not imported as text', () => {
+  const rows = db.prepare(`SELECT DISTINCT w.author, w.title FROM paragraphs p JOIN works w USING (work_id)
+                           WHERE p.vol_id = 'anf02' AND (w.author LIKE '%Index%' OR w.title LIKE '%Index%')`).all();
+  assert.deepEqual(rows, []);
+  assert.equal(f.search('Alms', { author: 'Hermas' }).filter((p) => /^Alms, \d/.test(p.text)).length, 0);
+});
+test('ANF 3: chapter headings and title blocks are not Tertullian\'s text', () => {
+  for (const ref of ['Test. anim. 1', 'Scorp. 1', 'Tert. Spect. 1', 'Tert. Scap. 1', 'Tert. Mart. 1', 'Ad Nat. 1.1', 'Adv. Marc. 1.1']) {
+    const first = f.resolve(ref).passages[0];
+    assert.equal(first.kind, 'text', ref);
+    assert.ok(first.text.length > 100 && !/^(Chapter [IVXLC]+|[IVXLC]+\.$)/.test(first.text), `${ref}: ${first.text.slice(0, 60)}`);
+  }
+  const n = db.prepare(`SELECT count(*) AS n FROM paragraphs WHERE vol_id = 'anf03' AND kind = 'text'
+                        AND (text LIKE 'Chapter %' OR text GLOB '[—]*' OR text LIKE '[Translated by%')`).get().n;
+  assert.equal(n, 0);
+});
+test('ANF 4–5: headings, summaries and title blocks are not the authors\' text', () => {
+  const n = db.prepare(`SELECT count(*) AS n FROM paragraphs WHERE vol_id IN ('anf04', 'anf05') AND kind = 'text'
+                        AND (text LIKE 'Argument.—%' OR text LIKE 'Epistle %' AND length(text) < 20
+                             OR text LIKE '(Author Uncertain.)' OR text GLOB '[—]*' OR text LIKE '[Translated by%')`).get().n;
+  assert.equal(n, 0);
+  const first = f.resolve('Cyprian, Ep. 62').passages[0];
+  assert.match(first.text, /^1\. Cyprian to Cæcilius/);
+});
+test('search with author filter', () => {
+  const r = f.search('succession bishops', { author: 'Irenaeus', limit: 5 });
+  assert.ok(r.length > 0 && r.every((p) => /Iren/.test(p.citation)));
+});
+test('scripture: John 1:14 with links to the footnote marker', () => {
+  const r = f.scripture('John 1:14', { directOnly: true });
+  assert.ok(r.count >= 10);
+  assert.ok(r.citations.every((c) => /#fna_/.test(c.link) || c.relation === 'inline'));
+});
+test('scripture: a backwards range is refused', () => {
+  assert.match(f.scripture('John 1:14-12').error, /runs backwards/);
+});
+test('scripture: Bible reference forms', () => {
+  assert.deepEqual(parseBibleRef('Jn 1.14'), { book: 'JHN', lo: 1014, hi: 1014 });
+  assert.deepEqual(parseBibleRef('1 Cor 15:3-5'), { book: '1CO', lo: 15003, hi: 15005 });
+  assert.deepEqual(parseBibleRef('Ps 22'), { book: 'PSA', lo: 22000, hi: 22999 });
+  assert.deepEqual(parseBibleRef('Matt 5:3-7:27'), { book: 'MAT', lo: 5003, hi: 7027 });
+  assert.deepEqual(parseBibleRef('II Tim 3:16'), { book: '2TI', lo: 3016, hi: 3016 });
+});
+
+// authorship cautions: spurious, pseudepigraphal and disputed works say so wherever they are returned
+test('authorship: spurious work carries a caution', () => {
+  const r = f.resolve('Hortatory Address 1');
+  assert.equal(r.authorship.status, 'spurious');
+  assert.match(r.authorship.advice, /research who wrote this/);
+});
+test('authorship: Pseudo- authors get a default caution', () => {
+  assert.equal(f.resolve('Clem. Hom. 3.4').authorship.status, 'pseudepigraphal');
+  assert.match(f.resolve('Ps.-Hipp. De Consummatione Mundi 2').authorship.note, /doubtful or spurious/);
+});
+test('authorship: Ignatius shorter recension has none, longer has one', () => {
+  assert.equal(f.resolve('Ign. Eph. 1').authorship, undefined);
+  assert.equal(f.resolve('Ign. Eph. 1', { recension: 'longer' }).authorship.status, 'mixed');
+});
+test('authorship: Perpetua is filed under Anonymous', () => {
+  const r = f.resolve('Perpetua 1');
+  assert.match(r.reference, /^Anonymous, The Passion of the Holy Martyrs Perpetua/);
+  assert.equal(r.authorship.status, 'anonymous');
+});
+test('authorship: genuine works carry none', () => {
+  assert.equal(f.resolve('AH 3.3.2').authorship, undefined);
+});
+test('authorship: search hits and list_works carry it', () => {
+  assert.ok(f.search('Perpetua Felicitas').some((h) => h.authorship));
+  assert.ok(f.listWorks().some((w) => w.slug === 'the-epistle-of-barnabas' && w.authorship));
+});
+test('authorship: a citation under the traditional author still finds the refiled work', () => {
+  const r = f.resolve('Tertullian, Pass. Perp. 1');
+  assert.match(r.reference, /^Anonymous/);
+  assert.ok(r.notes.some((n) => /filed under Anonymous/.test(n)));
+  assert.match(f.resolve('Cyprian, De Spectaculis 1').reference, /^Pseudo-Cyprian, On the Public Shows/);
+  assert.match(f.resolve('Irenaeus, Dial. 1').error, /no work/);   // a genuine work of another author is not borrowed
+});

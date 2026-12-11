@@ -1,0 +1,939 @@
+'use strict';
+/**
+ * fathers-queries.js — lookups against fathers.sqlite (built by import_ccel_thml.py).
+ *
+ * Shared by the MCP server and (later) River Bible. Works on its own database handle or on a
+ * database ATTACHed to River Bible's main one:
+ *
+ *   const Database = require('better-sqlite3');
+ *   const { Fathers } = require('./fathers-queries');
+ *   const f = new Fathers(new Database('fathers.sqlite', { readonly: true }), { links });
+ *   // or, inside River Bible:  db.exec("ATTACH 'fathers.sqlite' AS fathers");
+ *   //                          const f = new Fathers(db, { schema: 'fathers', links });
+ *
+ *   f.resolve('Irenaeus, Adv. Haer. III.iii.2')      // a reference or 'ANF 1:415'
+ *   f.search('apostolical tradition', { author: 'Irenaeus' })
+ *   f.verify('it is a matter of necessity that every Church should agree with this Church')
+ *   f.scripture('John 1:14', { directOnly: true })
+ *
+ * Every result carries the printed page(s), a link to CCEL's scan of each page, and a link to
+ * the passage on the configured site (CCEL or earlychristianbible.org; see links.json).
+ */
+
+// ------------------------------------------------------------------ text helpers
+
+const LIG = { 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe', 'ς': 'σ' };
+
+/** Normalize one char the way the importer's text_search column is built. */
+function normChar(ch) {
+  if (LIG[ch]) return LIG[ch];
+  return ch.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+function norm(s) {
+  let out = '';
+  for (const ch of s) out += normChar(ch);
+  return out;
+}
+
+/** Normalized string plus a map from each normalized index to the original index. */
+function normWithMap(s) {
+  let out = '';
+  const map = [];
+  let i = 0;
+  for (const ch of s) {
+    const n = normChar(ch);
+    for (let k = 0; k < n.length; k++) map.push(i);
+    out += n;
+    i += ch.length;
+  }
+  map.push(s.length);
+  return { s: out, map };
+}
+
+const WORD_RE = /[\p{L}\p{N}]+/gu;
+
+function words(s) {
+  return norm(s).match(WORD_RE) || [];
+}
+
+/** Tokens of a paragraph with their original-text offsets. */
+function tokensWithOffsets(text) {
+  const { s, map } = normWithMap(text);
+  const out = [];
+  for (const m of s.matchAll(WORD_RE)) {
+    out.push({ w: m[0], start: map[m.index], end: map[m.index + m[0].length] });
+  }
+  return out;
+}
+
+function aliasNorm(s) {
+  return norm(s).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const ROMAN = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+function roman(s) {
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  s = s.toLowerCase();
+  if (!/^[ivxlc]+$/.test(s)) return null;
+  let t = 0;
+  for (let k = 0; k < s.length; k++) {
+    const v = ROMAN[s[k]];
+    const nx = ROMAN[s[k + 1]];
+    t += nx && nx > v ? -v : v;
+  }
+  return t;
+}
+
+// Archaic and spelling variants that should not count against a quotation's accuracy.
+const CANON = {
+  hath: 'has', doth: 'does', hast: 'have', dost: 'do', saith: 'says', sayeth: 'says', ye: 'you', thee: 'you',
+  thou: 'you', thy: 'your', thine: 'your', unto: 'to', shew: 'show', shewed: 'showed', shewn: 'shown',
+  spake: 'spoke', art: 'are', wilt: 'will', shalt: 'shall', canst: 'can', didst: 'did', wast: 'was',
+  saviour: 'savior', honour: 'honor', labour: 'labor', favour: 'favor', judgement: 'judgment',
+  colour: 'color', behaviour: 'behavior', neighbour: 'neighbor', catholick: 'catholic',
+};
+const canon = (w) => CANON[w] || w;
+
+const WHOLE_WORK_MAX = 120;   // paragraphs: an unnumbered work up to this size is returned whole for its title alone
+const STOP = new Set(('the of and to a in that is for it as was with be by on not he his which this are or from ' +
+  'but have an they their at all who we him so them were had been has i you ye our us your my me if one there ' +
+  'what when into also no its would should shall will may then than these those such do does did unto upon thou thee').split(' '));
+
+// ------------------------------------------------------------------ Bible references
+
+const BIBLE_BOOKS = {
+  GEN: 'genesis|gen|gn|ge', EXO: 'exodus|exod|exo|ex', LEV: 'leviticus|lev|lv', NUM: 'numbers|num|nm|nb',
+  DEU: 'deuteronomy|deut|deu|dt', JOS: 'joshua|josh|jos', JDG: 'judges|judg|jdg|jg', RUT: 'ruth|ru|rth',
+  '1SA': '1 samuel|1 sam|1 sa|1 kingdoms|i samuel|i sam', '2SA': '2 samuel|2 sam|2 sa|2 kingdoms|ii samuel|ii sam',
+  '1KI': '1 kings|1 kgs|1 ki|3 kingdoms|i kings|i kgs', '2KI': '2 kings|2 kgs|2 ki|4 kingdoms|ii kings|ii kgs',
+  '1CH': '1 chronicles|1 chron|1 chr|1 ch|i chronicles|i chron', '2CH': '2 chronicles|2 chron|2 chr|2 ch|ii chronicles|ii chron',
+  EZR: 'ezra|ezr', NEH: 'nehemiah|neh', EST: 'esther|esth|est', JOB: 'job|jb', PSA: 'psalms|psalm|ps|pss|psa',
+  PRO: 'proverbs|prov|pro|prv|pr', ECC: 'ecclesiastes|eccl|ecc|eccles|qoh|qoheleth',
+  SNG: 'song of songs|song of solomon|song|canticles|cant|sng|song of sol', ISA: 'isaiah|isa|is', JER: 'jeremiah|jer',
+  LAM: 'lamentations|lam', EZK: 'ezekiel|ezek|ezk', DAN: 'daniel|dan|dn', HOS: 'hosea|hos', JOL: 'joel|jl',
+  AMO: 'amos|am', OBA: 'obadiah|obad|ob', JON: 'jonah|jon', MIC: 'micah|mic', NAM: 'nahum|nah',
+  HAB: 'habakkuk|hab', ZEP: 'zephaniah|zeph|zep', HAG: 'haggai|hag', ZEC: 'zechariah|zech|zec', MAL: 'malachi|mal',
+  TOB: 'tobit|tob', JDT: 'judith|jdt', WIS: 'wisdom of solomon|wisdom|wis', SIR: 'sirach|ecclesiasticus|sir|ecclus',
+  BAR: 'baruch|bar', SUS: 'susanna|sus', BEL: 'bel and the dragon|bel', '1MA': '1 maccabees|1 macc|i maccabees',
+  '2MA': '2 maccabees|2 macc|ii maccabees',
+  MAT: 'matthew|matt|mat|mt', MRK: 'mark|mk|mrk|mar', LUK: 'luke|lk|luk', JHN: 'john|jn|jhn|joh',
+  ACT: 'acts|act|ac', ROM: 'romans|rom|ro', '1CO': '1 corinthians|1 cor|1 co|i corinthians|i cor',
+  '2CO': '2 corinthians|2 cor|2 co|ii corinthians|ii cor', GAL: 'galatians|gal', EPH: 'ephesians|eph',
+  PHP: 'philippians|phil|php', COL: 'colossians|col', '1TH': '1 thessalonians|1 thess|1 th|i thess',
+  '2TH': '2 thessalonians|2 thess|2 th|ii thess', '1TI': '1 timothy|1 tim|1 ti|i tim', '2TI': '2 timothy|2 tim|2 ti|ii tim',
+  TIT: 'titus|tit', PHM: 'philemon|phlm|phm|philem', HEB: 'hebrews|heb', JAS: 'james|jas|jam',
+  '1PE': '1 peter|1 pet|1 pe|i pet', '2PE': '2 peter|2 pet|2 pe|ii pet', '1JN': '1 john|1 jn|1 jo|i john',
+  '2JN': '2 john|2 jn|2 jo|ii john', '3JN': '3 john|3 jn|3 jo|iii john', JUD: 'jude|jud', REV: 'revelation|rev|apocalypse|apoc|rv',
+};
+const BIBLE_NAMES = {};
+for (const [code, names] of Object.entries(BIBLE_BOOKS)) for (const n of names.split('|')) BIBLE_NAMES[n] = code;
+
+/** 'John 1:14' -> {book:'JHN', lo:1014, hi:1014}; 'Ps 22' -> whole chapter; 'Matt 5:3-7:27' -> cross-chapter. */
+function parseBibleRef(ref) {
+  const m = /^\s*((?:[1-4]|i{1,3}|iv)?\s*[a-z][a-z .]*?)\.?\s+(\d+)(?:\s*[:.,]\s*(\d+))?(?:\s*[-–]\s*(\d+)(?:\s*[:.]\s*(\d+))?)?\s*$/i.exec(ref);
+  if (!m) return null;
+  const name = m[1].toLowerCase().replace(/\./g, ' ').replace(/\s+/g, ' ').trim().replace(/^([1-4]|i{1,3}|iv)\s*/, '$1 ');
+  const book = BIBLE_NAMES[name];
+  if (!book) return null;
+  const c1 = +m[2];
+  if (m[3] === undefined) {
+    const c2 = m[4] ? +m[4] : c1;
+    return { book, lo: c1 * 1000, hi: c2 * 1000 + 999 };
+  }
+  const v1 = +m[3];
+  let hi = c1 * 1000 + v1;
+  if (m[4] && m[5]) hi = +m[4] * 1000 + +m[5];
+  else if (m[4]) hi = c1 * 1000 + +m[4];
+  return { book, lo: c1 * 1000 + v1, hi };
+}
+
+// ------------------------------------------------------------------ citation parsing
+
+const SERIES_RE = /^\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*$/i;
+const CLAIMED_PAGE_RE = /[([]\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*[)\]]\s*$/i;
+// words that may sit between a title and its numbers: 'ch. 3', 'book III', 'sect. 2', '§ 4'
+const NOISE = new Set(['ch', 'chap', 'chapter', 'chapters', 'cap', 'capp', 'c', 'cc', 'sec', 'sect', 'section', 'sections',
+  'book', 'bk', 'lib', 'liber', 'para', 'par', 'paragraph', 'no', 'n', 'nr', 'and', 'p']);
+const PREFACE = new Set(['pref', 'praef', 'praefatio', 'preface', 'prooem', 'prol', 'prologue']);
+const FILLER = ['saint', 'st', 'letter', 'epistle', 'epistola', 'ep', 'to', 'the', 'ad', 'of'];
+const SEP_WORDS = /\s+(?:and|ff|f|etc)\.?\s*$/i;
+
+function seriesKey(s) {
+  s = s.replace(/\s+/g, '').toUpperCase();
+  return s === 'NPNF' ? 'NPNF1' : s;
+}
+
+class Fathers {
+  /**
+   * @param db      better-sqlite3 Database
+   * @param opts.schema  name of an ATTACHed database holding the fathers tables (optional)
+   * @param opts.links   parsed links.json
+   * @param opts.target  link target name (default: links.default)
+   */
+  constructor(db, opts = {}) {
+    this.db = db;
+    this.p = opts.schema ? `${opts.schema}.` : '';
+    this.links = opts.links || { default: 'ccel', targets: { ccel: { enabled: true, passage: '{ccel_base}/{vol}.{div_id}.html', citation: '{ccel_base}/{vol}.{div_id}.html#fna_{note_id}' } } };
+    this.setTarget(opts.target);
+    this._stmts = new Map();
+    this._volCache = new Map();
+    this._pageOrd = new Map();
+    this._authorAliases = null;
+    this._workAliases = null;
+  }
+
+  setTarget(name) {
+    const want = name || this.links.default;
+    let t = this.links.targets[want];
+    this.targetWarning = null;
+    if (!t) throw new Error(`unknown link target '${want}'; known: ${Object.keys(this.links.targets).join(', ')}`);
+    if (!t.enabled) {
+      this.targetWarning = `link target '${want}' is not enabled yet; links point to '${this.links.default}'`;
+      t = this.links.targets[this.links.default];
+    }
+    this.target = t;
+    this.targetName = t === this.links.targets[want] ? want : this.links.default;
+  }
+
+  q(sql) {
+    const full = sql.replace(/\{p\}/g, this.p);
+    if (!this._stmts.has(full)) this._stmts.set(full, this.db.prepare(full));
+    return this._stmts.get(full);
+  }
+
+  // ---------------------------------------------------------------- volumes, pages, links
+
+  volume(vol) {
+    if (!this._volCache.has(vol)) this._volCache.set(vol, this.q('SELECT * FROM {p}volumes WHERE vol_id=?').get(vol));
+    return this._volCache.get(vol);
+  }
+
+  pageOrd(vol, page) {
+    if (!this._pageOrd.has(vol)) {
+      const m = new Map();
+      for (const r of this.q('SELECT page, ord, scan_url FROM {p}pages WHERE vol_id=?').all(vol)) m.set(r.page, r);
+      this._pageOrd.set(vol, m);
+    }
+    return this._pageOrd.get(vol).get(String(page));
+  }
+
+  scanUrl(vol, page) {
+    const r = this.pageOrd(vol, page);
+    return r ? r.scan_url : null;
+  }
+
+  link(vol, fields) {
+    const v = this.volume(vol);
+    const f = { ccel_base: v.ccel_base, vol, div_id: '', para_id: '', note_id: '', anchor: '', page: '', work_slug: '', loc: '', ...fields };
+    f.anchor = f.note_id || f.para_id || '';
+    const tpl = f.note_id ? this.target.citation : this.target.passage;
+    return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k])));
+  }
+
+  volLabel(vol) {
+    const v = this.volume(vol);
+    return `${v.series} ${v.vol_num}`;
+  }
+
+  pageRange(pages) {
+    const uniq = [...new Set(pages)];
+    return uniq.length === 1 ? uniq[0] : `${uniq[0]}–${uniq[uniq.length - 1]}`;
+  }
+
+  /** Pages a paragraph covers, or only those a [start,end) slice of its text falls on. */
+  paraPages(r, start = 0, end = Infinity) {
+    const breaks = r.page_breaks ? JSON.parse(r.page_breaks) : [];
+    let first = r.page_start;
+    for (const [off, pg] of breaks) if (off <= start) first = pg;
+    const pages = [first];
+    for (const [off, pg] of breaks) if (off > start && off < end) pages.push(pg);
+    return pages;
+  }
+
+  locLabel(r) {
+    return [r.book, r.chapter, r.section].filter((x) => x != null).join('.');
+  }
+
+  // ---------------------------------------------------------------- formatting a paragraph
+
+  passage(r, w, slice = null) {
+    const pages = slice ? this.paraPages(r, slice[0], slice[1]) : this.paraPages(r);
+    const loc = this.locLabel(r);
+    const out = {
+      citation: `${w.author}, ${w.title}${loc ? ' ' + loc : ''} (${this.volLabel(r.vol_id)}:${this.pageRange(pages)})`,
+      kind: r.kind,
+      text: slice ? r.text.slice(slice[0], slice[1]) : r.text,
+      pages,
+      scan_urls: [...new Set(pages)].map((p) => this.scanUrl(r.vol_id, p)),
+      link: this.link(r.vol_id, { div_id: r.div_id, para_id: r.para_id, page: pages[0], work_slug: w.slug, loc }),
+    };
+    if (r.recension) out.recension = r.recension;
+    // Ignatius: the caution is about the longer recension; a shorter-recension passage needs none
+    const a = r.work_id != null && r.recension !== 'shorter' ? this.authorship(r.work_id) : null;
+    if (a) out.authorship = a;
+    if (r.kind === 'note') out.caution = "footnote by the translator or editor, not the Father's words";
+    if (r.kind === 'editorial') out.caution = "editorial material (introduction or elucidation), not the Father's words";
+    return out;
+  }
+
+  work(workId) {
+    return this.q('SELECT * FROM {p}works WHERE work_id=?').get(workId);
+  }
+
+  /** A work whose authorship is spurious, disputed or pseudepigraphal: {status, note, advice}; otherwise null. */
+  authorship(workId) {
+    if (!this._authorship) {
+      this._authorship = new Map();
+      const has = this.q("SELECT 1 FROM {p}sqlite_master WHERE type='table' AND name='work_authorship'").get();
+      if (has) {
+        for (const r of this.q(`SELECT a.work_id, a.status, a.note, w.author FROM {p}work_authorship a
+                                JOIN {p}works w USING (work_id)`).all()) {
+          this._authorship.set(r.work_id, {
+            status: r.status,
+            note: r.note,
+            advice: `Authorship caution (${r.status}): research who wrote this before attributing it to ` +
+                    `${r.author === 'Anonymous' ? 'anyone' : r.author.replace(/^Pseudo-/, '')}. Present it as ` +
+                    '"attributed to" or under its accepted author, and say the attribution is doubtful.',
+          });
+        }
+      }
+    }
+    return this._authorship.get(workId) || null;
+  }
+
+  // ---------------------------------------------------------------- aliases
+
+  aliases() {
+    if (!this._workAliases) {
+      this._authorAliases = new Map();
+      for (const r of this.q('SELECT * FROM {p}author_aliases').all()) {
+        if (!this._authorAliases.has(r.alias_norm)) this._authorAliases.set(r.alias_norm, []);
+        this._authorAliases.get(r.alias_norm).push(r);
+      }
+      this._workAliases = new Map();
+      for (const r of this.q(`SELECT a.alias_norm, w.* FROM {p}work_aliases a JOIN {p}works w USING (work_id)
+                              WHERE w.editorial = 0`).all()) {
+        if (!this._workAliases.has(r.alias_norm)) this._workAliases.set(r.alias_norm, []);
+        this._workAliases.get(r.alias_norm).push(r);
+      }
+    }
+    return { authors: this._authorAliases, works: this._workAliases };
+  }
+
+  /** Longest run of leading tokens that is a known alias. Returns [{n, hits}] longest first. */
+  prefixMatches(tokens, map, maxLen = 8) {
+    const out = [];
+    for (let n = Math.min(maxLen, tokens.length); n >= 1; n--) {
+      const hits = map.get(tokens.slice(0, n).join(' '));
+      if (hits) out.push({ n, hits });
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------- resolve
+
+  /**
+   * Resolve a citation: 'Irenaeus, Adv. Haer. III.iii.2', 'AH 3.3.1-3', 'Dial. 81.4',
+   * 'Ign. Smyrn. 8', 'ANF 1:415', 'Haer. 3.3.2 (ANF 1:415)'.
+   * @param opts.maxChars  cap on returned text (default 15000); passages past it are listed without text
+   * @param opts.recension Ignatius: 'shorter' (default), 'longer' or 'both'
+   */
+  resolve(ref, opts = {}) {
+    const original = ref;
+    let claimed = null;
+    const cm = CLAIMED_PAGE_RE.exec(ref);
+    if (cm && !SERIES_RE.test(ref)) {
+      claimed = { series: seriesKey(cm[1]), vol: roman(cm[2]), from: cm[3].toLowerCase(), to: cm[4] || null };
+      ref = ref.slice(0, cm.index).trim().replace(/[,;]$/, '');
+    }
+    const sm = SERIES_RE.exec(ref);
+    const res = sm ? this.byPage(seriesKey(sm[1]), roman(sm[2]), sm[3].toLowerCase(), sm[4], opts)
+                   : this.byWork(ref, { ...opts, claimedVol: claimed ? claimed.vol : null });
+    res.query = original;
+    if (claimed && !res.error) res.page_check = this.checkClaim(res, claimed);
+    if (this.targetWarning) res.link_note = this.targetWarning;
+    return res;
+  }
+
+  checkClaim(res, c) {
+    const vol = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(c.series, c.vol);
+    if (!vol || vol.vol_id !== res.vol_id) {
+      return { claimed: `${c.series} ${c.vol}:${c.from}${c.to ? '–' + c.to : ''}`, agrees: false,
+               detail: `the passage is in ${this.volLabel(res.vol_id)}, not ${c.series} ${c.vol}` };
+    }
+    const lo = this.pageOrd(res.vol_id, c.from);
+    const hi = this.pageOrd(res.vol_id, c.to || c.from);
+    const actual = res.page_list.map((p) => this.pageOrd(res.vol_id, p)).filter(Boolean).map((r) => r.ord);
+    const agrees = !!lo && !!hi && actual.some((o) => o >= lo.ord && o <= hi.ord);
+    return { claimed: `${c.series} ${c.vol}:${c.from}${c.to ? '–' + c.to : ''}`, actual: res.pages, agrees };
+  }
+
+  byPage(series, volNum, page, pageTo, opts) {
+    const v = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(series, volNum);
+    if (!v) return { error: `${series} ${volNum} is not imported yet` };
+    const vol = v.vol_id;
+    const lo = this.pageOrd(vol, page);
+    const hi = pageTo ? this.pageOrd(vol, pageTo) : lo;
+    if (!lo || !hi) return { error: `page ${page}${pageTo ? '–' + pageTo : ''} not found in ${series} ${volNum}` };
+    if (lo.ord > hi.ord) return { error: `${series} ${volNum}:${page}–${pageTo}: the page range runs backwards` };
+    const rows = this.q(`SELECT p.*, po1.ord AS o1, po2.ord AS o2 FROM {p}paragraphs p
+                         JOIN {p}pages po1 ON po1.vol_id=p.vol_id AND po1.page=p.page_start
+                         JOIN {p}pages po2 ON po2.vol_id=p.vol_id AND po2.page=p.page_end
+                         WHERE p.vol_id=? AND p.kind IN ('text','editorial') AND po1.ord <= ? AND po2.ord >= ?
+                         ORDER BY p.ord`).all(vol, hi.ord, lo.ord);
+    const label = `${series} ${volNum}:${page}${pageTo ? '–' + pageTo : ''}`;
+    return this.pack(vol, rows, label, opts, { only_pages: [lo.ord, hi.ord] });
+  }
+
+  parseWorkRef(ref, claimedVol = null) {
+    // tokens with separators kept: 'Adv. Haer. III.iii.2–4' -> adv haer iii iii 2 - 4
+    let s = norm(ref).replace(/[–—]/g, '-').replace(SEP_WORDS, '');
+    s = s.replace(/\b(ps|pseudo)\.?\s*-\s*/g, '$1 ');   // 'Ps.-Tert.', 'Pseudo-Tertullian': not a range
+    s = s.replace(/§/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2');
+    const tokens = s.replace(/-/g, ' - ').replace(/[^a-z0-9\- ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const { authors, works } = this.aliases();
+
+    // author ('St.' / 'Saint' in front of a name is dropped so the longest name form can match)
+    let author = null;
+    while (tokens.length > 1 && (tokens[0] === 'st' || tokens[0] === 'saint')) tokens.shift();
+    let rest = tokens;
+    const am = this.prefixMatches(tokens, authors, 5);
+    for (const { n, hits } of am) {
+      author = { names: [...new Set(hits.map((h) => h.author))], hits };
+      rest = tokens.slice(n);
+      break;
+    }
+
+    const isNumTail = (toks) => toks.length > 0 && toks.every((t) => t === '-' || NOISE.has(t) || PREFACE.has(t) || roman(t) != null);
+    const tryWork = (toks, refiled = false) => {
+      for (let skip = 0; skip <= 4; skip++) {
+        if (skip > 0 && !FILLER.includes(toks[skip - 1])) break;
+        const sub = toks.slice(skip);
+        for (const { n, hits } of this.prefixMatches(sub, works)) {
+          let cands = hits;
+          // refiled: the citation names the traditional author of a work filed under Pseudo-X or Anonymous
+          if (author && refiled) {
+            cands = cands.filter((h) => author.names.some((a) => h.author === `Pseudo-${a}`) || this.authorship(h.work_id));
+          } else if (author) cands = cands.filter((h) => author.names.includes(h.author));
+          if (!cands.length) continue;
+          const tail = sub.slice(n);
+          if (isNumTail(tail) || !tail.length) return { cands, tail };   // no tail: the whole work
+        }
+      }
+      return null;
+    };
+
+    let found = tryWork(rest);
+    if (!found && author && (isNumTail(rest) || !rest.length)) {
+      // 'Irenaeus 3.3.2' -> the author's default work
+      const slugs = [...new Set(author.hits.map((h) => h.default_work).filter(Boolean))];
+      if (slugs.length === 1) {
+        const cands = this.q(`SELECT * FROM {p}works WHERE slug=? AND author IN (${author.names.map(() => '?').join(',')})`)
+          .all(slugs[0], ...author.names);
+        if (cands.length) found = { cands, tail: rest };
+      }
+      if (!found) {
+        const list = this.q(`SELECT DISTINCT title FROM {p}works WHERE editorial=0 AND author IN (${author.names.map(() => '?').join(',')})`)
+          .all(...author.names).map((r) => r.title);
+        return { error: `which work of ${author.names[0]}? The citation gives ${rest.length ? 'only numbers' : 'only the author'}.`,
+                 candidates: list };
+      }
+    }
+    if (!found && !author) {
+      // the same alias might fit if the citation's author is unknown to us; say so plainly
+      const t = rest.filter((x) => roman(x) == null && x !== '-' && !NOISE.has(x)).join(' ');
+      return { error: `no imported work matches '${t || ref}'. Imported: ${this.importedVolumes().join(', ')}.` };
+    }
+    let refiledNote = null;
+    if (!found && author && rest.length) {
+      const f2 = tryWork(rest, true);
+      if (f2 && new Set(f2.cands.map((c) => c.work_id)).size === 1) {
+        found = f2;
+        refiledNote = `The citation names ${author.names[0]}, but this work is filed under ${f2.cands[0].author}: ` +
+                      'its authorship is doubtful (see "authorship").';
+      }
+    }
+    if (!found) {
+      const t = rest.filter((x) => roman(x) == null && x !== '-' && !NOISE.has(x)).join(' ');
+      return { error: `no work '${t}' by ${author.names[0]} in the imported volumes` };
+    }
+    let workIds = [...new Set(found.cands.map((c) => c.work_id))];
+    let alternates = [];
+    if (workIds.length > 1) {
+      // one author's work in two volumes (1 Clement in ANF 1 and, newly translated, in ANF 9): the earlier
+      // volume first, the later as a fallback; a claimed page '(ANF 9:229)' picks its volume
+      const ws = workIds.map((id) => this.work(id));
+      if (new Set(ws.map((w) => w.author)).size > 1 || new Set(ws.map((w) => w.vol_id)).size < ws.length) {
+        return { error: 'the title fits more than one work; add the author', candidates: found.cands.map((c) => `${c.author}, ${c.title}`) };
+      }
+      ws.sort((a, b) => a.vol_id.localeCompare(b.vol_id));
+      const claimedId = claimedVol ? `anf${String(claimedVol).padStart(2, '0')}` : null;
+      const i = ws.findIndex((w) => w.vol_id === claimedId);
+      if (i > 0) ws.unshift(...ws.splice(i, 1));
+      workIds = ws.map((w) => w.work_id);
+      alternates = ws.slice(1);
+    }
+
+    // numbers and range
+    const parts = [[], []];
+    let side = 0;
+    for (const t of found.tail) {
+      if (t === '-') { side = 1; continue; }
+      if (NOISE.has(t)) continue;
+      if (PREFACE.has(t)) { parts[side].push(0); continue; }
+      parts[side].push(roman(t));
+    }
+    return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote };
+  }
+
+  importedVolumes() {
+    return this.q('SELECT series, vol_num FROM {p}volumes ORDER BY series, vol_num').all().map((v) => `${v.series} ${v.vol_num}`);
+  }
+
+  byWork(ref, opts) {
+    const parsed = opts._parsed || this.parseWorkRef(ref, opts.claimedVol);
+    if (parsed.error) return parsed;
+    const alternates = parsed.alternates || [];
+    if (parsed.refiledNote && !opts._refiledDone) {
+      const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, refiledNote: null }, _refiledDone: true });
+      if (!r.error) r.notes = [parsed.refiledNote].concat(r.notes || []);
+      return r;
+    }
+    const vol = (w) => `ANF ${w.vol_id.replace(/^anf0?/, '')}`;
+    const other = (res) => {   // on success: name the other translation(s)
+      if (!res.error && alternates.length) {
+        res.notes = (res.notes || []).concat([`Also in ${alternates.map((a) => `${vol(a)} (${a.title})`).join(', ')}, ` +
+                                              'a different translation; add its volume, e.g. (ANF 9:…), to use it.']);
+      }
+      return res;
+    };
+    const fallBack = (res) => {   // not in this volume's text: try the other translation
+      if (!res.error || !alternates.length) return res;
+      const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: alternates[0], alternates: [] } });
+      if (r.error) return res;
+      r.notes = (r.notes || []).concat([`${parsed.work.title} in ${vol(parsed.work)} does not have this passage; ` +
+                                        `it is given from the translation in ${vol(alternates[0])}.`]);
+      return r;
+    };
+    if (alternates.length) {
+      const first = this.byWork(ref, { ...opts, _parsed: { ...parsed, alternates: [] } });
+      return first.error ? fallBack(first) : other(first);
+    }
+    const { work: w } = parsed;
+    let { start, end } = parsed;
+    const notes = [];
+    const hasBooks = !!this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND book IS NOT NULL LIMIT 1').get(w.work_id);
+    const hasSections = !!this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND section IS NOT NULL LIMIT 1').get(w.work_id);
+    const depth = (hasBooks ? 1 : 0) + 1 + (hasSections ? 1 : 0);
+    const names = hasBooks ? ['book', 'chapter', 'section'] : ['chapter', 'section'];
+
+    if (!start.length) {
+      // the title alone: a short unnumbered work comes back whole; otherwise say how to cite it
+      const { n, numbered } = this.q(`SELECT COUNT(*) AS n, COUNT(chapter) AS numbered FROM {p}paragraphs
+                                     WHERE work_id=? AND kind='text'`).get(w.work_id);
+      const label = `${w.author}, ${w.title}`;
+      if (!numbered && n > 0 && n <= WHOLE_WORK_MAX) {
+        const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
+        const res = this.pack(w.vol_id, rows, label, opts);
+        res.work = { author: w.author, title: w.title, slug: w.slug };
+        res.notes = (res.notes || []).concat([`ANF does not number ${w.title}; the whole work is given. Cite it by page.`]);
+        return res;
+      }
+      if (numbered) {
+        const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).c;
+        return { error: `${label}: give a ${hasBooks ? 'book and chapter' : 'chapter'} (it has ${hasBooks ? 'books, and up to ' : ''}${max} chapters)` };
+      }
+      return { error: `${label} is not numbered in ANF and is too long to return whole (${n} paragraphs, ` +
+               `ANF ${w.vol_id.replace(/^anf0?/, '')}:${w.first_page}–${w.last_page}): cite a page, or search within it` };
+    }
+    if (end.length && end.length < start.length) end = start.slice(0, start.length - end.length).concat(end);
+    if (start.length > depth) {
+      const extra = start.slice(depth);
+      notes.push(`ANF does not number sections within the chapters of ${w.title}; the section number ` +
+                 `(${extra.join('.')}) comes from a modern edition, so the whole chapter is given. ` +
+                 'Find the sentence in the chapter text.');
+      start = start.slice(0, depth);
+      if (end.length > depth) end = end.slice(0, depth);
+    }
+    // a whole book: list its chapters; a book with no chapters (a poem's) is returned as text below
+    if (hasBooks && start.length === 1 && this.q(`SELECT 1 FROM {p}paragraphs WHERE work_id=? AND book=? AND kind='text'
+                                                   AND chapter IS NOT NULL LIMIT 1`).get(w.work_id, start[0])) {
+      return this.bookOverview(w, start[0]);
+    }
+
+    const loc = (arr) => {
+      const o = {};
+      arr.forEach((v, i) => { o[names[i]] = v; });
+      return o;
+    };
+    const s = loc(start);
+    const e = end.length ? loc(end) : s;
+    const bound = (L, dir) => {
+      const cond = ['work_id=?', "kind='text'"];
+      const args = [w.work_id];
+      for (const k of ['book', 'chapter', 'section']) if (L[k] != null) { cond.push(`${k}=?`); args.push(L[k]); }
+      return this.q(`SELECT ${dir}(ord) AS o FROM {p}paragraphs WHERE ${cond.join(' AND ')}`).get(...args).o;
+    };
+    let lo = bound(s, 'MIN');
+    let hi = bound(e, 'MAX');
+    if ((lo == null || hi == null) && hasSections && start.length === depth) {
+      // the section is not a paragraph of its own: ANF prints the numbers inside the text ('[5] And after…
+      // [6] …', 'Didache 9.5'). Give the paragraph where the nearest lower number starts, or else the chapter.
+      const up = (L) => { const o = { ...L }; delete o.section; return o; };
+      const containing = (L) => {
+        const cond = ['work_id=?', "kind='text'", 'section<=?'];
+        const args = [w.work_id, L.section];
+        for (const k of ['book', 'chapter']) if (L[k] != null) { cond.push(`${k}=?`); args.push(L[k]); }
+        return this.q(`SELECT ord AS o FROM {p}paragraphs WHERE ${cond.join(' AND ')} ORDER BY section DESC, ord LIMIT 1`).get(...args)?.o;
+      };
+      const lastOf = (o, L) => {   // a paragraph and any unnumbered ones after it, up to the next number
+        const cond = ['work_id=?', "kind='text'", 'ord>=?'];
+        const args = [w.work_id, o];
+        for (const k of ['book', 'chapter']) if (L[k] != null) { cond.push(`${k}=?`); args.push(L[k]); }
+        const next = this.q(`SELECT MIN(ord) AS o FROM {p}paragraphs WHERE ${cond.join(' AND ')} AND ord>? AND section IS NOT NULL
+                             AND section<>(SELECT section FROM {p}paragraphs WHERE work_id=? AND ord=?)`)
+          .get(...args, o, w.work_id, o).o;
+        return next == null ? bound(up(L), 'MAX') : next - 1;
+      };
+      let lo2 = lo ?? containing(s);
+      let hi2 = hi ?? (() => { const o = containing(e); return o == null ? null : lastOf(o, e); })();
+      let how = 'the paragraph that contains it is given';
+      if (lo2 == null || hi2 == null) {
+        lo2 = lo ?? bound(up(s), 'MIN');
+        hi2 = hi ?? bound(up(e), 'MAX');
+        how = 'the whole chapter is given';
+      }
+      if (lo2 != null && hi2 != null) {
+        notes.push(`${w.title} has no paragraph numbered ${lo == null ? start.join('.') : end.join('.')}; ANF prints the ` +
+                   `numbers inside the text, so ${how}. Find the sentence in the text.`);
+        lo = lo2; hi = hi2;
+      }
+    }
+    const label = `${w.author}, ${w.title} ${start.join('.')}${end.length ? '–' + end.join('.') : ''}`;
+    if (lo == null || hi == null) {
+      const what = lo == null ? start.join('.') : end.join('.');
+      const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=? ${hasBooks ? 'AND book=?' : ''}`)
+        .get(...[w.work_id].concat(hasBooks ? [s.book] : [])).c;
+      if (!max && !this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND chapter IS NOT NULL LIMIT 1').get(w.work_id)) {
+        return { error: `${w.author}, ${w.title} is not numbered in ANF, so ${what} cannot be found: cite it by page ` +
+                 `(ANF ${w.vol_id.replace(/^anf0?/, '')}:${w.first_page}–${w.last_page}) or give the title alone` };
+      }
+      return { error: `${w.author}, ${w.title} ${what}: no such passage in this edition` +
+               (max ? ` (it has ${max} chapters${hasBooks ? ' in that book' : ''})` : '') };
+    }
+    if (hi < lo) return { error: `${label}: the range runs backwards` };
+    const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' AND ord BETWEEN ? AND ? ORDER BY ord`)
+      .all(w.work_id, lo, hi);
+    const res = this.pack(w.vol_id, rows, label, opts);
+    res.work = { author: w.author, title: w.title, slug: w.slug };
+    if (notes.length) res.notes = (res.notes || []).concat(notes);
+    return res;
+  }
+
+  bookOverview(w, book) {
+    const chapters = this.q(`SELECT chapter, MIN(page_start) AS page, div_id, (SELECT title FROM {p}divisions d
+                               WHERE d.vol_id=p.vol_id AND d.div_id=p.div_id) AS title
+                             FROM {p}paragraphs p WHERE work_id=? AND book=? AND kind='text' AND chapter IS NOT NULL
+                             GROUP BY chapter ORDER BY chapter`).all(w.work_id, book);
+    if (!chapters.length) return { error: `${w.title} has no book ${book}` };
+    return {
+      reference: `${w.author}, ${w.title} ${book}`,
+      vol_id: w.vol_id,
+      notes: ['A whole book is too long to return; pick a chapter. Chapters and the page each begins on:'],
+      chapters: chapters.map((c) => ({ chapter: c.chapter, title: c.title, page: `${this.volLabel(w.vol_id)}:${c.page}`,
+                                       link: this.link(w.vol_id, { div_id: c.div_id }) })),
+    };
+  }
+
+  /** Bundle paragraphs into one result, honouring maxChars and the Ignatius recension choice. */
+  pack(vol, rows, label, opts = {}, extra = {}) {
+    const maxChars = opts.maxChars ?? 15000;
+    const recension = opts.recension || 'shorter';
+    const notes = [];
+    if (rows.some((r) => r.recension)) {
+      if (recension !== 'both') rows = rows.filter((r) => !r.recension || r.recension === recension);
+      notes.push(`Ignatius: ANF prints a shorter and a longer recension side by side. The shorter is the middle ` +
+                 `recension that modern editions and translations follow. Showing: ${recension}.`);
+    } else if (rows.some((r) => r.work_id && /shorter-and-longer/.test(this.work(r.work_id).slug))) {
+      notes.push('Ignatius: this chapter is printed in one recension only in ANF.');
+    }
+    const workCache = new Map();
+    const getWork = (id) => {
+      if (!workCache.has(id)) workCache.set(id, this.work(id));
+      return workCache.get(id);
+    };
+    let used = 0;
+    let truncated = 0;
+    const passages = [];
+    const pageList = [];
+    for (const r of rows) {
+      const p = this.passage(r, getWork(r.work_id));
+      for (const pg of p.pages) pageList.push(pg);
+      if (used + p.text.length > maxChars && passages.length) {
+        p.text = null;
+        truncated++;
+      } else used += p.text.length;
+      passages.push(p);
+    }
+    if (truncated) notes.push(`${truncated} passage(s) listed without text to keep the reply short; look them up individually.`);
+    let authorship;
+    const keys = new Set(passages.map((p) => (p.authorship ? p.authorship.note : '')));
+    if (passages.length && keys.size === 1 && passages[0].authorship) {
+      authorship = passages[0].authorship;
+      for (const p of passages) delete p.authorship;
+    }
+    let pages = [...new Set(pageList)];
+    if (extra.only_pages) {
+      // for a page lookup, report the asked-for pages rather than every page the paragraphs touch
+      pages = pages.filter((p) => { const o = this.pageOrd(vol, p).ord; return o >= extra.only_pages[0] && o <= extra.only_pages[1]; });
+    }
+    const out = {
+      reference: label,
+      vol_id: vol,
+      pages: `${this.volLabel(vol)}:${this.pageRange(pages)}`,
+      page_list: pages,
+      scan_urls: pages.map((p) => ({ page: p, url: this.scanUrl(vol, p) })),
+      passages,
+    };
+    if (authorship) out.authorship = authorship;
+    if (notes.length) out.notes = notes;
+    return out;
+  }
+
+  // ---------------------------------------------------------------- search
+
+  /**
+   * Full-text search (all words must occur; diacritics and case ignored; Greek works too).
+   * @param opts.author, opts.work  filters (substring match on author / title)
+   * @param opts.includeNotes       also search footnotes and editorial material
+   */
+  search(query, opts = {}) {
+    const toks = words(query);
+    if (!toks.length) return { error: 'empty query' };
+    const match = toks.map((t) => `"${t}"`).join(' ');
+    return this.ftsRows(match, opts, opts.limit || 10).map(({ r, w }) => {
+      const hit = this.firstHit(r.text, toks);
+      const p = this.passage(r, w, hit ? [hit.start, hit.end] : null);
+      p.text = this.snippet(r.text, hit);
+      p.paragraph_pages = this.pageRange(this.paraPages(r));
+      return p;
+    });
+  }
+
+  ftsRows(match, opts, limit) {
+    const filtered = !!(opts.author || opts.work);
+    const kinds = opts.includeNotes ? '' : "AND p.kind = 'text'";
+    const rows = this.q(`SELECT p.*, w.author AS w_author, w.title AS w_title, w.slug AS w_slug
+                         FROM {p}paragraphs_fts f JOIN {p}paragraphs p ON p.para_rowid = f.rowid
+                         JOIN {p}works w ON w.work_id = p.work_id
+                         WHERE paragraphs_fts MATCH ? ${kinds} ORDER BY rank LIMIT ?`)
+      .all(match, filtered ? limit * 20 : limit);
+    let authors = null;
+    if (opts.author) {
+      const a = aliasNorm(opts.author);
+      authors = new Set((this.aliases().authors.get(a) || []).map((h) => h.author));
+      for (const r of rows) if (aliasNorm(r.w_author).includes(a)) authors.add(r.w_author);
+    }
+    const work = opts.work ? aliasNorm(opts.work) : null;
+    const workIds = work ? new Set((this.aliases().works.get(work) || []).map((h) => h.work_id)) : null;
+    return rows
+      .filter((r) => !authors || authors.has(r.w_author))
+      .filter((r) => !work || workIds.has(r.work_id) || aliasNorm(r.w_title).includes(work))
+      .slice(0, limit)
+      .map((r) => ({ r, w: { author: r.w_author, title: r.w_title, slug: r.w_slug } }));
+  }
+
+  firstHit(text, toks) {
+    const t = tokensWithOffsets(text);
+    const want = new Set(toks);
+    const i = t.findIndex((x) => want.has(x.w));
+    return i < 0 ? null : { start: t[i].start, end: t[i].end };
+  }
+
+  snippet(text, hit, radius = 220) {
+    if (!hit || text.length <= radius * 2) return text;
+    const a = Math.max(0, hit.start - radius);
+    const b = Math.min(text.length, hit.end + radius);
+    return (a > 0 ? '…' : '') + text.slice(a, b) + (b < text.length ? '…' : '');
+  }
+
+  // ---------------------------------------------------------------- verify
+
+  /**
+   * Is this quotation in the imported Fathers, and where exactly?
+   *   status 'exact'   – same words in the same order (punctuation, case, diacritics ignored)
+   *   status 'close'   – nearly the same; the ANF wording and the differences are returned
+   *   status 'loose'   – a paraphrase of a real passage at best; do not present it as a quotation
+   *   status 'not_found'
+   */
+  verify(quote, opts = {}) {
+    const qt = words(quote);
+    if (qt.length < 3) return { status: 'error', error: 'give at least three words to check' };
+    const base = { quote, link_note: this.targetWarning || undefined };
+
+    // 1. exact phrase
+    const exact = [];
+    for (const { r, w } of this.ftsRows('"' + qt.join(' ') + '"', opts, 20)) {
+      const t = tokensWithOffsets(r.text);
+      for (let i = 0; i + qt.length <= t.length; i++) {
+        let ok = true;
+        for (let k = 0; k < qt.length; k++) if (t[i + k].w !== qt[k]) { ok = false; break; }
+        if (ok) {
+          const slice = [t[i].start, t[i + qt.length - 1].end];
+          const p = this.passage(r, w, slice);
+          p.context = this.snippet(r.text, { start: slice[0], end: slice[1] }, 160);
+          exact.push(p);
+          break;
+        }
+      }
+    }
+    if (exact.length) return { ...base, status: 'exact', matches: exact };
+
+    // 2. near match: candidate paragraphs sharing the quote's rarer words, then local alignment
+    const content = [...new Set(qt.filter((x) => !STOP.has(x) && x.length > 2))]
+      .sort((a, b) => b.length - a.length).slice(0, 14);
+    if (!content.length) return { ...base, status: 'not_found' };
+    const cands = this.ftsRows(content.map((x) => `"${x}"`).join(' OR '), opts, 60);
+    const qc = qt.map(canon);
+    let best = null;
+    for (const { r, w } of cands) {
+      const t = tokensWithOffsets(r.text);
+      const al = align(qc, t.map((x) => canon(x.w)));
+      if (!best || al.score > best.al.score) best = { r, w, t, al };
+    }
+    if (!best || best.al.score < 0.5) return { ...base, status: 'not_found' };
+    const { r, w, t, al } = best;
+    const slice = [t[al.i0].start, t[al.i1].end];
+    const p = this.passage(r, w, slice);
+    p.context = this.snippet(r.text, { start: slice[0], end: slice[1] }, 160);
+    const status = al.score >= 0.85 ? 'close' : 'loose';
+    const sent = sentenceAround(r.text, slice[0], slice[1]);
+    return {
+      ...base,
+      status,
+      similarity: Math.round(al.score * 100) / 100,
+      anf_wording: p.text,
+      anf_sentence: sent.text,
+      anf_sentence_pages: this.pageRange(this.paraPages(r, sent.start, sent.end)),
+      differences: { not_in_anf: al.missing, in_anf_not_in_quote: al.extra },
+      advice: status === 'close'
+        ? 'Quote the ANF wording given here, not the version checked.'
+        : 'This is at best a paraphrase of the passage shown; do not present the checked words as a quotation.',
+      matches: [p],
+    };
+  }
+
+  // ---------------------------------------------------------------- scripture
+
+  /**
+   * Every spot where a Bible passage is cited, quoted or alluded to.
+   * @param opts.directOnly  only the Father's own citations and footnotes that simply give the reference
+   */
+  scripture(passage, opts = {}) {
+    const b = parseBibleRef(passage);
+    if (!b) return { error: `could not read the Bible reference '${passage}'` };
+    if (b.lo > b.hi) return { error: `${passage}: the range runs backwards` };
+    let sql = `SELECT r.*, c.vol_id, c.div_id, c.para_id, c.book, c.chapter, c.section, c.kind AS para_kind,
+                      c.recension, c.work_id, n.note_id, n.text AS note_text, w.author, w.title, w.slug
+               FROM {p}scripture_refs r
+               JOIN {p}paragraphs c ON c.para_rowid = r.cited_para
+               LEFT JOIN {p}paragraphs n ON n.para_rowid = r.note_rowid
+               JOIN {p}works w ON w.work_id = c.work_id
+               JOIN {p}volumes v ON v.vol_id = c.vol_id
+               WHERE r.usfm_book = ? AND r.start_key <= ? AND r.end_key >= ?`;
+    if (opts.directOnly) sql += " AND (r.source = 'text' OR r.relation = 'reference')";
+    sql += ' ORDER BY v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?';
+    const rows = this.q(sql).all(b.book, b.hi, b.lo, opts.limit || 200);
+    const citations = rows.map((r) => {
+      const loc = this.locLabel(r);
+      const item = {
+        citation: `${r.author}, ${r.title}${loc ? ' ' + loc : ''} (${this.volLabel(r.vol_id)}:${r.anchor_page})`,
+        scripture_as_printed: r.label,
+        relation: r.source === 'text' ? 'inline' : r.relation,
+        where: r.source === 'text' ? "in the Father's text" : `footnote ${r.note_id}`,
+        cited_text: r.cited_text,
+        link: this.link(r.vol_id, { div_id: r.div_id, para_id: r.para_id, note_id: r.note_id, page: r.anchor_page, work_slug: r.slug, loc }),
+        scan_url: this.scanUrl(r.vol_id, r.anchor_page),
+      };
+      if (r.recension) item.recension = r.recension;
+      const a = r.recension !== 'shorter' ? this.authorship(r.work_id) : null;
+      if (a) item.authorship = a;
+      if (r.para_kind !== 'text') item.caution = "cited in editorial material, not the Father's own text";
+      if (r.source === 'note' && r.relation !== 'reference') item.note_text = r.note_text;
+      return item;
+    });
+    return {
+      passage,
+      count: citations.length,
+      citations,
+      notes: ['Only passages the ANF translators/editors footnoted (or CCEL tagged) are indexed; ' +
+              'an unfootnoted allusion will not appear. relation: inline = the Father names the passage himself; ' +
+              'reference = a footnote gives it at that spot; compare = a "Comp./cf." note; other = mentioned in an editorial remark.'],
+      link_note: this.targetWarning || undefined,
+    };
+  }
+
+  // ---------------------------------------------------------------- catalogue
+
+  listWorks() {
+    return this.q(`SELECT w.vol_id, w.author, w.title, w.slug, w.first_page, w.last_page,
+                     (SELECT group_concat(alias_norm, ', ') FROM (SELECT alias_norm FROM {p}work_aliases a
+                        WHERE a.work_id = w.work_id ORDER BY length(alias_norm) LIMIT 4)) AS abbreviations, w.work_id
+                   FROM {p}works w WHERE w.editorial = 0 ORDER BY w.work_id`).all()
+      .map(({ work_id: id, ...w }) => {
+        const a = this.authorship(id);
+        return { ...w, pages: `${this.volLabel(w.vol_id)}:${w.first_page}–${w.last_page}`,
+                 ...(a ? { authorship: { status: a.status, note: a.note } } : {}) };
+      });
+  }
+}
+
+/** Widen [start,end) to whole sentences (ANF uses ; and : inside long periods, so only . ? ! end one). */
+function sentenceAround(text, start, end) {
+  const before = text.slice(0, start);
+  const m = /[.?!][”’"\])]*\s+(?=[^.?!]*$)/.exec(before);
+  const a = m ? m.index + m[0].length : 0;
+  const after = /[.?!][”’"\])]*(\s|$)/.exec(text.slice(end));
+  const b = after ? end + after.index + after[0].trimEnd().length : text.length;
+  return { start: a, end: b, text: text.slice(a, b).trim() };
+}
+
+// ------------------------------------------------------------------ local alignment
+
+/**
+ * Smith–Waterman over word tokens. Returns the best-matching span of `b` for query `a`:
+ * {score: matched words / words in a, i0, i1: token indices in b, missing, extra}.
+ */
+function align(a, b) {
+  const M = 2, X = -1, G = -1;
+  const n = a.length, m = b.length;
+  if (!m) return { score: 0 };
+  const H = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  let best = 0, bi = 0, bj = 0;
+  for (let i = 1; i <= n; i++) {
+    const Hi = H[i], Hp = H[i - 1];
+    for (let j = 1; j <= m; j++) {
+      const v = Math.max(0, Hp[j - 1] + (a[i - 1] === b[j - 1] ? M : X), Hp[j] + G, Hi[j - 1] + G);
+      Hi[j] = v;
+      if (v > best) { best = v; bi = i; bj = j; }
+    }
+  }
+  if (!best) return { score: 0 };
+  // traceback
+  let i = bi, j = bj, matched = 0;
+  const missing = [], extra = [];
+  while (i > 0 && j > 0 && H[i][j] > 0) {
+    const v = H[i][j];
+    if (a[i - 1] === b[j - 1] && v === H[i - 1][j - 1] + M) { matched++; i--; j--; }
+    else if (v === H[i - 1][j - 1] + X) { missing.push(a[i - 1]); extra.push(b[j - 1]); i--; j--; }
+    else if (v === H[i - 1][j] + G) { missing.push(a[i - 1]); i--; }
+    else { extra.push(b[j - 1]); j--; }
+  }
+  // words of the quote outside the aligned span also count as missing
+  for (let k = 0; k < i; k++) missing.push(a[k]);
+  for (let k = bi; k < n; k++) missing.push(a[k]);
+  return { score: matched / n, i0: j, i1: bj - 1, missing: missing.reverse(), extra: extra.reverse() };
+}
+
+module.exports = { Fathers, parseBibleRef, norm, words, align };
