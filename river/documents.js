@@ -7,13 +7,14 @@
 // division that only holds others, such as a book of Against Heresies, its table of contents), or
 // a passage: a run of paragraphs, perhaps only some of their sentences. References:
 //
-//   anf                          the volumes
-//   anf01                        a volume's contents
+//   anf                          the volumes (ANF and NPNF)
+//   anf01, npnf101               a volume's contents
 //   anf01/ix.iv.iv               Against Heresies 3.3 (Irenaeus), the whole chapter
 //   anf01/ix.iv.iv#ix.iv.iv-p3   the whole chapter, with that paragraph (or '#a~b', those) marked
 //   anf01/ix.iv.iv-p2            Against Heresies 3.3.2 alone
 //   anf01/ix.iv.xxiv-p1~ix.iv.xxv-p7    from one paragraph to another, across chapters
 //   anf01/ix.iv.iv-p2[1-2]       sentences 1 to 2 of that passage
+//   npnf101/vi.VIII.XII          Confessions 8.12 (NPNF ids keep CCEL's capitals)
 //
 // Anything else is read as a citation ('AH 3.3.2', 'AH 3.23-3.24', 'Irenaeus, Adv. Haer.
 // III.iii.2', 'ANF 1:415'), optionally with sentences ('AH 3.3.2[1]', 'AH 3.24.1[1-2]'), and
@@ -40,8 +41,9 @@ const BOOK_NAMES = {
   MAN: 'Prayer of Manasseh', PS2: 'Psalm 151',
 };
 
-const DOC_REF_RE = /^(anf\d\d)(?:\/([a-z0-9.]+)(?:#([a-z0-9.\-]*)(?:~([a-z0-9.\-]+))?)?)?$/i;
-const PASSAGE_RE = /^(anf\d\d)\/([a-z0-9.]+-p\d+)(?:~([a-z0-9.]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
+// volumes are anfNN, npnf1NN, npnf2NN; CCEL's NPNF division ids have capitals and underscores ('vi.VIII.I', 'ii.I_1')
+const DOC_REF_RE = /^((?:anf|npnf[12])\d\d)(?:\/([a-z0-9._]+)(?:#([a-z0-9._\-]*)(?:~([a-z0-9._\-]+))?)?)?$/i;
+const PASSAGE_RE = /^((?:anf|npnf[12])\d\d)\/([a-z0-9._]+-p\d+)(?:~([a-z0-9._]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
 // Sentences after a citation: 'AH 3.3.2[1]', 'AH 3.24.1 [1-2]'.
 const SENTENCES_RE = /\s*\[\s*(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\]\s*$/;
 
@@ -518,8 +520,8 @@ class FatherDocuments {
   volumeList() {
     return {
       ref: 'anf',
-      title: 'Ante-Nicene Fathers',
-      subtitle: 'The volumes in this module',
+      title: 'Church Fathers',
+      subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF) and Nicene and Post-Nicene Fathers (NPNF)',
       blocks: this.volumes().map((v) => ({ type: 'link', text: `${v.series} ${v.vol_num}`, detail: v.title || '', ref: v.vol_id })),
     };
   }
@@ -536,7 +538,7 @@ class FatherDocuments {
       heading: `${v.series} ${v.vol_num}${v.title ? ': ' + v.title : ''}`,
       subtitle: 'Contents',
       blocks: top.map((d) => ({ type: 'link', text: d.title || d.div_id, detail: d.first_page ? `p. ${d.first_page}` : '', ref: `${vol}/${d.div_id}` })),
-      up: { ref: 'anf', title: 'Ante-Nicene Fathers' },
+      up: { ref: 'anf', title: 'Church Fathers' },
       prev: nav(vols[i - 1]), next: nav(vols[i + 1]),
       links: [{ label: 'This volume at CCEL', url: `${v.ccel_base}.html` }],
     };

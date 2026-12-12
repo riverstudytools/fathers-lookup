@@ -172,7 +172,19 @@ test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   // A whole book is its contents; a volume and the volume list too.
   assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
   assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
-  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 9);
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 17);   // ANF 1–9, NPNF1 1–8
+});
+
+test('documents: NPNF (Augustine), whose CCEL ids keep capitals and underscores', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  const d = ops.document({ ref: 'Conf. 8.12.29', typed: true });
+  assert.match(d.ref, /^npnf101\/vi\.VIII\.XII-p\d+(?:~vi\.VIII\.XII-p\d+)?$/);
+  assert.match(d.blocks.map((b) => b.text).join(' '), /Take up and read/i);
+  const again = ops.document({ ref: d.ref });
+  assert.equal(again.ref, d.ref);
+  assert.ok(ops.document({ ref: 'npnf101/vi.VIII.XII' }).blocks.length > 3);
+  assert.ok(ops.document({ ref: 'npnf108/ii.I_1' }).blocks.length > 3);   // Psalm I
+  assert.ok(ops.document({ ref: 'npnf101' }).blocks.length > 2);
 });
 
 test('documents: typed text that is not a citation is left to River', { skip: !haveDb && 'no fathers.sqlite' }, () => {
@@ -188,7 +200,7 @@ test('searchDocuments: results River can open', { skip: !haveDb && 'no fathers.s
   const { results } = ops.searchDocuments({ q: 'succession of bishops', limit: 20 });
   assert.ok(results.length > 2);
   for (const r of results) {
-    assert.match(r.ref, /^anf\d\d\/[a-z0-9.]+#/);
+    assert.match(r.ref, /^(?:anf|npnf[12])\d\d\/[A-Za-z0-9._]+#/);
     assert.ok(r.title && r.snippet && r.detail);
     // The hit's paragraph is marked, unless it is all of its chapter.
     const doc = ops.document({ ref: r.ref });

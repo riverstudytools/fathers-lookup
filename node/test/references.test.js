@@ -83,11 +83,11 @@ const CASES = [
   ['ANF 1:415', { pagesExact: 'ANF 1:415' }],
   ['ANF I, p. 415', { pagesExact: 'ANF 1:415' }],
   ['ANF 1:415-416', { pagesExact: 'ANF 1:415–416' }],
-  ['NPNF1 1:1', { error: /not imported/ }],
+  ['NPNF2 1:1', { error: /not imported/ }],
   ['ANF 1:415-410', { error: /runs backwards/ }],
   ['ANF 1:415-9999', { error: /not found/ }],
   // things that must NOT resolve to something in the imported volumes
-  ['Augustine, Conf. 1.1', { error: /no imported work/ }],   // a Nicene Father: not in ANF at all
+  ['John Chrysostom, Hom. in Matt. 50.3', { error: /no imported work/ }],   // a Nicene Father not imported (NPNF1 10)
   // a title two imported authors share needs the author
   ['De Res. 3', { error: /more than one work/ }],
   ['Justin, De Res. 3', { slug: 'on-the-resurrection-fragments', loc: '3' }],
@@ -216,6 +216,49 @@ const CASES = [
   ['Aristides, Apol. Gr. 1', { slug: 'the-apology-of-aristides-as-it-is-preserved-in-the-history-of-barlaam-and-josaphat-translated-from-the-greek', loc: '1' }],
   ['Gos. Pet. 2', { slug: 'the-gospel-according-to-peter', loc: '2' }],   // '2 And there was standing…'
   ['Orig. Comm. Mt. 10.1', { slug: 'origen-s-commentary-on-matthew', loc: '10.1' }],
+
+  // NPNF1 1–8: Augustine
+  ['Augustine, Conf. 1.1.1', { slug: 'the-confessions', loc: '1.1.1', pages: ['45'] }],
+  ['Confessions VIII.xii.29', { slug: 'the-confessions', loc: '8.12.29', pages: ['127'] }],
+  ['St. Augustine, Confessions, Book 8, ch. 12, sec. 29', { slug: 'the-confessions', loc: '8.12.29' }],
+  ['Conf. 8.12.29 (NPNF1 1:127)', { slug: 'the-confessions', loc: '8.12.29' }],
+  ['NPNF1 1:127', { pagesExact: 'NPNF1 1:127' }],
+  ['NPNF 2:409', { pagesExact: 'NPNF1 2:409' }],
+  ['Civ. Dei 19.13', { slug: 'city-of-god', loc: '19.13', pages: ['409'] }],
+  ['De civitate Dei XIV.28', { slug: 'city-of-god', loc: '14.28', pages: ['282'] }],
+  ['City of God 1 praef', { slug: 'city-of-god', loc: '1.0' }],
+  ['Doctr. chr. 1.35.39', { slug: 'on-christian-doctrine', loc: '1.35.39' }],
+  ['Augustine, De Trinitate 15.17.27', { slug: 'on-the-holy-trinity', loc: '15.17.27' }],
+  ['Trin. 15.17.27', { error: /more than one work/ }],             // Novatian's De Trinitate too
+  ['Ench. 32', { slug: 'the-enchiridion', loc: '32' }],
+  ['Augustine, Ep. 54.2', { slug: 'letters-of-st-augustin', loc: '54.2' }],
+  ['Augustine, Ep. 45', { error: /no such passage/ }],            // NPNF gives only the editor's summary
+  ['De bono coniugali 24.32', { slug: 'on-the-good-of-marriage', loc: '32', note: /only the paragraph/ }],
+  ['Bon. conj. 3', { slug: 'on-the-good-of-marriage', loc: '3' }],
+  ['C. Faust. 22.27', { slug: 'reply-to-faustus-the-manichaean', loc: '22.27' }],
+  ['C. litt. Pet. 2.8.20', { slug: 'answer-to-the-letters-of-petilian-the-donatist', loc: '2.8.20' }],
+  // NPNF1 5 prints 'Chapter 5 [III.]': Benedictine chapter III, section 5
+  ['Spir. et litt. 3.5', { slug: 'a-treatise-on-the-spirit-and-the-letter', loc: '3.5' }],
+  ['De gratia et libero arbitrio 2.4', { slug: 'a-treatise-on-grace-and-free-will', loc: '2.4' }],
+  ['Persev. 14.35', { slug: 'a-treatise-on-the-gift-of-perseverance', loc: '14.35' }],
+  ['Praed. sanct. 3.7', { slug: 'a-treatise-on-the-predestination-of-the-saints', loc: '3.7' }],
+  ['De serm. Dom. 1.1.1', { slug: 'our-lord-s-sermon-on-the-mount', loc: '1.1.1' }],
+  ['Cons. Ev. 1.1.1', { slug: 'the-harmony-of-the-gospels', loc: '1.1.1' }],
+  // Latin abbreviations cite Augustine's sermons by Benedictine number and the psalms by the Latin numbers;
+  // the English titles use NPNF's own numbers
+  ['Serm. 52.1', { slug: 'sermons-on-selected-lessons-of-the-new-testament', loc: '2.1', note: /Serm\. 52 is the Benedictine number; NPNF1 prints it as its Sermon 2/ }],
+  ['Sermon 2.1', { slug: 'sermons-on-selected-lessons-of-the-new-testament', loc: '2.1', note: /used NPNF's number/ }],
+  ['Augustine, Sermo 112', { slug: 'sermons-on-selected-lessons-of-the-new-testament', loc: '62.1' }],   // heading misprints XCII
+  ['Serm. 300', { error: /not in NPNF1 6/ }],
+  ['In Ioh. tr. 26.4', { slug: 'lectures-or-tractates-on-the-gospel-according-to-st-john', loc: '26.4' }],
+  ['In ep. Ioh. tr. 7.8', { slug: 'ten-homilies-on-the-first-epistle-of-john', loc: '7.8' }],
+  ['Sol. 1.6.12', { slug: 'two-books-of-soliloquies', loc: '1.12', note: /only the paragraph/ }],
+  ['En. Ps. 50.3', { slug: 'expositions-on-the-book-of-psalms', loc: '51.3', note: /NPNF1 prints it as its Psalm 51/ }],
+  ['Augustine, Enarrationes in Psalmos 21.2', { slug: 'expositions-on-the-book-of-psalms', loc: '22.2' }],
+  ['Exposition on Psalm 51.3', { slug: 'expositions-on-the-book-of-psalms', loc: '51.3', note: /used NPNF's number/ }],
+  ['En. Ps. 9.5', { slug: 'expositions-on-the-book-of-psalms', loc: '9.5', note: /divides En\. Ps\. 9/ }],
+  ['En. Ps. 9.25', { error: /cannot be matched/ }],
+  ['En. Ps. 115.2', { slug: 'expositions-on-the-book-of-psalms', loc: '116.2', note: /114 and 115 together/ }],
 ];
 
 for (const [ref, exp] of CASES) {
@@ -309,6 +352,24 @@ test('ANF 4–5: headings, summaries and title blocks are not the authors\' text
   const first = f.resolve('Cyprian, Ep. 62').passages[0];
   assert.match(first.text, /^1\. Cyprian to Cæcilius/);
 });
+test('NPNF1: headings, editors\' notes on letters and title blocks are not Augustine\'s text', () => {
+  // Letter I opens with its salutation, not 'Letter I.' or '(a.d. 386.)'
+  assert.match(f.resolve('Augustine, Ep. 1').passages[0].text, /^To Hermogenianus/);
+  for (const ref of ['Conf. 8.1', 'Civ. Dei 1.1', 'Augustine, Trin. 1.1', 'Sermon 2', 'Serm. 52', 'In Ioh. tr. 1', 'En. Ps. 2']) {
+    const first = f.resolve(ref).passages[0];
+    assert.ok(!/^(Chapter|Book|Sermon|Tractate|Psalm|Letter) [\dIVXLC]+|^\[|^\(a\.d\./.test(first.text), `${ref}: ${first.text.slice(0, 60)}`);
+  }
+  const v = f.verify('our hearts are restless till they find rest in Thee');
+  assert.equal(v.status, 'exact');
+  assert.match(v.matches[0].citation, /Confessions 1\.1\.1 \(NPNF1 1:45\)/);
+});
+
+test('NPNF1: letters written to Augustine carry an authorship caution', () => {
+  const r = f.resolve('Augustine, Ep. 72');   // from Jerome
+  assert.equal(r.authorship.status, 'mixed');
+  assert.match(r.authorship.note, /Jerome/);
+});
+
 test('search with author filter', () => {
   const r = f.search('succession bishops', { author: 'Irenaeus', limit: 5 });
   assert.ok(r.length > 0 && r.every((p) => /Iren/.test(p.citation)));

@@ -124,6 +124,57 @@ EDITORIAL_TITLE_RE = re.compile(
 )
 
 
+# ---- NPNF ('typed' volumes): CCEL marks the structure with type= and n= on each division
+# (<div3 type="Chapter" n="12">, <div2 type="Book" n="VIII">), so numbers come from there, not from titles.
+TYPED_BOOK_TYPES = {"Book"}
+TYPED_CHAPTER_TYPES = {"Chapter", "Letter", "Letters", "Sermon", "Tractate", "Homily"}
+# a sermon's, tractate's or psalm's heading lines run down to its first numbered paragraph ('1. I Have not…'):
+# title, Scripture lesson, summary, the psalm's own title ('To the end, a psalm of David himself.')
+TYPED_HEADED_TYPES = {"Sermon", "Tractate", "Homily", "Part"}
+TYPED_RESTART_TYPES = {"Book", "Letter", "Letters", "Sermon", "Tractate", "Homily", "Extract"}   # section numbers start again
+TYPED_PSALM_RE = re.compile(r"^Psalm\s+([IVXLC]+)\.?$")      # NPNF1 8: untyped 'Psalm LI' divisions
+# translator's and editor's material: title pages, prefaces, introductions, arguments, Retractations extracts
+TYPED_EDITORIAL_RE = re.compile(
+    r"^(?:Title Page|Second Title Page|(?:Table of )?Contents|Credits|Prolegomena|Literature|Chief Events|Introduct|Argument"
+    r"|Advertisement|Dedication|Extract from Augustin|Retractations|A Select Bibliography|Note on|The Opinion of"
+    r"|(?:Editor|Translator)[’']s|Preface(?! to (?:the|his) Gospel)|Preliminary|Biographical|Index)", re.I)
+# the heading lines at the top of a chapter, letter, sermon…: 'Chapter 1.—…', 'Letter I.', 'Sermon II.', 'Psalm LI.'
+TYPED_HEAD_RE = re.compile(
+    r"^(?:(?:Chapter|Chap\.|Letters?|Epistle|Sermon|Tractate|Lecture|Homily|Psalm|Book|Part|Section|Extract)\s+(?:\d+|[IVXLC]+)\b"
+    r"|Preface\.?\s*(?:[—–]|$))", re.I)
+TYPED_HEAD_WITH_TEXT_RE = re.compile(r"^Chap(?:ter|\.)\s+\S+?\.?\s*(?:\[[^\]]*\]\s*)?[—–]\s*(?:(\d{1,3})\.\s|[a-z])")   # 'Chapter 1.—1. Ye know…', 'Chap. VII.—but in those…'
+# NPNF1 5 heads its chapters 'Chapter 5 [III.]' and 'Chapter II.—(1.)': the Benedictine chapter is the Roman
+# numeral, the Arabic one (the division's n=) the Benedictine section (settings: "benedictine")
+BENEDICTINE_HEAD_RE = re.compile(r"^Chapter\s+(?:\d+\s*\[([IVXLC]+)\.?\]|([IVXLC]+)\b)")
+TYPED_MINOR_HEAD_RE = re.compile(
+    r"^(?:\(\d+\.?\)\s.{0,200}|\[[^\]]{1,160}\]\.?(?:\s*(?:c\.\s*)?a\.\s?d\.\s*\d+\.?)?|\([^()]{0,200}\)\.?|On the \w+ Part of the Psalm\.?|The \w+ Part\.?|Delivered\b.{0,150}|(?-i:[a-z]).{0,100}|.{0,80}\blib\.\s.{0,40}|(?-i:(?:[123]\s)?[A-Z][a-z]+\.?(?:\s+of\s+Sol\.)?\s+[IVXLC]+\.\s*\d).{0,60}|(?:First|Second|Third|Fourth|Fifth) Division\.?)$", re.I)
+# a letter's opening salutation ('To Nebridius Augustin Sends Greeting.', 'From Maximus of Madaura to Augustin.')
+TYPED_SALUTATION_RE = re.compile(r"^\[?(?:To|From)\s|\bSends?\s+(?:Greeting|Salutation)")
+# the editor's note on a letter, however long: 'This letter, written in 394 to Alypius…', '[Hitherto the order…]'
+TYPED_LETTER_NOTE_RE = re.compile(r"^(?:This letter|These letters|An? (?:short )?letter|[a-z]|\[.*\]\.?$)", re.S)
+
+
+def typed_num(s):
+    s = (s or "").strip().rstrip(".")
+    if s.isdigit():
+        return int(s)
+    return roman_to_int(s) if s else None
+
+
+def typed_missing_n(el, typ):
+    """A typed division without n= (three books and a chapter in NPNF1 4): the number its first paragraph prints
+    ('Book III.'), or else one more than the previous division of the same type."""
+    p = el.find("p")
+    m = re.match(rf"^{typ}\s+(\d+|[IVXLC]+)\b", clean_ws("".join(p.itertext())) if p is not None else "")
+    if m:
+        return typed_num(m.group(1))
+    prev = el.getprevious()
+    while prev is not None and prev.get("type") != typ:
+        prev = prev.getprevious()
+    n = typed_num(prev.get("n")) if prev is not None else None
+    return n + 1 if n is not None else None
+
+
 def parse_chapter(title):
     t = title.strip()
     if re.match(r"^Preface\b", t, re.I):
@@ -270,9 +321,21 @@ CREATE TABLE IF NOT EXISTS work_authorship (   -- works whose authorship is spur
     status      TEXT NOT NULL,         -- spurious | pseudepigraphal | misattributed | disputed | anonymous | mixed | revised
     note        TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS work_notes (       -- a note every lookup of the work carries (numbering that differs from modern editions)
+    work_id     INTEGER PRIMARY KEY,
+    note        TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS chapter_numbers (  -- another numbering of a work's chapters, used by the aliases that cite it
+    work_id     INTEGER NOT NULL,
+    scheme      TEXT NOT NULL,         -- 'ben' (Benedictine sermon numbers), 'lxx' (Greek and Latin psalm numbers)
+    number      INTEGER NOT NULL,      -- the chapter's number in that scheme: Serm. 52, En. Ps. 50
+    chapter     INTEGER NOT NULL,      -- paragraphs.chapter: NPNF's Sermon 2, Psalm 51
+    PRIMARY KEY (work_id, scheme, number, chapter)
+);
 CREATE TABLE IF NOT EXISTS work_aliases (
     alias_norm  TEXT NOT NULL,         -- normalized: 'adv haer'
     work_id     INTEGER NOT NULL,
+    numbering   TEXT,                  -- a chapter_numbers scheme: this alias cites the work by that numbering ('en ps')
     PRIMARY KEY (alias_norm, work_id)
 );
 CREATE TABLE IF NOT EXISTS author_aliases (
@@ -388,6 +451,11 @@ class Importer:
         self.editorial_paras = []   # openings of text paragraphs that are an editor's remark
         self.bare_arabic_divs = set()   # divisions where '1 But…' (no point) numbers the chapter   # the division of the last text paragraph closed
         self.div1_works = {}        # div1 id -> author: a top division that is one work (Apostolic Constitutions)
+        self.typed = False          # NPNF: structure from the divisions' type= and n= (see handle_div_typed)
+        self.text_divs = set()      # typed: divisions whose titles look editorial but are the author's ('Preface')
+        self.work_divs = set()      # typed: a division inside a work that is a work of its own (Gift of Perseverance)
+        self.benedictine = False    # typed: chapter headings give the Benedictine chapter, n= the section (NPNF1 5)
+        self.bchap = None           # benedictine: the chapter of the last heading
 
     # --- context helpers
     def cur_div(self):
@@ -445,127 +513,132 @@ class Importer:
         text, breaks, remap = collapse_with_offsets(raw, buf["breaks"])
         if not text:
             return None
-        work, book, chapter, editorial = self.context()
-        div = self.cur_div()
-        if buf["in_note"]:
-            kind = "note"
-        elif editorial or (div and div["editorial"]):
-            kind = "editorial"
+        if self.typed:
+            work, book, chapter, section, kind = self.classify_typed(buf, text)
+            div = self.cur_div()
+            arabic_chapter = False
         else:
-            kind = "text"
-        section = None
-        if kind == "text" and chapter is None and div and (self.inline_chapter is None or div.get("last_bare")):
-            m = CHAPTER_HEADING_PARA_RE.match(text)
-            if m and heading_num(m) == 0 and not re.match(r"^Preface\b", div["title"], re.I):
-                m = None   # 'Preface.' counts as a heading only in a division titled Preface
-            if m and any(same_title(text, x["title"]) for x in self.div_stack if x.get("_work")):
-                m = None   # 'I.—The Epistle to Aristides.': the work's number and title, not a chapter
-            if m:
-                # the translator's heading, not the author's words; it gives the chapter number.
-                # Anything before it in this division is the work's title block ('VI.', 'Ad Nationes.',
-                # 'Book I.', '[Translated by …]'): refile that as editorial too.
-                self.inline_chapter = heading_num(m)
+            work, book, chapter, editorial = self.context()
+            div = self.cur_div()
+            if buf["in_note"]:
+                kind = "note"
+            elif editorial or (div and div["editorial"]):
                 kind = "editorial"
-                self.refile_title_block(div)
-                if div.pop("last_bare", None):   # an 'I.' before it was the work's number, not a run
-                    for q in self.paragraphs[div.pop("bare_from"):]:
-                        if q["div_id"] == div["div_id"]:
-                            q["chapter"] = None
-        elif kind == "text" and chapter is not None and div:
-            m = CHAPTER_HEADING_PARA_RE.match(text)
-            n = heading_num(m) if m else None
-            if m and chapter == 0 and n and div["chapter"] == 0:
-                # CCEL titled it 'Preface. Reason for a New Work…' but ANF prints 'Chapter I.—Preface…'
-                div["chapter"] = chapter = n
-            if m and n == chapter:
-                kind = "editorial"   # the heading of a division already titled 'Chapter N.' (Apology)
-                self.refile_title_block(div)
+            else:
+                kind = "text"
+            section = None
+            if kind == "text" and chapter is None and div and (self.inline_chapter is None or div.get("last_bare")):
+                m = CHAPTER_HEADING_PARA_RE.match(text)
+                if m and heading_num(m) == 0 and not re.match(r"^Preface\b", div["title"], re.I):
+                    m = None   # 'Preface.' counts as a heading only in a division titled Preface
+                if m and any(same_title(text, x["title"]) for x in self.div_stack if x.get("_work")):
+                    m = None   # 'I.—The Epistle to Aristides.': the work's number and title, not a chapter
+                if m:
+                    # the translator's heading, not the author's words; it gives the chapter number.
+                    # Anything before it in this division is the work's title block ('VI.', 'Ad Nationes.',
+                    # 'Book I.', '[Translated by …]'): refile that as editorial too.
+                    self.inline_chapter = heading_num(m)
+                    kind = "editorial"
+                    self.refile_title_block(div)
+                    if div.pop("last_bare", None):   # an 'I.' before it was the work's number, not a run
+                        for q in self.paragraphs[div.pop("bare_from"):]:
+                            if q["div_id"] == div["div_id"]:
+                                q["chapter"] = None
+            elif kind == "text" and chapter is not None and div:
+                m = CHAPTER_HEADING_PARA_RE.match(text)
+                n = heading_num(m) if m else None
+                if m and chapter == 0 and n and div["chapter"] == 0:
+                    # CCEL titled it 'Preface. Reason for a New Work…' but ANF prints 'Chapter I.—Preface…'
+                    div["chapter"] = chapter = n
+                if m and n == chapter:
+                    kind = "editorial"   # the heading of a division already titled 'Chapter N.' (Apology)
+                    self.refile_title_block(div)
 
-        if kind == "text" and div and RULE_PARA_RE.match(text):
-            kind = "editorial"
-            earlier = [q for q in self.paragraphs[div["first_para"]:] if q["div_id"] == div["div_id"] and q["kind"] == "text"]
-            if len(earlier) <= 6 and all(len(q["text"]) < 100 for q in earlier):   # not a poem's lines
-                self.refile_title_block(div)     # 'Appendix.' / 'A Fragment Concerning…' / '————'
-        if kind == "text" and div and chapter is None and BARE_NUMERAL_RE.match(text):
-            # counts only as a run I., II., III. … in this division; a lone 'VI.' is a work's number in its title block
-            n = roman_to_int(BARE_NUMERAL_RE.match(text).group(1))
-            # the run may go on across divisions of the same work (pseudo-Hippolytus: one per chapter)
-            prev = div.get("last_bare") or (self.bare_runs.get(work) if n > 1 else None) or 0
-            if n == prev + 1:
-                div["last_bare"] = self.bare_runs[work] = n
-                div.setdefault("bare_from", len(self.paragraphs))
+            if kind == "text" and div and RULE_PARA_RE.match(text):
                 kind = "editorial"
-                self.inline_chapter = chapter = n
-        elif kind == "text" and chapter is not None and BARE_NUMERAL_RE.match(text) \
-                and roman_to_int(BARE_NUMERAL_RE.match(text).group(1)) == chapter:
-            kind = "editorial"   # 'I.' at the head of a division titled 'Chapter I.' (Africanus)
-        elif kind == "text" and any(text.startswith(x) for x in self.editorial_paras):
-            kind = "editorial"   # an editor's remark with nothing to mark it (settings: editorial_paras)
-        elif kind == "text" and BRACKET_NOTE_RE.match(text):
-            kind = "editorial"
-        if kind == "text" and div:
-            m = BOOK_HEADING_PARA_RE.match(text)
-            if m and div["book"] is None and book is None:
-                # printed in the first chapter's division, it numbers the division above it (the discourse),
-                # unless that is the work's own division
-                up = self.div_stack[-2] if len(self.div_stack) >= 2 else None
-                target = up if up is not None and not up.get("_work") and up["level"] > 1 else div
-                target["book"] = book = roman_to_int(m.group(1))
+                earlier = [q for q in self.paragraphs[div["first_para"]:] if q["div_id"] == div["div_id"] and q["kind"] == "text"]
+                if len(earlier) <= 6 and all(len(q["text"]) < 100 for q in earlier):   # not a poem's lines
+                    self.refile_title_block(div)     # 'Appendix.' / 'A Fragment Concerning…' / '————'
+            if kind == "text" and div and chapter is None and BARE_NUMERAL_RE.match(text):
+                # counts only as a run I., II., III. … in this division; a lone 'VI.' is a work's number in its title block
+                n = roman_to_int(BARE_NUMERAL_RE.match(text).group(1))
+                # the run may go on across divisions of the same work (pseudo-Hippolytus: one per chapter)
+                prev = div.get("last_bare") or (self.bare_runs.get(work) if n > 1 else None) or 0
+                if n == prev + 1:
+                    div["last_bare"] = self.bare_runs[work] = n
+                    div.setdefault("bare_from", len(self.paragraphs))
+                    kind = "editorial"
+                    self.inline_chapter = chapter = n
+            elif kind == "text" and chapter is not None and BARE_NUMERAL_RE.match(text) \
+                    and roman_to_int(BARE_NUMERAL_RE.match(text).group(1)) == chapter:
+                kind = "editorial"   # 'I.' at the head of a division titled 'Chapter I.' (Africanus)
+            elif kind == "text" and any(text.startswith(x) for x in self.editorial_paras):
+                kind = "editorial"   # an editor's remark with nothing to mark it (settings: editorial_paras)
+            elif kind == "text" and BRACKET_NOTE_RE.match(text):
                 kind = "editorial"
-                self.refile_title_block(div)
-            elif PART_HEADING_PARA_RE.match(text) or EDITORIAL_PARA_RE.match(text) \
-                    or any(same_title(text, x["title"]) for x in self.div_stack):
-                kind = "editorial"
-                m = LEAD_ARABIC_RE.match(text)
-                if m and chapter is None and self.inline_chapter is None and not div.get("_work") \
-                        and same_title(text, div["title"]):   # a head's own division, not the work's ('1. A Strain of Jonah')
-                    # '1. That the Jews have fallen…' repeats the title but is the only place the number is
-                    div["last_arabic"] = chapter = int(m.group(1))   # 'Part I.—…', or '1. A Strain of Jonah the Prophet.' repeating the title
-        arabic_chapter = False
-        if kind == "text" and chapter is None and div and self.inline_chapter is None \
-                and not div.get("arabic_off") and not (work and work.startswith("fragments")) \
-                and not re.match(r"^Heads\.?$", div["title"]):   # Cyprian's list of heads repeats their numbers
-            # no chapter divisions or headings: '2. You begin by saying…' numbers the chapter
-            m = LEAD_ARABIC_RE.match(text) or (div["div_id"] in self.bare_arabic_divs and BARE_ARABIC_RE.match(text))
-            if m and div.get("last_arabic") is not None and int(m.group(1)) <= div["last_arabic"]:
-                # the numbering restarts: these are not chapters of one work; undo it for this division
-                div["arabic_off"] = True
-                for q in self.paragraphs[div["first_para"]:]:
-                    if q["div_id"] == div["div_id"] and q.get("arabic_chapter"):
-                        q["chapter"] = None
-                m = None
-            if m:
-                if div.get("last_arabic") is None and int(m.group(1)) == 2:
-                    # 'Origen to Africanus, a beloved brother…' then '2. You begin…': the opening is §1
+            if kind == "text" and div:
+                m = BOOK_HEADING_PARA_RE.match(text)
+                if m and div["book"] is None and book is None:
+                    # printed in the first chapter's division, it numbers the division above it (the discourse),
+                    # unless that is the work's own division
+                    up = self.div_stack[-2] if len(self.div_stack) >= 2 else None
+                    target = up if up is not None and not up.get("_work") and up["level"] > 1 else div
+                    target["book"] = book = roman_to_int(m.group(1))
+                    kind = "editorial"
+                    self.refile_title_block(div)
+                elif PART_HEADING_PARA_RE.match(text) or EDITORIAL_PARA_RE.match(text) \
+                        or any(same_title(text, x["title"]) for x in self.div_stack):
+                    kind = "editorial"
+                    m = LEAD_ARABIC_RE.match(text)
+                    if m and chapter is None and self.inline_chapter is None and not div.get("_work") \
+                            and same_title(text, div["title"]):   # a head's own division, not the work's ('1. A Strain of Jonah')
+                        # '1. That the Jews have fallen…' repeats the title but is the only place the number is
+                        div["last_arabic"] = chapter = int(m.group(1))   # 'Part I.—…', or '1. A Strain of Jonah the Prophet.' repeating the title
+            arabic_chapter = False
+            if kind == "text" and chapter is None and div and self.inline_chapter is None \
+                    and not div.get("arabic_off") and not (work and work.startswith("fragments")) \
+                    and not re.match(r"^Heads\.?$", div["title"]):   # Cyprian's list of heads repeats their numbers
+                # no chapter divisions or headings: '2. You begin by saying…' numbers the chapter
+                m = LEAD_ARABIC_RE.match(text) or (div["div_id"] in self.bare_arabic_divs and BARE_ARABIC_RE.match(text))
+                if m and div.get("last_arabic") is not None and int(m.group(1)) <= div["last_arabic"]:
+                    # the numbering restarts: these are not chapters of one work; undo it for this division
+                    div["arabic_off"] = True
                     for q in self.paragraphs[div["first_para"]:]:
-                        if q["div_id"] == div["div_id"] and q["kind"] == "text" and q["chapter"] is None:
-                            q["chapter"], q["arabic_chapter"] = 1, True
-                div["last_arabic"] = int(m.group(1))
-            if div.get("last_arabic") is not None and not div.get("arabic_off"):
-                chapter = div["last_arabic"]   # an unnumbered paragraph continues the numbered one
-                arabic_chapter = True
-        m = LEAD_NUMERAL_RE.match(text) if kind == "text" and chapter is None and div else None
-        n = roman_to_int(m.group(1)) if m else None
-        # below the work's level, only a run counts: one that starts at 'I.' or goes on from the last numeral in
-        # this book of the work (Apostolic Constitutions: IV., V. … continue across 'Sec. II.' divisions)
-        if m and (div["level"] == 2 or div.get("lead_roman") or n == 1 or 0 < n - self.lead_runs.get((work, book), (n,))[0] <= 2):   # one numeral may be missing (Const. 1.3)
-            self.inline_chapter = n
-            div["lead_roman"] = True
-            self.lead_runs[(work, book)] = (n, div["div_id"])
-        elif kind == "text" and chapter is None and div and not div.get("lead_roman") and self.inline_chapter is None \
-                and (work, book) in self.lead_runs and self.lead_runs[(work, book)][1] == self.prev_text_div:
-            # an unnumbered paragraph opening the next division continues the run's last chapter
-            self.inline_chapter = self.lead_runs[(work, book)][0]
-        if self.inline_chapter is not None:
-            if chapter is None:
-                chapter = self.inline_chapter          # Rich Man: the numeral is the chapter
-            elif kind == "text":
-                self.section = self.inline_chapter     # Hermas: Vision 3, Chap. 4 -> 3.4
-        if kind == "text" and not arabic_chapter:
-            m = SECTION_RE.match(text)
-            if m and chapter is not None:
-                self.section = int(m.group(1) or m.group(2))
-            section = self.section
+                        if q["div_id"] == div["div_id"] and q.get("arabic_chapter"):
+                            q["chapter"] = None
+                    m = None
+                if m:
+                    if div.get("last_arabic") is None and int(m.group(1)) == 2:
+                        # 'Origen to Africanus, a beloved brother…' then '2. You begin…': the opening is §1
+                        for q in self.paragraphs[div["first_para"]:]:
+                            if q["div_id"] == div["div_id"] and q["kind"] == "text" and q["chapter"] is None:
+                                q["chapter"], q["arabic_chapter"] = 1, True
+                    div["last_arabic"] = int(m.group(1))
+                if div.get("last_arabic") is not None and not div.get("arabic_off"):
+                    chapter = div["last_arabic"]   # an unnumbered paragraph continues the numbered one
+                    arabic_chapter = True
+            m = LEAD_NUMERAL_RE.match(text) if kind == "text" and chapter is None and div else None
+            n = roman_to_int(m.group(1)) if m else None
+            # below the work's level, only a run counts: one that starts at 'I.' or goes on from the last numeral in
+            # this book of the work (Apostolic Constitutions: IV., V. … continue across 'Sec. II.' divisions)
+            if m and (div["level"] == 2 or div.get("lead_roman") or n == 1 or 0 < n - self.lead_runs.get((work, book), (n,))[0] <= 2):   # one numeral may be missing (Const. 1.3)
+                self.inline_chapter = n
+                div["lead_roman"] = True
+                self.lead_runs[(work, book)] = (n, div["div_id"])
+            elif kind == "text" and chapter is None and div and not div.get("lead_roman") and self.inline_chapter is None \
+                    and (work, book) in self.lead_runs and self.lead_runs[(work, book)][1] == self.prev_text_div:
+                # an unnumbered paragraph opening the next division continues the run's last chapter
+                self.inline_chapter = self.lead_runs[(work, book)][0]
+            if self.inline_chapter is not None:
+                if chapter is None:
+                    chapter = self.inline_chapter          # Rich Man: the numeral is the chapter
+                elif kind == "text":
+                    self.section = self.inline_chapter     # Hermas: Vision 3, Chap. 4 -> 3.4
+            if kind == "text" and not arabic_chapter:
+                m = SECTION_RE.match(text)
+                if m and chapter is not None:
+                    self.section = int(m.group(1) or m.group(2))
+                section = self.section
         rec = {
             "para_id": buf["el_id"],
             "ord": self.para_ord,
@@ -683,6 +756,8 @@ class Importer:
                     d["_work"]["first_page"] = self.page
 
     def handle_div(self, el):
+        if self.typed:
+            return self.handle_div_typed(el)
         level = int(el.tag[3])
         title = clean_ws(el.get("title") or "")
         div_id = el.get("id")
@@ -769,6 +844,150 @@ class Importer:
         elif in_div1_work:
             parent["_work"]["last_page"] = d["last_page"]
 
+    # --- NPNF: typed divisions
+    def handle_div_typed(self, el):
+        """A division of a volume whose structure CCEL marks with type= and n= (NPNF).
+        Level 1 is a work (or, if named in `collections`, a group of works one level down); inside a work,
+        type="Book" numbers the book, and Chapter / Letter / Sermon / Tractate / Homily / Section / Extract the
+        chapter (type="Section" is left to the paragraph's own number). Untyped 'Psalm LI' divisions (NPNF1 8) are
+        chapters too, and type="Part" a part of one."""
+        level = int(el.tag[3])
+        title = clean_ws(el.get("title") or "")
+        div_id = el.get("id")
+        typ = el.get("type") or ""
+        parent = self.cur_div()
+        if level == 1 and (BACK_MATTER_RE.match(title) or re.search(r"\bInd(?:ex|exes)\b", title, re.I)):
+            for pb in el.iter("pb"):   # indexes: keep the page breaks, import none of the text
+                self.handle_pb(pb)
+            return
+        in_work = any(x.get("_work") for x in self.div_stack)
+        # the author's own preface: one inside a book (City of God, On the Trinity), or one the settings name
+        own_preface = in_work and not typ and re.match(r"^(?:Preface|(?:The )?Prologue)\b", title) and (
+            div_id in self.text_divs or any(x["book"] is not None for x in self.div_stack))
+        editorial = (parent["editorial"] if parent else False) or div_id in self.editorial_divs or (
+            div_id not in self.text_divs and not own_preface and not typ
+            and bool(TYPED_EDITORIAL_RE.match(title) or EDITORIAL_TITLE_RE.match(title)))
+        d = {
+            "div_id": div_id, "level": level, "title": title,
+            "parent_id": parent["div_id"] if parent else None,
+            "work_slug": None, "book": None, "chapter": None, "editorial": editorial,
+            "first_page": self.page, "last_page": self.page, "ord": len(self.divisions),
+            "first_para": len(self.paragraphs),
+            "has_children": el.find(f"div{level + 1}") is not None, "type": typ,
+        }
+        if (typ in TYPED_HEADED_TYPES or TYPED_PSALM_RE.match(title)) and not d["has_children"]:
+            first = next((p for p in el.findall("p")[:8] if SECTION_RE.match(clean_ws("".join(p.itertext())))), None)
+            d["first_numbered"] = first.get("id") if first is not None else None
+        is_work = not editorial and div_id not in self.collections and (div_id in self.work_divs or not in_work and (
+            level == 1 or (parent is not None and parent["div_id"] in self.collections)))
+        if level == 1 and not is_work and div_id not in self.collections:
+            d["editorial"] = True   # front matter: title page, preface, prolegomena, introductory essays
+        if is_work:
+            author = self.collections.get(d["parent_id"]) or self.volume_author
+            wtitle = work_title_from_div2(title)
+            slug = slugify(wtitle)
+            d["work_slug"] = slug
+            d["_work"] = self.works.setdefault(slug, {
+                "slug": slug, "title": wtitle, "author": author, "editorial": False,
+                "first_page": self.page, "last_page": self.page,
+            })
+            self.section = None
+            self.bchap = 1
+        elif in_work and not editorial:
+            n = typed_num(el.get("n"))
+            if n is None and typ in TYPED_BOOK_TYPES | TYPED_CHAPTER_TYPES:
+                n = typed_missing_n(el, typ)
+            m = TYPED_PSALM_RE.match(title)
+            if typ in TYPED_BOOK_TYPES and n is not None:
+                d["book"] = n
+                self.bchap = 1   # a book's first sections are chapter I even where no '[I.]' is printed
+            elif self.benedictine and typ in ("Chapter", "Section") and n is not None:
+                d["bsec"] = n   # the chapter comes from the heading paragraph (classify_typed)
+            elif typ in TYPED_CHAPTER_TYPES and n is not None:
+                d["chapter"] = n
+            elif m:
+                d["chapter"] = roman_to_int(m.group(1))
+            elif own_preface:
+                d["chapter"] = 0
+            elif typ == "Part" and n is not None:
+                d["part"] = n   # Expositions on the Psalms: one psalm in several sermons, each numbered from 1
+            if typ in TYPED_RESTART_TYPES or m or d.get("part"):
+                self.section = None
+        self.div_stack.append(d)
+        self.divisions.append(d)
+        saved_inline = self.inline_chapter
+        self.inline_chapter = None
+        for ch in el:
+            self.walk(ch)
+        self.div_stack.pop()
+        self.inline_chapter = saved_inline
+        if parent:
+            parent["last_page"] = d["last_page"] or parent["last_page"]
+        if "_work" in d:
+            d["_work"]["last_page"] = d["last_page"]
+
+    def typed_heading(self, text):
+        """Is this paragraph, at the top of a chapter, letter or sermon, one of its heading lines?"""
+        if RULE_PARA_RE.match(text) or EDITORIAL_PARA_RE.match(text) or TYPED_MINOR_HEAD_RE.match(text):
+            return True
+        if len(text) < 400 and TYPED_HEAD_RE.match(text) and not TYPED_HEAD_WITH_TEXT_RE.match(text):
+            return True
+        return any(same_title(text, x["title"]) or (x.get("_work") and same_title(text, x["_work"]["title"]))
+                   for x in self.div_stack) or any(text.startswith(x) for x in self.editorial_paras)
+
+    def classify_typed(self, buf, text):
+        """-> work, book, chapter, section, kind for a paragraph of a typed (NPNF) volume."""
+        work, book, chapter, editorial = self.context()
+        div = self.cur_div()
+        if buf["in_note"]:
+            kind = "note"
+        elif editorial or div is None or work is None:
+            kind = "editorial"
+        elif div["has_children"]:
+            kind = "editorial"   # a work's or a book's own title block and argument, before its chapters
+        elif any(text.startswith(x) for x in self.editorial_paras):
+            kind = "editorial"   # an editor's remark with nothing to mark it (settings: editorial_paras)
+        elif len(text) < 120 and TYPED_HEAD_RE.match(text) and not TYPED_HEAD_WITH_TEXT_RE.match(text):
+            kind = "editorial"   # 'Chap. I.' inside a letter
+        elif TYPED_MINOR_HEAD_RE.match(text) and text.startswith("("):
+            kind = "editorial"   # '(No salutation at the beginning of the letter.)'
+        elif RULE_PARA_RE.match(text):
+            kind = "editorial"
+        elif div.get("heading_done"):
+            kind = "text"
+        elif div.get("first_numbered") and buf["el_id"] != div["first_numbered"] and len(text) < 400:
+            kind = "editorial"   # above a sermon's or psalm's first numbered paragraph (TYPED_HEADED_TYPES)
+        elif self.typed_heading(text):
+            kind = "editorial"
+            if re.match(r"^\[(?:From|To)\s", text):
+                div["salute_seen"] = True   # '[From Jerome to Augustin.]': the letter itself follows
+        elif any(x["type"] in ("Letter", "Letters") for x in self.div_stack) and (TYPED_LETTER_NOTE_RE.match(text) or not (
+                SECTION_RE.match(text) or TYPED_SALUTATION_RE.search(text) or len(text) > 300 or div.get("salute_seen"))):
+            kind = "editorial"   # the editor's note on a letter ('A short letter to Paulinus…', 'Omitted, as…')
+        else:
+            kind = "text"
+            div["heading_done"] = True
+        section = None
+        if self.benedictine and kind != "note" and work and not editorial:
+            m = BENEDICTINE_HEAD_RE.match(text)
+            if m:
+                self.bchap = roman_to_int(m.group(1) or m.group(2))
+                div["bhead"] = True
+            bsec = next((x["bsec"] for x in reversed(self.div_stack) if x.get("bsec") is not None), None)
+            if kind == "text" and (bsec is not None or div.get("bhead")):
+                return work, book, self.bchap, bsec, kind   # 'Chapter I.' in an untyped division: no section
+        if kind == "text":
+            m = SECTION_RE.match(text) or TYPED_HEAD_WITH_TEXT_RE.match(text)
+            g = next((g for g in m.groups() if g), None) if m else None
+            if g:
+                self.section = int(g)
+            section = self.section
+            if any((x.get("part") or 1) > 1 for x in self.div_stack):
+                section = None   # parts 2, 3 of a psalm number their paragraphs from 1 again: not citable by number
+            # a work NPNF numbers only by paragraph ('Section 3', '3. But you say…') keeps them as sections: they are
+            # the Benedictine section numbers, the last number of a modern citation ('De bono coniugali 24.32')
+        return work, book, chapter, section, kind
+
     def handle_scripref(self, el):
         if not self.buffers:
             return  # a reference inside a heading; nothing to anchor it to
@@ -840,6 +1059,9 @@ def migrate(con):
     for col, typ in (("note_id", "TEXT"), ("note_anchor", "INTEGER"), ("recension", "TEXT")):
         if cols and col not in cols:
             con.execute(f"ALTER TABLE paragraphs ADD COLUMN {col} {typ}")
+    acols = {r[1] for r in con.execute("PRAGMA table_info(work_aliases)")}
+    if acols and "numbering" not in acols:
+        con.execute("ALTER TABLE work_aliases ADD COLUMN numbering TEXT")
     scols = {r[1] for r in con.execute("PRAGMA table_info(scripture_refs)")}
     if scols and "ref_id" not in scols:
         # first-version table; its rows are rebuilt as each volume is re-imported
@@ -879,7 +1101,7 @@ def authorship_for(imp, authorship):
     return out
 
 
-def write_db(imp, db_path, title, aliases, authors, authorship=None):
+def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None):
     con = sqlite3.connect(db_path)
     migrate(con)
     con.executescript(SCHEMA)
@@ -892,6 +1114,8 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None):
         con.execute(f"DELETE FROM {t} WHERE vol_id=?", (v,))
     con.execute("DELETE FROM work_aliases WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM work_authorship WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
+    con.execute("DELETE FROM work_notes WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
+    con.execute("DELETE FROM chapter_numbers WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM paragraphs WHERE vol_id=?", (v,))
     con.execute("DELETE FROM works WHERE vol_id=?", (v,))
     con.execute("DELETE FROM volumes WHERE vol_id=?", (v,))
@@ -913,9 +1137,25 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None):
         names = {w["title"], slug.replace("-", " ")}
         names.update(aliases.get(slug, []))
         for n in names:
-            con.execute("INSERT OR IGNORE INTO work_aliases VALUES (?,?)", (alias_norm(n), work_ids[slug]))
+            con.execute("INSERT OR IGNORE INTO work_aliases (alias_norm, work_id) VALUES (?,?)", (alias_norm(n), work_ids[slug]))
     for slug, (status, note) in authorship_for(imp, authorship or {}).items():
         con.execute("INSERT INTO work_authorship VALUES (?,?,?)", (work_ids[slug], status, note))
+    for slug, spec in (numbering or {}).items():
+        if slug.startswith("_"):
+            continue
+        if slug not in work_ids:
+            print(f"  warning: numbering names unknown work {slug!r}")
+            continue
+        for a in spec.get("aliases", []):
+            con.execute("INSERT OR REPLACE INTO work_aliases (alias_norm, work_id, numbering) VALUES (?,?,?)",
+                        (alias_norm(a), work_ids[slug], spec["scheme"]))
+        for number, chapter in other_numbering(imp, slug, spec):
+            con.execute("INSERT OR IGNORE INTO chapter_numbers VALUES (?,?,?,?)", (work_ids[slug], spec["scheme"], number, chapter))
+    for slug, note in (notes or {}).items():
+        if slug in work_ids:
+            con.execute("INSERT INTO work_notes VALUES (?,?)", (work_ids[slug], note))
+        elif not slug.startswith("_"):
+            print(f"  warning: notes names unknown work {slug!r}")
 
     for d in imp.divisions:
         work = None
@@ -983,6 +1223,49 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None):
     return con
 
 
+BEN_HEAD_RE = re.compile(r"^\[([IVXLC]+)\.?\s*Ben(?:\.|edictine Edition\.?)\]")
+
+
+def lxx_psalms(n):
+    """English (Hebrew) psalm number -> its Greek and Latin number(s)."""
+    if n <= 8 or n >= 148:
+        return [n]
+    if n in (9, 10):
+        return [9]
+    if n in (114, 115):
+        return [113]
+    if n == 116:
+        return [114, 115]
+    if n == 147:
+        return [146, 147]
+    return [n - 1]
+
+
+def other_numbering(imp, slug, spec):
+    """(number, chapter) pairs for a work's other numbering (settings: numbering).
+    ben: the Benedictine number each sermon's heading prints ('[LII. Ben.]'), with the settings' corrections;
+    lxx: the Greek and Latin number of each psalm NPNF numbers as the English Bible does."""
+    chapters = sorted({p["chapter"] for p in imp.paragraphs if p["work_slug"] == slug and p["chapter"] is not None})
+    if spec["scheme"] == "lxx":
+        return [(x, c) for c in chapters for x in lxx_psalms(c)]
+    fixes = {int(k): v for k, v in spec.get("corrections", {}).items() if not k.startswith("_")}
+    out = {}
+    for p in imp.paragraphs:
+        m = BEN_HEAD_RE.match(p["text"]) if p["work_slug"] == slug and p["kind"] == "editorial" else None
+        if m and p["chapter"] is not None:
+            out[p["chapter"]] = roman_to_int(m.group(1))
+    out.update(fixes)
+    missing = [c for c in chapters if c not in out]
+    if missing:
+        print(f"  warning: {slug}: no {spec['scheme']} number printed for chapters {missing}")
+    seen = {}
+    for c, x in out.items():
+        if x in seen:
+            print(f"  warning: {slug}: {spec['scheme']} {x} printed for chapters {seen[x]} and {c}")
+        seen[x] = c
+    return [(x, c) for c, x in sorted(out.items())]
+
+
 def page_at(para, offset):
     page = para["page_start"]
     for off, pg in para["breaks"]:
@@ -1028,12 +1311,14 @@ def main():
     series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2"}[m.group(1)]
     vol_num = int(m.group(2))
 
-    aliases, authors, volume, authorship = {}, {}, {}, {}
+    aliases, authors, volume, authorship, notes, numbering = {}, {}, {}, {}, {}, {}
     if os.path.exists(args.aliases):
         with open(args.aliases, encoding="utf-8") as f:
             data = json.load(f)
         aliases = data.get("works", {}).get(book_id, {})
         authorship = data.get("authorship", {}).get(book_id, {})
+        notes = data.get("notes", {}).get(book_id, {})
+        numbering = data.get("numbering", {}).get(book_id, {})
         authors = data.get("authors", {})
         volume = data.get("volumes", {}).get(book_id, {})
 
@@ -1045,6 +1330,10 @@ def main():
     imp.editorial_paras = volume.get("editorial_paras", [])
     imp.bare_arabic_divs = set(volume.get("bare_arabic_divs", []))
     imp.editorial_divs = set(volume.get("editorial_divs", []))
+    imp.typed = volume.get("typed", series != "ANF")
+    imp.text_divs = set(volume.get("text_divs", []))
+    imp.benedictine = volume.get("benedictine", False)
+    imp.work_divs = set(volume.get("work_divs", []))
     body = root.find("ThML.body")
     for ch in body:
         imp.walk(ch)
@@ -1061,6 +1350,27 @@ def main():
                 if r["work_slug"] == slug and r["section"] is not None:
                     r["section"] = None
 
+    if imp.typed:
+        # a work's pages are those of its own paragraphs (one work's division may hold another's)
+        for slug, w in imp.works.items():
+            ps = [r for r in imp.paragraphs if r["work_slug"] == slug and r["kind"] != "note"]
+            if ps:
+                w["first_page"], w["last_page"] = ps[0]["page_start"], ps[-1]["page_end"]
+        # a work left with a lone 'Book I' (Predestination of the Saints, once the Gift of Perseverance, printed as
+        # its Book II, is a work of its own) is not divided into books
+        books = {}
+        for r in imp.paragraphs:
+            if r["kind"] == "text" and r["work_slug"]:
+                books.setdefault(r["work_slug"], set()).add(r["book"])
+        for slug, bs in books.items():
+            if bs == {1}:
+                for r in imp.paragraphs:
+                    if r["work_slug"] == slug:
+                        r["book"] = None
+                for d in imp.divisions:
+                    if d["book"] == 1 and any(a["work_slug"] == slug for a in ancestors(imp.divisions, d)):
+                        d["book"] = None
+
     for slug, author in volume.get("work_authors", {}).items():
         if slug in imp.works:
             imp.works[slug]["author"] = author        # e.g. Rufinus' prologue, printed under Origen
@@ -1070,7 +1380,7 @@ def main():
         if slug not in imp.works:
             print(f"  warning: work_aliases.json names unknown work {slug!r}")
     tag_recensions(imp)
-    con = write_db(imp, args.db, title, aliases, authors, authorship)
+    con = write_db(imp, args.db, title, aliases, authors, authorship, notes, numbering)
     q = lambda sql: con.execute(sql, (book_id,)).fetchone()[0]
     print(f"{book_id}: {series} vol. {vol_num} — {title}")
     print(f"  pages        {q('SELECT count(*) FROM pages WHERE vol_id=?')}")

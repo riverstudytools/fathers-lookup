@@ -92,6 +92,7 @@ SERIES_RE = re.compile(r"^\s*(ANF|NPNF\s*[12]?|NPNF[12])\s*([IVXLC]+|\d+)\s*[:.,
 ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 KNOWN_AUTHORS = {
     "irenaeus": "Irenæus", "irenæus": "Irenæus", "iren": "Irenæus",
+    "augustine": "Augustine", "augustin": "Augustine", "aug": "Augustine",
     "justin martyr": "Justin Martyr", "justin": "Justin Martyr",
     "ignatius": "Ignatius", "ign": "Ignatius",
     "polycarp": "Polycarp", "clement of rome": "Clement of Rome", "clement": "Clement of Rome",

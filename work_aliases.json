@@ -46,7 +46,19 @@
                                  "Origen's Commentary on the Gospel of Matthew.": "Origen" },
                "editorial_divs": ["iii.i", "iii.iii", "iv.i", "v.i", "vi.i", "vii.i", "viii.i", "ix.ii", "x.i", "xi.i", "xii.iii", "xiii.ii",
                                   "xiv.ii", "xv.i", "xvi.i"],
-               "bare_arabic_divs": ["iii.ii"] }
+               "bare_arabic_divs": ["iii.ii"] },
+    "npnf101": { "author": "Augustine" },
+    "npnf102": { "author": "Augustine", "_comment": "text_divs: Augustine's own prologue to On Christian Doctrine", "text_divs": ["v.iii"] },
+    "npnf103": { "author": "Augustine", "collections": { "iv": null, "v": null } },
+    "npnf104": { "author": "Augustine", "collections": { "iv": null, "v": null },
+                 "editorial_paras": ["Concerning Two Souls, Against the Manichæans", "Acts or Disputation"] },
+    "npnf105": { "author": "Augustine", "_comment": "benedictine: 'Chapter 5 [III.]' is Benedictine chapter III, section 5",
+                 "benedictine": true, "text_divs": ["xiii.iv"],
+                 "work_divs": ["xxi.iii"] },
+    "npnf106": { "author": "Augustine" },
+    "npnf107": { "author": "Augustine", "_comment": "text_divs: Augustine's prologue to the Homilies on 1 John", "text_divs": ["iv.iii"],
+                 "editorial_paras": ["1 Joann."] },
+    "npnf108": { "author": "Augustine" }
   },
   "authors": {
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
@@ -121,7 +133,8 @@
     "Apollonius": { "aliases": [], "default_work": "apollonius" },
     "Pantaenus": { "aliases": ["Pantaenus of Alexandria"], "default_work": "pantaenus-the-alexandrian-philosopher" },
     "Pseudo-Irenaeus": { "aliases": ["Ps Iren", "Pseudo Irenaeus", "Pseud-Irenaeus"], "default_work": "pseud-irenaeus" },
-    "Aristides": { "aliases": ["Arist", "Aristides the Philosopher", "Aristides of Athens"], "default_work": "the-apology-of-aristides-the-philosopher-translated-from-the-syriac" }
+    "Aristides": { "aliases": ["Arist", "Aristides the Philosopher", "Aristides of Athens"], "default_work": "the-apology-of-aristides-the-philosopher-translated-from-the-syriac" },
+    "Augustine": { "aliases": ["Augustin", "Aug", "August", "Augustinus", "Aurelius Augustinus", "Aurelius Augustine", "Augustine of Hippo", "Augustin of Hippo", "St Augustine", "Saint Augustine", "St Augustin", "Blessed Augustine"] }
   },
   "works": {
     "anf01": {
@@ -452,6 +465,72 @@
       "origen-s-commentary-on-the-gospel-of-john": ["Comm Jo", "Comm Joh", "Comm in Jo", "Comm in Ioh", "In Jo", "In Joh", "Commentary on John", "Comm John"],
       "fragments-of-the-fourth-book": ["Fragments of the Fourth Book"],
       "origen-s-commentary-on-matthew": ["Comm Mt", "Comm Matt", "Comm in Matt", "In Mt", "In Matt", "Commentary on Matthew", "Comm Matthew"]
+    },
+    "npnf101": {
+      "the-confessions": ["Confessions", "Conf", "Confess", "Confessiones"],
+      "letters-of-st-augustin": ["Letters", "Letter", "Ep", "Epp", "Epist", "Epistle", "Epistles", "Epistulae", "Epistolae"]
+    },
+    "npnf102": {
+      "city-of-god": ["City of God", "Civ", "Civ Dei", "De civ Dei", "De civ", "De civitate Dei", "Civitas Dei", "DCD"],
+      "on-christian-doctrine": ["Christian Doctrine", "On Christian Teaching", "De doctrina christiana", "Doctr chr", "De doctr chr", "Doct chr", "Doctr christ", "DDC"]
+    },
+    "npnf103": {
+      "on-the-holy-trinity": ["On the Trinity", "The Trinity", "Trinity", "De Trinitate", "Trin", "De Trin"],
+      "the-enchiridion": ["Enchiridion", "Ench", "Enchir", "Enchiridion ad Laurentium", "Faith Hope and Charity", "Faith Hope and Love"],
+      "on-the-catechising-of-the-uninstructed": ["Catechising of the Uninstructed", "First Catechetical Instruction", "De catechizandis rudibus", "Cat rud", "De cat rud", "Catech rud"],
+      "a-treatise-on-faith-and-the-creed": ["Faith and the Creed", "On Faith and the Creed", "De fide et symbolo", "F et symb", "Fid et symb", "Fid symb"],
+      "concerning-faith-of-things-not-seen": ["Faith of Things Not Seen", "Faith in Things Unseen", "De fide rerum quae non videntur", "De fide rerum invisibilium", "F invis", "Fid invis"],
+      "on-the-profit-of-believing": ["Profit of Believing", "Usefulness of Belief", "Advantage of Believing", "De utilitate credendi", "Util cred", "De util cred"],
+      "on-the-creed": ["The Creed", "On the Creed to the Catechumens", "De symbolo ad catechumenos", "Symb cat", "De symb"],
+      "on-continence": ["Continence", "De continentia", "Cont", "Contin"],
+      "on-the-good-of-marriage": ["Good of Marriage", "De bono coniugali", "De bono conjugali", "B coniug", "Bon coniug", "Bon conj", "De bon conj"],
+      "of-holy-virginity": ["Holy Virginity", "On Holy Virginity", "De sancta virginitate", "Virg", "S virg", "Sanct virg"],
+      "on-the-good-of-widowhood": ["Good of Widowhood", "De bono viduitatis", "B vid", "Bon vid", "Bon viduit"],
+      "on-lying": ["Lying", "De mendacio", "Mend", "De mend"],
+      "against-lying": ["Contra mendacium", "C mend", "Contra mend"],
+      "of-the-work-of-monks": ["Work of Monks", "On the Work of Monks", "De opere monachorum", "Op mon", "De op mon"],
+      "on-patience": ["Patience", "De patientia", "Pat", "Patient"],
+      "on-care-to-be-had-for-the-dead": ["Care to Be Had for the Dead", "Care for the Dead", "De cura pro mortuis gerenda", "Cura mort", "De cura mort", "Cur mort"]
+    },
+    "npnf104": {
+      "on-the-morals-of-the-catholic-church": ["Morals of the Catholic Church", "Way of Life of the Catholic Church", "De moribus ecclesiae catholicae", "Mor eccl", "Mor eccl cath", "De mor eccl"],
+      "on-the-morals-of-the-manichaeans": ["Morals of the Manichaeans", "Way of Life of the Manichaeans", "De moribus Manichaeorum", "Mor Manich", "Mor Man", "De mor Man"],
+      "on-two-souls-against-the-manichaeans": ["Two Souls", "On Two Souls", "De duabus animabus", "Duab an", "De duab an", "Duab anim"],
+      "acts-or-disputation-against-fortunatus-the-manichaean": ["Against Fortunatus", "Disputation against Fortunatus", "Contra Fortunatum", "Acta contra Fortunatum", "C Fort", "C Fortun"],
+      "against-the-epistle-of-manichaeus-called-fundamental": ["Against the Fundamental Epistle", "Against the Epistle of Manichaeus", "Contra epistulam fundamenti", "Contra epistolam fundamenti", "Contra epistulam Manichaei", "C ep fund", "C ep Man", "C epist fund"],
+      "reply-to-faustus-the-manichaean": ["Reply to Faustus", "Against Faustus", "Contra Faustum", "Contra Faustum Manichaeum", "C Faust", "C Faustum"],
+      "concerning-the-nature-of-good-against-the-manichaeans": ["Nature of the Good", "Nature of Good", "On the Nature of Good", "De natura boni", "Nat b", "Nat bon", "De nat boni"],
+      "on-baptism-against-the-donatists": ["On Baptism", "Baptism", "On Baptism against the Donatists", "De baptismo", "De baptismo contra Donatistas", "Bapt", "De bapt"],
+      "answer-to-the-letters-of-petilian-the-donatist": ["Answer to Petilian", "Against Petilian", "Contra litteras Petiliani", "C litt Pet", "C litt Petil", "C Petil", "Contra Petilianum"],
+      "the-correction-of-the-donatists": ["Correction of the Donatists", "De correctione Donatistarum", "Correct Don", "Corr Don", "Ep 185", "Epistle 185", "Letter 185"]
+    },
+    "npnf105": {
+      "a-treatise-on-the-merits-and-forgiveness-of-sins-and-on-the-baptism-of-infants": ["Merits and Forgiveness of Sins", "Merits and Remission of Sins", "Forgiveness of Sins", "De peccatorum meritis et remissione", "De peccatorum meritis", "Pecc mer", "De pecc mer", "Pecc merit"],
+      "a-treatise-on-the-spirit-and-the-letter": ["Spirit and the Letter", "The Spirit and the Letter", "De spiritu et littera", "Spir et litt", "Spir litt", "De spir et litt"],
+      "a-treatise-on-nature-and-grace": ["Nature and Grace", "De natura et gratia", "Nat et grat", "Nat grat", "De nat et grat"],
+      "a-treatise-concerning-man-s-perfection-in-righteousness": ["Man's Perfection in Righteousness", "Perfection in Righteousness", "Perfection of Human Righteousness", "De perfectione iustitiae hominis", "De perfectione justitiae hominis", "Perf iust", "Perf just", "Perf iust hom"],
+      "a-work-on-the-proceedings-of-pelagius": ["Proceedings of Pelagius", "On the Proceedings of Pelagius", "Deeds of Pelagius", "De gestis Pelagii", "Gest Pel", "De gest Pel"],
+      "a-treatise-on-the-grace-of-christ-and-on-original-sin": ["Grace of Christ and Original Sin", "On the Grace of Christ and Original Sin", "De gratia Christi et de peccato originali", "Gr et pecc or", "Gr et pecc orig", "Grat Chr", "Gr Chr", "De grat Chr"],
+      "on-marriage-and-concupiscence": ["Marriage and Concupiscence", "De nuptiis et concupiscentia", "Nupt et conc", "Nupt conc", "De nupt et conc"],
+      "a-treatise-on-the-soul-and-its-origin": ["Soul and Its Origin", "The Soul and Its Origin", "De anima et eius origine", "De anima et ejus origine", "An et or", "De an et or", "An orig"],
+      "a-treatise-against-two-letters-of-the-pelagians": ["Against Two Letters of the Pelagians", "Two Letters of the Pelagians", "Contra duas epistulas Pelagianorum", "Contra duas epistolas Pelagianorum", "C du ep Pel", "C duas ep Pel", "C ep Pel"],
+      "a-treatise-on-grace-and-free-will": ["Grace and Free Will", "On Grace and Free Will", "De gratia et libero arbitrio", "Gr et lib arb", "Grat et lib arb", "Grat lib arb", "De grat et lib arb"],
+      "a-treatise-on-rebuke-and-grace": ["Rebuke and Grace", "Correction and Grace", "Admonition and Grace", "De correptione et gratia", "Corrept", "Corr et grat", "Corrept et grat", "De corrept"],
+      "a-treatise-on-the-predestination-of-the-saints": ["Predestination of the Saints", "On the Predestination of the Saints", "De praedestinatione sanctorum", "Praed sanct", "Praed", "De praed sanct"],
+      "a-treatise-on-the-gift-of-perseverance": ["Gift of Perseverance", "On the Gift of Perseverance", "De dono perseverantiae", "Persev", "Don pers", "Dono pers", "De dono pers"]
+    },
+    "npnf106": {
+      "our-lord-s-sermon-on-the-mount": ["Sermon on the Mount", "Our Lord's Sermon on the Mount", "The Lord's Sermon on the Mount", "De sermone Domini in monte", "Serm Dom", "Serm Dom mont", "S Dom m", "De serm Dom"],
+      "the-harmony-of-the-gospels": ["Harmony of the Gospels", "Agreement of the Evangelists", "De consensu evangelistarum", "Cons Ev", "Cons evang", "De cons ev", "De cons evang"],
+      "sermons-on-selected-lessons-of-the-new-testament": ["Sermons", "Sermon", "Sermons on Selected Lessons of the New Testament"]
+    },
+    "npnf107": {
+      "lectures-or-tractates-on-the-gospel-according-to-st-john": ["Tractates on John", "Tractates on the Gospel of John", "Homilies on the Gospel of John", "Tractate", "Tract", "Tractatus in Ioannem", "In Iohannis evangelium tractatus", "In Ioannis evangelium tractatus", "In Ioh tr", "In Joh tr", "In Io ev tr", "In Jo ev tr", "Io ev tr", "Jo ev tr", "Tract in Ioh", "Tract in Joh", "Tract Ioh", "Tract Jo", "Tr in Ioh", "Tract ev Jo", "In Ioh", "In Joh"],
+      "ten-homilies-on-the-first-epistle-of-john": ["Homilies on 1 John", "Homilies on the First Epistle of John", "Tractates on 1 John", "Homily", "In epistulam Ioannis ad Parthos tractatus", "In epistolam Joannis ad Parthos", "In ep Ioh", "In ep Joh", "In ep Io", "In ep Jo", "In 1 Ioh", "In 1 Joh", "Ep Io tr", "Ep Jo tr", "In ep Jo tr", "In ep Ioh tr", "In ep Io tr", "In ep Joh tr", "In epist Ioh tr", "Tract in ep Ioh", "Tract ep Jo"],
+      "two-books-of-soliloquies": ["Soliloquies", "Soliloquia", "Sol", "Solil", "Soliloq"]
+    },
+    "npnf108": {
+      "expositions-on-the-book-of-psalms": ["Expositions on the Psalms", "Exposition on the Psalms", "Expositions of the Psalms", "Exp Ps", "Exposition on Psalm", "Expositions on Psalm"]
     }
   },
   "authorship": {
@@ -628,6 +707,56 @@
       "life-and-conduct-of-the-holy-women-xanthippe-polyxena-and-rebecca": ["anonymous", "Anonymous apocryphal acts."],
       "the-narrative-of-zosimus-concerning-the-life-of-the-blessed": ["pseudepigraphal", "The 'History of the Rechabites', of unknown authorship."],
       "the-second-epistle-of-clement": ["spurious", "An anonymous 2nd-century homily, not by Clement of Rome; filed under him as ANF does."]
+    },
+    "npnf101": {
+      "letters-of-st-augustin": ["mixed", "Augustine's letters, with some written to him by others (Jerome, Nebridius, Paulinus of Nola and Therasia, Maximus of Madaura, Publicola, Dioscorus, Volusian, Marcellinus, the emperors Honorius and Theodosius and more). Each letter's heading names its writer; check it before attributing a letter's words to Augustine."]
+    }
+  },
+  "notes": {
+    "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "npnf106": {
+      "sermons-on-selected-lessons-of-the-new-testament": "NPNF numbers these 97 sermons in its own order and prints the Benedictine number in each heading ('Sermon II. [LII. Ben.]'). The Latin abbreviations (Serm., Sermo) are read as Benedictine numbers, as modern citations use them; the English title ('Sermon 2') as NPNF's. This lookup used NPNF's number."
+    },
+    "npnf108": {
+      "expositions-on-the-book-of-psalms": "NPNF numbers the psalms as the English Bible does; Augustine, and modern editions and citations of the Enarrationes in Psalmos, follow the Greek and Latin numbering, one lower for most psalms (NPNF Psalm 51 is En. Ps. 50). The Latin titles (En. Ps., Enarr. in Ps.) are read with the Latin numbers; the English title ('Exposition on Psalm 51') with NPNF's. This lookup used NPNF's number."
+    }
+  },
+  "numbering": {
+    "_comment": "per volume, work slug -> another numbering of the work's chapters, and the aliases that cite it by that numbering. ben: the Benedictine number each heading prints ('[LII. Ben.]'), with corrections (NPNF chapter -> number) for misprints; lxx: Greek and Latin psalm numbers, computed from the English ones",
+    "npnf106": {
+      "sermons-on-selected-lessons-of-the-new-testament": {
+        "scheme": "ben",
+        "aliases": [
+          "Serm",
+          "Sermo",
+          "Sermones",
+          "Serm Ben",
+          "Sermo Ben"
+        ],
+        "corrections": {
+          "_comment": "Sermon 62's heading misprints XCII for CXII (the Benedictine numbers run NPNF + 50)",
+          "62": 112
+        }
+      }
+    },
+    "npnf108": {
+      "expositions-on-the-book-of-psalms": {
+        "scheme": "lxx",
+        "aliases": [
+          "Enarrationes in Psalmos",
+          "Enarrations on the Psalms",
+          "En Ps",
+          "Enarr Ps",
+          "En in Ps",
+          "Enarr in Ps",
+          "In Ps",
+          "Enarratio in Psalmum",
+          "En in Psalmum",
+          "Enarr in Psalmum",
+          "Enarrat Ps",
+          "Enarrat in Ps"
+        ]
+      }
     }
   }
 }

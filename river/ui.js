@@ -6,9 +6,9 @@
   var root = document.getElementById('root');
   var MODES = [
     { id: 'passage', label: 'Passage', hint: 'Where the Fathers cite the passage in view' },
-    { id: 'ref', label: 'Reference', hint: 'Look up a reference such as AH 3.3.2 or ANF 1:415' },
-    { id: 'search', label: 'Search', hint: 'Search the text of ANF 1–9' },
-    { id: 'quote', label: 'Quote', hint: 'Check whether a quotation is really in ANF' },
+    { id: 'ref', label: 'Reference', hint: 'Look up a reference such as AH 3.3.2, Conf. 8.12.29 or ANF 1:415' },
+    { id: 'search', label: 'Search', hint: 'Search the text of ANF 1–9 and NPNF¹ 1–8' },
+    { id: 'quote', label: 'Quote', hint: 'Check whether a quotation is really in the Fathers (ANF, NPNF)' },
   ];
   var RELATION = {
     inline: ['cites', "The Father names the passage himself"],
@@ -18,9 +18,9 @@
   };
   var STATUS = {
     exact: ['Found', 'The same words in the same order (punctuation, case and accents ignored).'],
-    close: ['Close', 'Nearly the same words. Quote the ANF wording below, not the version you checked.'],
+    close: ['Close', 'Nearly the same words. Quote the wording below, not the version you checked.'],
     loose: ['Paraphrase at best', 'Only loosely like the passage below. Do not present these words as a quotation.'],
-    not_found: ['Not found', 'Nothing like this is in the imported volumes (ANF 1–9).'],
+    not_found: ['Not found', 'Nothing like this is in the imported volumes (ANF 1–9, NPNF¹ 1–8).'],
   };
 
   // ------------------------------------------------------------ state
@@ -255,9 +255,9 @@
   function passageResults(r, t) {
     if (!r.count) {
       return [empty(state.directOnly
-        ? 'No Father in ANF 1–9 cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
-        : 'No citation of this passage is indexed in ANF 1–9.'),
-        el('p', { class: 'f-small river-dim f-center' }, 'Only passages the ANF translators and editors footnoted are indexed.')];
+        ? 'No Father in ANF 1–9 or NPNF¹ 1–8 cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
+        : 'No citation of this passage is indexed in ANF 1–9 or NPNF¹ 1–8.'),
+        el('p', { class: 'f-small river-dim f-center' }, 'Only passages the ANF and NPNF translators and editors footnoted are indexed.')];
     }
     var nodes = [];
     var authors = {};
@@ -292,7 +292,7 @@
     return el('div', { class: 'river-card f-card' }, [
       el('div', { class: 'f-cite' }, c.citation),
       c.cited_text ? el('div', { class: 'f-text river-serif' }, c.cited_text) : null,
-      el('div', { class: 'f-meta' }, [tags, ' ', el('span', { class: 'river-dim', title: 'The reference as ANF prints it' }, c.scripture_as_printed)]),
+      el('div', { class: 'f-meta' }, [tags, ' ', el('span', { class: 'river-dim', title: 'The reference as the edition prints it' }, c.scripture_as_printed)]),
       c.note_text ? el('details', { class: 'f-note' }, [el('summary', null, 'The note'), el('div', { class: 'river-serif' }, c.note_text)]) : null,
       authorshipNote(c.authorship),
       el('div', { class: 'f-links' }, [link(c.link, 'Read in context', 'This passage on the web'), link(c.scan_url, 'Page scan', 'The printed page at CCEL')]),
@@ -313,7 +313,7 @@
   function refResults(r) {
     if (r.error) {
       return [errorBox(r.error), el('p', { class: 'f-small river-dim' },
-        'Try a form such as “AH 3.3.2”, “Irenaeus, Against Heresies III.iii.2”, “Diognetus 5” or “ANF 1:415”.')];
+        'Try a form such as “AH 3.3.2”, “Irenaeus, Against Heresies III.iii.2”, “Diognetus 5”, “Augustine, Conf. 8.12.29” or “ANF 1:415”.')];
     }
     var nodes = [el('div', { class: 'f-summary' }, [el('strong', null, r.reference), r.pages ? el('span', { class: 'river-dim' }, ' · ' + r.pages) : null])];
     if (r.page_check) {
@@ -349,7 +349,7 @@
       results.ref = null;
       out.textContent = '';
       add(out, [
-        el('div', { class: 'f-summary river-dim' }, 'Works in ANF 1–9 (' + list.length + '). Pick one, then add a chapter.'),
+        el('div', { class: 'f-summary river-dim' }, 'Works in ANF 1–9 and NPNF¹ 1–8 (' + list.length + '). Pick one, then add a chapter.'),
         el('div', { class: 'f-list' }, list.map(function (w) {
           return el('div', { class: 'river-card f-card f-click', title: w.abbreviations ? 'Also: ' + w.abbreviations : null,
             onclick: function () { var i = input('ref'); i.value = w.title + ' '; i.focus(); } }, [
@@ -379,7 +379,7 @@
     var q = state.q;
     run('search', function () {
       return river.call('search', { q: q, author: state.author, includeNotes: state.includeNotes }).then(function (list) {
-        if (!list.length) return [empty('Nothing in ANF 1–9 has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
+        if (!list.length) return [empty('Nothing in ANF 1–9 or NPNF¹ 1–8 has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
         return [el('div', { class: 'f-summary river-dim' }, list.length + (list.length >= 25 ? ' best' : '') + ' match' + (list.length === 1 ? '' : 'es'))]
           .concat(list.map(function (p) { return passageCard(p, { body: highlighted(p.text, q) }); }));
       });
@@ -402,8 +402,8 @@
         ])];
         if (r.differences) {
           var d = r.differences;
-          if (d.not_in_anf && d.not_in_anf.length) nodes.push(el('div', { class: 'f-small' }, [el('span', { class: 'river-dim' }, 'Not in ANF: '), d.not_in_anf.join(', ')]));
-          if (d.in_anf_not_in_quote && d.in_anf_not_in_quote.length) nodes.push(el('div', { class: 'f-small' }, [el('span', { class: 'river-dim' }, 'In ANF, not in the quotation: '), d.in_anf_not_in_quote.join(', ')]));
+          if (d.not_in_anf && d.not_in_anf.length) nodes.push(el('div', { class: 'f-small' }, [el('span', { class: 'river-dim' }, 'Not in the text: '), d.not_in_anf.join(', ')]));
+          if (d.in_anf_not_in_quote && d.in_anf_not_in_quote.length) nodes.push(el('div', { class: 'f-small' }, [el('span', { class: 'river-dim' }, 'In the text, not in the quotation: '), d.in_anf_not_in_quote.join(', ')]));
         }
         (r.matches || []).forEach(function (p) {
           var body = r.anf_sentence ? inContext(r.anf_sentence, r.anf_wording) : inContext(p.context, p.text);
@@ -422,7 +422,7 @@
 
   var FORMS = {
     ref: function () {
-      var i = inputs.ref = el('input', { class: 'river-input', type: 'search', placeholder: 'AH 3.3.2 · Diognetus 5 · ANF 1:415', 'aria-label': 'Reference' });
+      var i = inputs.ref = el('input', { class: 'river-input', type: 'search', placeholder: 'AH 3.3.2 · Conf. 8.12.29 · ANF 1:415', 'aria-label': 'Reference' });
       i.value = state.ref;
       i.addEventListener('input', function () { if (!i.value.trim() || !/\d/.test(i.value)) showWorks(i.value.trim()); });
       setTimeout0(function () { i.focus(); });

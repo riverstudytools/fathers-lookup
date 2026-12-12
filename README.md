@@ -1,4 +1,4 @@
-# Fathers lookup (ANF vols. 1–9 imported)
+# Fathers lookup (ANF 1–9 and NPNF¹ 1–8 imported)
 
 Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.* III.iii.2 or "ANF 1:415" resolves to the exact text, the printed page(s), and links to CCEL's scan of each printed page.
 
@@ -6,16 +6,16 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 
 | File | What it does |
 |---|---|
-| `import_ccel_thml.py` | ThML XML → `fathers.sqlite`. Re-running for a volume replaces that volume. |
-| `work_aliases.json` | Abbreviations and Latin titles per work (Adv. Haer., Dial., 1 Apol., Ign. Smyrn., …), keyed by volume; author aliases; and `volumes`, per-volume settings the XML cannot supply: `author` (a volume whose top divisions are Parts, ANF 3), `work_authors` (works printed under another author's name), `div1_authors`, `div1_works` (a top division that is one work, its divisions books: the *Apostolic Constitutions*), `collections` (divisions whose children are separate works, with their author if different, or `"=title"` when the division itself names the author), `editorial_divs` (translator's material not titled as such), `editorial_paras` (openings of unmarked editor's remarks), `bare_arabic_divs` (divisions numbered "1 But…" with no point). The importer warns about any setting or alias that names a work it did not find. |
+| `import_ccel_thml.py` | ThML XML → `fathers.sqlite`. Re-running for a volume replaces that volume. ANF volumes are read from their division titles and headings; NPNF volumes from the `type=` and `n=` CCEL puts on each division (Book, Chapter, Letter, Sermon, Tractate, Homily, Section, Part). |
+| `work_aliases.json` | Abbreviations and Latin titles per work (Adv. Haer., Dial., 1 Apol., Ign. Smyrn., …), keyed by volume; author aliases; and `volumes`, per-volume settings the XML cannot supply: `author` (a volume whose top divisions are Parts, ANF 3), `work_authors` (works printed under another author's name), `div1_authors`, `div1_works` (a top division that is one work, its divisions books: the *Apostolic Constitutions*), `collections` (divisions whose children are separate works, with their author if different, or `"=title"` when the division itself names the author), `editorial_divs` (translator's material not titled as such), `editorial_paras` (openings of unmarked editor's remarks), `bare_arabic_divs` (divisions numbered "1 But…" with no point). For NPNF volumes also `text_divs` (an author's own preface or prologue whose title looks editorial), `work_divs` (a division inside a work that is a work of its own: the *Gift of Perseverance*, printed as Book II of the *Predestination of the Saints*) and `benedictine` (NPNF¹ 5's "Chapter 5 [III.]" headings). `notes`: a note a lookup of a work carries where its numbering differs from what modern citations use; `numbering`: the aliases that cite a work by another numbering of its chapters, and that numbering. The importer warns about any setting or alias that names a work it did not find. |
 | `verify_pages.py` | Checks page placement against the margin page numbers in CCEL's PDF and against the printed subject index. |
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, an end-to-end MCP test and the River module tests (`npm test`, 211 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9 and NPNF¹ 1–8, an end-to-end MCP test and the River module tests (`npm test`, 252 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `build_river_module.sh` | Packs `river/`, the query module, `links.json` and `fathers.sqlite` into `dist/fathers/` and `dist/fathers-river-module.tar.gz`. |
-| `texts/` | CCEL source files per volume (`anfNN.xml`, `anfNN.pdf`, and the `anfNN.txt` made from the PDF for the page check). Not in Git: `fetch_texts.sh` downloads them. |
+| `texts/` | CCEL source files per volume (`anfNN.xml`, `npnf1NN.xml`, the PDFs, and the `.txt` made from each PDF for the page check). Not in Git: `fetch_texts.sh` downloads them. |
 | `fetch_texts.sh` | Downloads `texts/` from CCEL. |
 | `links.json` | Where text links point: CCEL now, earlychristianbible.org once the website runs a River with document tabs and this module. |
 
@@ -31,8 +31,9 @@ sha256sum -c fathers.sqlite.gz.sha256 && gunzip fathers.sqlite.gz
 To build it yourself from a fresh clone:
 
 ```sh
-./fetch_texts.sh                      # CCEL's XML and PDF for ANF 1–9, and the PDF text for the page check
+./fetch_texts.sh                      # CCEL's XML and PDF for ANF 1–9 and NPNF¹ 1–8, and the PDF text for the page check
 for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
+for v in 1 2 3 4 5 6 7 8; do python3 import_ccel_thml.py texts/npnf10$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -45,6 +46,7 @@ python3 verify_pages.py anf02 texts/anf02.txt --report page_check_anf02.tsv
 
 python3 lookup.py ref "Irenaeus, Adv. Haer. III.iii.2"
 python3 lookup.py ref "ANF 1:415"
+python3 lookup.py ref "Augustine, Conf. 8.12.29"
 python3 lookup.py search "bishop catholic church" --author Ignatius
 python3 lookup.py verify "it is a matter of necessity that every Church should agree with this Church"
 python3 lookup.py scripture "John 1:14" --direct
@@ -96,7 +98,8 @@ Latin and English titles and their abbreviations (`Adv. Haer.`, `Haer.`, `AH`, `
 - A number given for a work ANF does not number (`Bardesan 1`) is refused with the work's page range, so it can be cited by page.
 - Section numbers printed inside a paragraph (`Didache 9.5`, the Diatessaron's `[5] … [6] …`) return the paragraph where that number falls.
 - One author's work printed in two volumes (1 Clement in ANF 1 and, newly translated, ANF 9; 2 Clement in ANF 7 and 9): the earlier volume answers, with a note naming the other; a passage it lacks (`1 Clem. 60`, which ANF 1 numbers only to 59) comes from the later; a claimed page `(ANF 9:230)` picks its volume.
-- Works outside ANF (Augustine, the Cappadocians…) are refused rather than matched to an imported title with a similar abbreviation.
+- Works not imported (Chrysostom, the Cappadocians, NPNF² …) are refused rather than matched to an imported title with a similar abbreviation.
+- Augustine (NPNF¹ 1–8): the Latin titles and their abbreviations (`Conf. 8.12.29`, `Civ. Dei 19.13`, `Doctr. chr. 1.35.39`, `Ep. 54.2`, `In Ioh. tr. 26.4`, `In ep. Ioh. tr. 7.8`, `Spir. et litt. 3.5`, `En. Ps. 50.3`, `Serm. 52.1`, `NPNF1 1:127`). Titles Augustine shares with an ANF work need the author: `De Trinitate` (Novatian), `On Baptism` and `De patientia` (Tertullian), `Ep.` (Cyprian and others). See "NPNF¹ 1–8 results" for how the numbers map.
 
 ### River Bible module
 
@@ -112,7 +115,7 @@ To install the module:
 - **Desktop:** Settings ▸ Modules ▸ Install from File… takes the package. If the package and its `.sha256` are attached to a GitHub release, Install from Address takes `https://github.com/riverstudytools/fathers-lookup/releases/latest/download/fathers-river-module.tar.gz`, and Check for Update then finds later releases.
 - **Website:** `./build_river_module.sh --install /path/to/river-bible/modules`, then restart River.
 
-The pane follows the passage in view. It lists every place in ANF 1–9 that cites it, grouped by verse when a range or chapter is open, and uses River's standard numbering, so an LXX psalm finds the English one. "Direct citations only" leaves out "compare" notes and editors' remarks. The other tabs:
+The pane follows the passage in view. It lists every place in ANF 1–9 and NPNF¹ 1–8 that cites it, grouped by verse when a range or chapter is open, and uses River's standard numbering, so an LXX psalm finds the English one. "Direct citations only" leaves out "compare" notes and editors' remarks. The other tabs:
 
 - **Reference** looks up `AH 3.3.2`, `Diognetus 5` or `ANF 1:415`. With nothing typed, it lists the works.
 - **Search** searches the full text.
@@ -160,6 +163,8 @@ A citation that names a work's traditional author still finds it when the work i
 - `paragraphs.book` / `chapter` / `section`: parsed from division titles (Book III, Chapter III.—…) and numbered paragraphs ("2. Since, however…"). A preface is chapter 0.
 - `paragraphs.recension`: Ignatius only, `shorter` or `longer`.
 - `work_authorship`: one row per work with doubtful authorship (`status`, `note`), from the `authorship` section of `work_aliases.json`.
+- `work_notes`: one row per work whose numbering differs from what modern citations use (Augustine's sermons and psalm expositions), from the `notes` section of `work_aliases.json`; a lookup by the edition's own numbers carries the note.
+- `chapter_numbers`: another numbering of a work's chapters (`scheme` `ben`: Benedictine sermon numbers; `lxx`: Greek and Latin psalm numbers), and `work_aliases.numbering`, set on the aliases that cite the work by it; from the `numbering` section of `work_aliases.json`.
 - `author_aliases`: names a citation may use for an author, with an optional default work; from the `authors` section of `work_aliases.json`.
 - `text_search` is normalized the same way as River Bible's search index (NFD, combining marks removed, final sigma folded, æ→ae) and is what `paragraphs_fts` indexes.
 - Links: scan = `https://ccel.org/ccel/schaff/anf01/Page_<n>.html`; text = `https://ccel.org/ccel/schaff/anf01/anf01.<div_id>.html`.
@@ -265,6 +270,33 @@ The Gospel and Apocalypse of Peter, the Diatessaron, the Vision of Paul and othe
 - Editors' introductions to each piece are editorial.
 - The Diatessaron's "Section" divisions are its chapters and its bracketed verse numbers its sections (`Diatessaron 6.3`); the Testament of Abraham's two versions are books (`Test. Abr. 2.5`); Aristides' Syriac *Apology* is the default (`Aristides 2`), the Greek is `Aristides, Apol. Gr. 1`.
 
+## NPNF¹ 1–8 results (Augustine)
+
+| Volume | Works | Text paragraphs | Scripture rows | Page breaks confirmed |
+|---|---|---|---|---|
+| 1. *Confessions*, *Letters* | 2 | 1,893 | 2,271 | 576 of 589 |
+| 2. *City of God*, *Christian Doctrine* | 2 | 1,564 | 1,513 | 601 of 603 |
+| 3. *On the Trinity*, doctrinal and moral treatises | 16 | 1,002 | 2,377 | 508 of 508 |
+| 4. Anti-Manichaean and anti-Donatist writings | 10 | 1,576 | 2,189 | 607 of 615 |
+| 5. Anti-Pelagian writings | 13 | 1,101 | 3,155 | 572 of 580 |
+| 6. *Sermon on the Mount*, *Harmony of the Gospels*, *Sermons* | 3 | 1,388 | 3,422 | 539 of 542 |
+| 7. *Tractates on John*, *Homilies on 1 John*, *Soliloquies* | 3 | 1,339 | 2,415 | 540 of 549 |
+| 8. *Expositions on the Psalms* | 1 | 2,673 | 7,518 | 689 of 690 |
+
+Pages: the breaks not confirmed have no nearby margin marker in CCEL's PDF, or fall on a treatise's title page whose words recur elsewhere (in the *Retractations* extract before it), so the text check lands on the other copy; vol. 1's eleven pages without text are its index pages. Details are in `page_check_npnf10N.tsv`.
+
+How the numbers are read:
+
+- Books, chapters, letters, sermons, tractates and homilies come from CCEL's `type=` and `n=`; the printed section numbers (`29. I was saying…`) from the paragraphs. *Confessions* 8.12.29, *City of God* 19.13, *On the Trinity* 15.17.27 and *Letters* 54.2 are book.chapter.section, book.chapter, book.chapter.section and letter.section. A book's own preface (*City of God*, *On the Trinity*) and Augustine's prologues (*Christian Doctrine*, *Harmony of the Gospels*, *Homilies on 1 John*) are chapter 0.
+- Where NPNF prints only paragraph numbers (most short treatises in vol. 3, the *Soliloquies*, *Against Faustus*, the *Disputation against Fortunatus*), they are kept as sections, and a modern chapter.section citation uses the section: `De bono coniugali 24.32` gives section 32, with a note.
+- Vol. 5 heads chapters "Chapter 5 [III.]": the Roman numeral is the Benedictine chapter, carried on until the next one, and the Arabic one the section, so `Spir. et litt. 3.5` is "Chapter 5 [III.]". *Man's Perfection in Righteousness* prints the same as "Chapter II.—(1.)".
+- The *Gift of Perseverance*, printed as Book II of the *Predestination of the Saints*, is a work of its own (`Persev. 14.35`), and the *Predestination* has no books.
+- **Sermons** are numbered in NPNF's order (Sermon 2 = Serm. 52 Ben.) and the **psalms** as in the English Bible (Psalm 51 = *En. Ps.* 50). The Latin abbreviations read the numbers modern citations use: `Serm. 52.1` is NPNF's Sermon 2, `En. Ps. 50.3` its Psalm 51. The English titles (`Sermon 2`, `Exposition on Psalm 51`) use NPNF's. The Benedictine numbers come from each sermon's heading ("[LII. Ben.]"; Sermon 62's misprinted XCII is corrected to CXII in `work_aliases.json`), the Latin psalm numbers are worked out from the English ones, and both are kept in `chapter_numbers`. Where NPNF splits or joins expositions (Latin 9 = NPNF 9 and 10, each numbered from 1; Latin 113 = NPNF 114 and 115; Latin 114 and 115 = NPNF 116; Latin 146 and 147 = NPNF 147), the result says so, and a section past the end of the first part is refused rather than guessed. A Benedictine sermon NPNF doesn't translate (`Serm. 300`) is refused.
+- Parts 2 and 3 of the expositions of Pss. 37, 49 and 59 number their paragraphs from 1 again; only part 1's numbers are kept, and the later parts are reached by page or search.
+- Letters: NPNF replaces some letters with the editor's summary ("A short letter to Paulinus… repeating the request…") and puts an editor's note before others. Those notes, each letter's "Letter I." / "(a.d. 386.)" heading and its inner "Chap. I." headings are editorial; the salutation is the letter's text. The collection includes letters written *to* Augustine (Jerome, Nebridius, Paulinus…), so the *Letters* carry a `mixed` authorship caution: check the letter's heading.
+- Headings, Latin titles, title pages, translators' prefaces and introductions, *Retractations* extracts, arguments, the psalms' own titles ("To the end, a psalm of David himself") and the Scripture lesson above a homily are editorial.
+- Not imported: the subject indexes and CCEL's generated indexes (their page breaks are kept).
+
 ## License
 
-The code and data files in this repository are released under [MIT-0](LICENSE) (no attribution required). The ANF translation (1885–1896) is in the public domain; the text in `fathers.sqlite` comes from the Christian Classics Ethereal Library's ThML edition (https://ccel.org), whose own terms apply to its files.
+The code and data files in this repository are released under [MIT-0](LICENSE) (no attribution required). The ANF and NPNF translations (1885–1900) are in the public domain; the text in `fathers.sqlite` comes from the Christian Classics Ethereal Library's ThML edition (https://ccel.org), whose own terms apply to its files.

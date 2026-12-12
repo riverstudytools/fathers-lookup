@@ -11,7 +11,7 @@
  *   // or, inside River Bible:  db.exec("ATTACH 'fathers.sqlite' AS fathers");
  *   //                          const f = new Fathers(db, { schema: 'fathers', links });
  *
- *   f.resolve('Irenaeus, Adv. Haer. III.iii.2')      // a reference or 'ANF 1:415'
+ *   f.resolve('Irenaeus, Adv. Haer. III.iii.2')      // a reference, 'ANF 1:415' or 'NPNF1 2:398'
  *   f.search('apostolical tradition', { author: 'Irenaeus' })
  *   f.verify('it is a matter of necessity that every Church should agree with this Church')
  *   f.scripture('John 1:14', { directOnly: true })
@@ -96,7 +96,12 @@ const CANON = {
 };
 const canon = (w) => CANON[w] || w;
 
-const WHOLE_WORK_MAX = 120;   // paragraphs: an unnumbered work up to this size is returned whole for its title alone
+const WHOLE_WORK_MAX = 120;
+// other numberings of a work's chapters (chapter_numbers.scheme), as notes name them
+const NUMBERINGS = {
+  ben: { name: 'Benedictine', unit: 'Sermon', cited: 'Serm.', edNote: '' },
+  lxx: { name: 'Greek and Latin', unit: 'Psalm', cited: 'En. Ps.', edNote: ' (numbered as in the English Bible)' },
+};   // paragraphs: an unnumbered work up to this size is returned whole for its title alone
 const STOP = new Set(('the of and to a in that is for it as was with be by on not he his which this are or from ' +
   'but have an they their at all who we him so them were had been has i you ye our us your my me if one there ' +
   'what when into also no its would should shall will may then than these those such do does did unto upon thou thee').split(' '));
@@ -313,8 +318,11 @@ class Fathers {
         this._authorAliases.get(r.alias_norm).push(r);
       }
       this._workAliases = new Map();
-      for (const r of this.q(`SELECT a.alias_norm, w.* FROM {p}work_aliases a JOIN {p}works w USING (work_id)
-                              WHERE w.editorial = 0`).all()) {
+      // numbering: the alias cites the work by another numbering of its chapters (chapter_numbers)
+      const numbered = this.q("SELECT 1 FROM pragma_table_info('work_aliases', ?) WHERE name='numbering'")
+        .get(this.p ? this.p.slice(0, -1) : 'main');
+      for (const r of this.q(`SELECT a.alias_norm, ${numbered ? 'a.numbering' : 'NULL AS numbering'}, w.*
+                              FROM {p}work_aliases a JOIN {p}works w USING (work_id) WHERE w.editorial = 0`).all()) {
         if (!this._workAliases.has(r.alias_norm)) this._workAliases.set(r.alias_norm, []);
         this._workAliases.get(r.alias_norm).push(r);
       }
@@ -351,7 +359,7 @@ class Fathers {
     }
     const sm = SERIES_RE.exec(ref);
     const res = sm ? this.byPage(seriesKey(sm[1]), roman(sm[2]), sm[3].toLowerCase(), sm[4], opts)
-                   : this.byWork(ref, { ...opts, claimedVol: claimed ? claimed.vol : null });
+                   : this.byWork(ref, { ...opts, claimedVol: claimed });
     res.query = original;
     if (claimed && !res.error) res.page_check = this.checkClaim(res, claimed);
     if (this.targetWarning) res.link_note = this.targetWarning;
@@ -470,7 +478,8 @@ class Fathers {
         return { error: 'the title fits more than one work; add the author', candidates: found.cands.map((c) => `${c.author}, ${c.title}`) };
       }
       ws.sort((a, b) => a.vol_id.localeCompare(b.vol_id));
-      const claimedId = claimedVol ? `anf${String(claimedVol).padStart(2, '0')}` : null;
+      const cv = claimedVol ? this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(claimedVol.series, claimedVol.vol) : null;
+      const claimedId = cv ? cv.vol_id : null;
       const i = ws.findIndex((w) => w.vol_id === claimedId);
       if (i > 0) ws.unshift(...ws.splice(i, 1));
       workIds = ws.map((w) => w.work_id);
@@ -486,7 +495,8 @@ class Fathers {
       if (PREFACE.has(t)) { parts[side].push(0); continue; }
       parts[side].push(roman(t));
     }
-    return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote };
+    const numbering = (found.cands.find((c) => c.work_id === workIds[0]) || {}).numbering || null;
+    return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote, numbering };
   }
 
   importedVolumes() {
@@ -502,11 +512,11 @@ class Fathers {
       if (!r.error) r.notes = [parsed.refiledNote].concat(r.notes || []);
       return r;
     }
-    const vol = (w) => `ANF ${w.vol_id.replace(/^anf0?/, '')}`;
+    const vol = (w) => this.volLabel(w.vol_id);
     const other = (res) => {   // on success: name the other translation(s)
       if (!res.error && alternates.length) {
         res.notes = (res.notes || []).concat([`Also in ${alternates.map((a) => `${vol(a)} (${a.title})`).join(', ')}, ` +
-                                              'a different translation; add its volume, e.g. (ANF 9:…), to use it.']);
+                                              `a different translation; add its volume, e.g. (${vol(alternates[0])}:…), to use it.`]);
       }
       return res;
     };
@@ -527,32 +537,60 @@ class Fathers {
     const notes = [];
     const hasBooks = !!this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND book IS NOT NULL LIMIT 1').get(w.work_id);
     const hasSections = !!this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND section IS NOT NULL LIMIT 1').get(w.work_id);
-    const depth = (hasBooks ? 1 : 0) + 1 + (hasSections ? 1 : 0);
-    const names = hasBooks ? ['book', 'chapter', 'section'] : ['chapter', 'section'];
+    // NPNF prints only the paragraph (Benedictine section) numbers of some works ('On the Good of Marriage'):
+    // they are the last number of a modern citation ('De bono coniugali 24.32' = section 32)
+    const sectionsOnly = hasSections && !this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND chapter IS NOT NULL LIMIT 1').get(w.work_id);
+    const depth = sectionsOnly ? (hasBooks ? 2 : 1) : (hasBooks ? 1 : 0) + 1 + (hasSections ? 1 : 0);
+    const names = sectionsOnly ? (hasBooks ? ['book', 'section'] : ['section'])
+                               : hasBooks ? ['book', 'chapter', 'section'] : ['chapter', 'section'];
+    const series = this.volume(w.vol_id).series;
+    const where = `${this.volLabel(w.vol_id)}:${w.first_page}–${w.last_page}`;
 
     if (!start.length) {
       // the title alone: a short unnumbered work comes back whole; otherwise say how to cite it
-      const { n, numbered } = this.q(`SELECT COUNT(*) AS n, COUNT(chapter) AS numbered FROM {p}paragraphs
+      const { n, numbered } = this.q(`SELECT COUNT(*) AS n, COUNT(COALESCE(chapter, section)) AS numbered FROM {p}paragraphs
                                      WHERE work_id=? AND kind='text'`).get(w.work_id);
       const label = `${w.author}, ${w.title}`;
       if (!numbered && n > 0 && n <= WHOLE_WORK_MAX) {
         const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
         const res = this.pack(w.vol_id, rows, label, opts);
         res.work = { author: w.author, title: w.title, slug: w.slug };
-        res.notes = (res.notes || []).concat([`ANF does not number ${w.title}; the whole work is given. Cite it by page.`]);
+        res.notes = (res.notes || []).concat([`${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
         return res;
+      }
+      if (numbered && sectionsOnly) {
+        const max = this.q(`SELECT MAX(section) AS s FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).s;
+        return { error: `${label}: give a ${hasBooks ? 'book and section' : 'section'} (${series} numbers its paragraphs, up to ${max})` };
       }
       if (numbered) {
         const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).c;
         return { error: `${label}: give a ${hasBooks ? 'book and chapter' : 'chapter'} (it has ${hasBooks ? 'books, and up to ' : ''}${max} chapters)` };
       }
-      return { error: `${label} is not numbered in ANF and is too long to return whole (${n} paragraphs, ` +
-               `ANF ${w.vol_id.replace(/^anf0?/, '')}:${w.first_page}–${w.last_page}): cite a page, or search within it` };
+      return { error: `${label} is not numbered in ${series} and is too long to return whole (${n} paragraphs, ` +
+               `${where}): cite a page, or search within it` };
     }
     if (end.length && end.length < start.length) end = start.slice(0, start.length - end.length).concat(end);
+    // 'Serm. 52', 'En. Ps. 50': the alias cites the chapters by another numbering; turn it into the edition's
+    let converted = false;
+    if (parsed.numbering && start.length && !hasBooks) {
+      const c = this.convertChapter(w, parsed.numbering, start, end);
+      if (c.error) return c;
+      ({ start, end } = c);
+      notes.push(...c.notes);
+      converted = true;
+    }
+    if (sectionsOnly && start.length > depth) {
+      // 'De bono coniugali 24.32': the chapter (24) is not printed; the section (32) is
+      const keep = (a) => (a.length > depth ? (hasBooks ? [a[0], a[a.length - 1]] : [a[a.length - 1]]) : a);
+      const dropped = start.slice(hasBooks ? 1 : 0, start.length - 1);
+      notes.push(`${series} prints only the paragraph (section) numbers of ${w.title}, not its chapters, so ` +
+                 `chapter ${dropped.join('.')} is left out and section ${start[start.length - 1]} is given.`);
+      start = keep(start);
+      end = keep(end);
+    }
     if (start.length > depth) {
       const extra = start.slice(depth);
-      notes.push(`ANF does not number sections within the chapters of ${w.title}; the section number ` +
+      notes.push(`${series} does not number sections within the chapters of ${w.title}; the section number ` +
                  `(${extra.join('.')}) comes from a modern edition, so the whole chapter is given. ` +
                  'Find the sentence in the chapter text.');
       start = start.slice(0, depth);
@@ -607,7 +645,7 @@ class Fathers {
         how = 'the whole chapter is given';
       }
       if (lo2 != null && hi2 != null) {
-        notes.push(`${w.title} has no paragraph numbered ${lo == null ? start.join('.') : end.join('.')}; ANF prints the ` +
+        notes.push(`${w.title} has no paragraph numbered ${lo == null ? start.join('.') : end.join('.')}; ${series} prints the ` +
                    `numbers inside the text, so ${how}. Find the sentence in the text.`);
         lo = lo2; hi = hi2;
       }
@@ -615,22 +653,90 @@ class Fathers {
     const label = `${w.author}, ${w.title} ${start.join('.')}${end.length ? '–' + end.join('.') : ''}`;
     if (lo == null || hi == null) {
       const what = lo == null ? start.join('.') : end.join('.');
-      const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=? ${hasBooks ? 'AND book=?' : ''}`)
+      const unit = sectionsOnly ? 'section' : 'chapter';
+      const max = this.q(`SELECT MAX(${unit}) AS c FROM {p}paragraphs WHERE work_id=? ${hasBooks ? 'AND book=?' : ''}`)
         .get(...[w.work_id].concat(hasBooks ? [s.book] : [])).c;
-      if (!max && !this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND chapter IS NOT NULL LIMIT 1').get(w.work_id)) {
-        return { error: `${w.author}, ${w.title} is not numbered in ANF, so ${what} cannot be found: cite it by page ` +
-                 `(ANF ${w.vol_id.replace(/^anf0?/, '')}:${w.first_page}–${w.last_page}) or give the title alone` };
+      if (!max && !this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND (chapter IS NOT NULL OR section IS NOT NULL) LIMIT 1').get(w.work_id)) {
+        return { error: `${w.author}, ${w.title} is not numbered in ${series}, so ${what} cannot be found: cite it by page ` +
+                 `(${where}) or give the title alone` };
       }
       return { error: `${w.author}, ${w.title} ${what}: no such passage in this edition` +
-               (max ? ` (it has ${max} chapters${hasBooks ? ' in that book' : ''})` : '') };
+               (max ? ` (it has ${max} ${unit}s${hasBooks ? ' in that book' : ''})` : '') };
     }
     if (hi < lo) return { error: `${label}: the range runs backwards` };
     const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' AND ord BETWEEN ? AND ? ORDER BY ord`)
       .all(w.work_id, lo, hi);
     const res = this.pack(w.vol_id, rows, label, opts);
     res.work = { author: w.author, title: w.title, slug: w.slug };
+    const wn = converted ? null : this.workNote(w.work_id);
+    if (wn) notes.push(wn);
     if (notes.length) res.notes = (res.notes || []).concat(notes);
     return res;
+  }
+
+  /**
+   * A chapter cited by another numbering (chapter_numbers): 'Serm. 52' is NPNF's Sermon 2, 'En. Ps. 50' its
+   * Psalm 51. One number may be split over two chapters (En. Ps. 9 = NPNF Pss. 9 and 10) or two numbers
+   * printed as one chapter (En. Ps. 114 and 115 = NPNF Ps. 116): say so, since the sections may not match.
+   * -> { start, end, notes } in the edition's numbers, or { error }.
+   */
+  convertChapter(w, scheme, start, end) {
+    const S = NUMBERINGS[scheme] || { name: scheme, unit: 'chapter' };
+    const ed = this.volLabel(w.vol_id).replace(/ \d+$/, '');
+    const has = this.q("SELECT 1 FROM {p}sqlite_master WHERE type='table' AND name='chapter_numbers'").get();
+    const chapters = (x) => (has ? this.q(`SELECT chapter FROM {p}chapter_numbers WHERE work_id=? AND scheme=? AND number=?
+                                            ORDER BY chapter`).all(w.work_id, scheme, x).map((r) => r.chapter) : []);
+    const numbers = (c) => this.q(`SELECT number FROM {p}chapter_numbers WHERE work_id=? AND scheme=? AND chapter=?
+                                   ORDER BY number`).all(w.work_id, scheme, c).map((r) => r.number);
+    const a = chapters(start[0]);
+    const b = end.length ? chapters(end[0]) : a;
+    for (const [x, got] of [[start[0], a], [end.length ? end[0] : start[0], b]]) {
+      if (!got.length) {
+        return { error: `${w.author}, ${w.title}: ${S.name} ${S.unit} ${x} is not in ${this.volLabel(w.vol_id)}, ` +
+                        `which translates only some of them` };
+      }
+    }
+    const notes = [];
+    const ofEd = (cs) => cs.map((c) => `${S.unit} ${c}`).join(' and ');
+    if (a.length > 1 && start.length > 1) {
+      // En. Ps. 9.25: NPNF's Psalm 9 has sections 1–20 and its Psalm 10 starts again at 1, so 25 has no match
+      const max = (c) => this.q("SELECT MAX(section) AS m FROM {p}paragraphs WHERE work_id=? AND chapter=? AND kind='text'")
+        .get(w.work_id, c).m;
+      if (start[1] > max(a[0])) {
+        return { error: `${S.cited} ${start[0]}.${start.slice(1).join('.')}: ${ed} divides ${S.cited} ${start[0]} into its ` +
+                        `${a.map((c) => `${S.unit} ${c} (sections 1–${max(c)})`).join(' and ')}, numbering each from 1, so ` +
+                        `section ${start[1]} cannot be matched. Look in ${S.unit} ${a[a.length - 1]}, or search for the words.` };
+      }
+    }
+    notes.push(`${S.cited} ${start[0]}${end.length && end[0] !== start[0] ? '–' + end[0] : ''} is the ${S.name} number; ` +
+               `${ed} prints it as its ${ofEd(end.length && end[0] !== start[0] ? [a[0], b[b.length - 1]] : a)}${S.edNote}.`);
+    if (a.length > 1) {
+      notes.push(`${ed} divides ${S.cited} ${start[0]} into its ${ofEd(a)} and numbers the sections of each from 1` +
+                 (start.length > 1 ? `, so section ${start[1]} was looked up in ${S.unit} ${a[0]}; if it is not the ` +
+                                     `passage cited, look in ${S.unit} ${a[a.length - 1]}.` : '.'));
+    }
+    for (const c of new Set([a[0], b[b.length - 1]])) {
+      const ns = numbers(c);
+      if (ns.length > 1) {
+        notes.push(`${ed} prints ${S.cited} ${ns.join(' and ')} together as its ${S.unit} ${c}, with one run of ` +
+                   'section numbers, so a section number may not match the Latin edition\'s.');
+      }
+    }
+    const s2 = [a[0], ...start.slice(1)];
+    let e2 = end.length ? [b[b.length - 1], ...end.slice(1)] : [];
+    if (!end.length && a.length > 1 && start.length === 1) e2 = [a[a.length - 1]];   // the whole of En. Ps. 9
+    return { start: s2, end: e2, notes };
+  }
+
+  /** The note every lookup of a work carries (numbering that differs from modern citations), or null. */
+  workNote(workId) {
+    if (!this._workNotes) {
+      this._workNotes = new Map();
+      if (this.q("SELECT 1 FROM {p}sqlite_master WHERE type='table' AND name='work_notes'").get()) {
+        for (const r of this.q('SELECT work_id, note FROM {p}work_notes').all()) this._workNotes.set(r.work_id, r.note);
+      }
+    }
+    return this._workNotes.get(workId) || null;
   }
 
   bookOverview(w, book, opts = {}) {
@@ -822,7 +928,7 @@ class Fathers {
       anf_sentence_pages: this.pageRange(this.paraPages(r, sent.start, sent.end)),
       differences: { not_in_anf: al.missing, in_anf_not_in_quote: al.extra },
       advice: status === 'close'
-        ? 'Quote the ANF wording given here, not the version checked.'
+        ? 'Quote the wording given here (anf_wording, as the edition prints it), not the version checked.'
         : 'This is at best a paraphrase of the passage shown; do not present the checked words as a quotation.',
       matches: [p],
     };
@@ -843,7 +949,7 @@ class Fathers {
     const out = { passage, count: r.count };
     if (r.truncated) out.truncated = true;
     out.citations = r.citations;
-    out.notes = ['Only passages the ANF translators/editors footnoted (or CCEL tagged) are indexed; ' +
+    out.notes = ['Only passages the ANF/NPNF translators/editors footnoted (or CCEL tagged) are indexed; ' +
                  'an unfootnoted allusion will not appear. relation: inline = the Father names the passage himself; ' +
                  'reference = a footnote gives it at that spot; compare = a "Comp./cf." note; other = mentioned in an editorial remark.'];
     out.link_note = this.targetWarning || undefined;

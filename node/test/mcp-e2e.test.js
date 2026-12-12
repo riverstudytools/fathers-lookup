@@ -62,7 +62,7 @@ test('workflow: Fathers on a verse', async () => {
 });
 
 test('errors come back as tool errors with a reason', async () => {
-  const r = await call('lookup_reference', { reference: 'Augustine, Conf. 1.1' });
+  const r = await call('lookup_reference', { reference: 'John Chrysostom, Hom. in Matt. 50.3' });
   assert.equal(r.isError, true);
   assert.match(r.data.error, /no imported work/);
   const s = await call('search_fathers', { query: '' });
@@ -75,7 +75,9 @@ test('errors come back as tool errors with a reason', async () => {
 
 test('list_works', async () => {
   const r = await call('list_works', {});
-  assert.deepEqual(r.data.imported_volumes, ['ANF 1', 'ANF 2', 'ANF 3', 'ANF 4', 'ANF 5', 'ANF 6', 'ANF 7', 'ANF 8', 'ANF 9']);
+  assert.deepEqual(r.data.imported_volumes, ['ANF 1', 'ANF 2', 'ANF 3', 'ANF 4', 'ANF 5', 'ANF 6', 'ANF 7', 'ANF 8', 'ANF 9',
+                                             'NPNF1 1', 'NPNF1 2', 'NPNF1 3', 'NPNF1 4', 'NPNF1 5', 'NPNF1 6', 'NPNF1 7', 'NPNF1 8']);
+  assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));
 });
