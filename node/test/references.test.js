@@ -84,6 +84,11 @@ const CASES = [
   ['ANF I, p. 415', { pagesExact: 'ANF 1:415' }],
   ['ANF 1:415-416', { pagesExact: 'ANF 1:415–416' }],
   ['NPNF2 15:1', { error: /not imported/ }],
+  // canon lists, under the titles scholars cite them by
+  ['Council of Laodicea, Canones Laodiceni 60', { slug: 'canons-of-laodicea', loc: '60' }],
+  ['Athanasius, Epistula festalis 39', { slug: 'letters-of-athanasius-with-two-ancient-chronicles-of-his-life', loc: '39' }],
+  ['Gregory of Nazianzus, Carm. 1.1.12', { slug: 'from-the-metre-poems-of-st-gregory-theologus-specifying-which-books-of-the-old-and-new-testament-should-be-read' }],
+  ['Amphilochius, Iambi ad Seleucum', { slug: 'from-the-iambics-of-st-amphilochius-the-bishop-to-seleucus-on-the-same-subject' }],
   ['ANF 1:415-410', { error: /runs backwards/ }],
   ['ANF 1:415-9999', { error: /not found/ }],
   // things that must NOT resolve to something in the imported volumes
@@ -148,6 +153,8 @@ const CASES = [
   ['Commodianus 66', { slug: 'the-instructions-of-commodianus', loc: '66' }], // 'LXVI.—Of a Deceitful Peace.'
   ['Commod. Instr. 67', { error: /no such passage/ }], // missing from CCEL's text
   ['Origen, De Principiis 1.1', { slug: 'origen-de-principiis', loc: '1.1.1' }],
+  ['Origen, De principiis, preface 8', { slug: 'origen-de-principiis', loc: '0.8' }], // the preface stands before the books
+  ['Clement of Alexandria, Eclogae propheticae 48', { slug: 'prophetic-eclogues-eclogae-propheticae', loc: '48' }], // ANF 8 titles it 'Excerpts of Theodotus'
   ['C. Cels. 8.75', { slug: 'origen-against-celsus', loc: '8.75' }],
   ['Origen, Ep. ad Afr. 1', { slug: 'a-letter-from-origen-to-africanus', loc: '1' }], // unnumbered opening = §1
   ['Africanus, Letter to Origen 1', { slug: 'a-letter-to-origen-from-africanus-about-the-history-of-susanna', loc: '1' }],

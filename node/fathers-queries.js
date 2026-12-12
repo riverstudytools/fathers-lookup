@@ -631,9 +631,13 @@ class Fathers {
       return this.bookOverview(w, start[0], opts);
     }
 
+    // 'De principiis, preface 8': a preface printed before the books has no book, and is chapter 0
+    const prefaceNames = hasBooks && !sectionsOnly && start[0] === 0 && (!end.length || end[0] === 0)
+      && this.q('SELECT 1 FROM {p}paragraphs WHERE work_id=? AND book IS NULL AND chapter=0 LIMIT 1').get(w.work_id)
+      ? ['chapter', 'section'] : null;
     const loc = (arr) => {
       const o = {};
-      arr.forEach((v, i) => { o[names[i]] = v; });
+      arr.forEach((v, i) => { o[(prefaceNames || names)[i]] = v; });
       return o;
     };
     const s = loc(start);

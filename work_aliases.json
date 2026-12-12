@@ -22,7 +22,8 @@
                "div1_authors": { "Early Liturgies": "Anonymous", "Dionysius": "Dionysius of Rome" },
                "editorial_paras": ["A fine passage illustrating", "The reader will do well to turn back", "[The newly recovered portion follows"],
                "bare_arabic_divs": ["vii.ii"] },
-    "anf08": { "div1_authors": { "The Testaments of the Twelve Patriarchs.": "Anonymous", "Excerpts of Theodotus.": "Clement of Alexandria",
+    "anf08": { "work_titles": { "_comment": "ANF titles Clement's Eclogae propheticae 'Excerpts of Theodotus; or, Selections from the Prophetic Scriptures'", "iv.iii": "Prophetic Eclogues (Eclogae Propheticae)" },
+               "div1_authors": { "The Testaments of the Twelve Patriarchs.": "Anonymous", "Excerpts of Theodotus.": "Clement of Alexandria",
                                  "Two Epistles Concerning Virginity.": "Pseudo-Clement", "Pseudo-Clementine Literature.": "Pseudo-Clement",
                                  "Apocrypha of the New Testament.": "Anonymous", "The Decretals.": "Pseudo-Isidore",
                                  "Memoirs of Edessa And Other Ancient Syriac Documents.": "Anonymous",
@@ -278,7 +279,7 @@
   },
   "works": {
     "anf01": {
-      "first-epistle-to-the-corinthians": ["1 Clement", "1 Clem", "I Clement", "I Clem", "First Clement", "Clement to the Corinthians", "1 Cor", "Corinthians", "Ad Corinthios", "Epistle of Clement"],
+      "first-epistle-to-the-corinthians": ["1 Clement", "1 Clem", "I Clement", "I Clem", "First Clement", "Clement to the Corinthians", "1 Cor", "Corinthians", "Ad Corinthios", "Epistle of Clement", "First Epistle of Clement"],
       "epistle-to-diognetus": ["Diognetus", "Diogn", "Diog", "Ep Diog", "Letter to Diognetus", "Epistle of Mathetes to Diognetus", "Ad Diognetum", "Ep ad Diognetum"],
       "epistle-to-the-philippians": ["Pol Phil", "Polycarp to the Philippians", "Polycarp Philippians", "Phil", "Philippians", "Ad Philippenses", "Polyc Phil"],
       "the-martyrdom-of-polycarp": ["Mart Pol", "Mart Polyc", "MPol", "M Pol", "Martyrdom of Polycarp", "Martyrium Polycarpi"],
@@ -314,7 +315,7 @@
       "exhortation-to-the-heathen": ["Protr", "Prot", "Protrepticus", "Cohortatio ad Gentes", "Exhortation to the Greeks", "Exhortation to the Heathen", "Exhortation", "Exhort"],
       "the-instructor": ["Paed", "Paedag", "Paedagogus", "Paidagogos", "Instructor", "The Instructor", "Tutor", "Christ the Educator"],
       "the-stromata-or-miscellanies": ["Strom", "Str", "Stromata", "Stromateis", "Miscellanies", "Carpets"],
-      "fragments-of-clemens-alexandrinus": ["Clement Fragments", "Frag Clem", "Fragments", "Frag", "Fragmenta"],
+      "fragments-of-clemens-alexandrinus": ["Clement Fragments", "Frag Clem", "Fragments", "Frag", "Fragmenta", "Adumbrationes", "Adumbrations", "Adumbr", "Comments on the Catholic Epistles"],
       "who-is-the-rich-man-that-shall-be-saved": ["Quis Div", "Quis Dives", "Quis Dives Salvetur", "QDS", "Q D S", "Rich Man", "Who is the Rich Man", "Salvation of the Rich Man", "The Rich Man's Salvation"]
     },
     "anf03": {
@@ -514,7 +515,7 @@
       "the-testament-of-asher-concerning-two-faces-of-vice-and-virtue": ["T Ash", "T Asher", "Test Ash", "Test Asher", "Testament of Asher"],
       "the-testament-of-joseph-concerning-sobriety": ["T Jos", "T Joseph", "Test Jos", "Test Joseph", "Testament of Joseph"],
       "the-testament-of-benjamin-concerning-a-pure-mind": ["T Benj", "T Benjamin", "Test Benj", "Test Benjamin", "Testament of Benjamin"],
-      "excerpts-of-theodotus": ["Exc Theod", "Excerpta ex Theodoto", "Excerpts of Theodotus", "Exc"],
+      "prophetic-eclogues-eclogae-propheticae": ["Eclogae propheticae", "Ecl proph", "Ecl", "Eclogae", "Prophetic Eclogues", "Prophetic Extracts", "Selections from the Prophetic Scriptures", "Excerpts of Theodotus"],
       "the-first-epistle-of-the-blessed-clement-the-disciple-of-peter-the-apostle": ["1 Virg", "Ad Virg 1", "First Epistle Concerning Virginity", "De Virginitate 1"],
       "the-second-epistle-of-the-same-clement": ["2 Virg", "Ad Virg 2", "Second Epistle Concerning Virginity", "De Virginitate 2"],
       "the-recognitions-of-clement": ["Recog", "Recogn", "Rec", "Recognitions", "Clementine Recognitions"],
@@ -563,7 +564,7 @@
       "decrees-of-fabian": ["Decrees of Fabian"],
       "the-story-concerning-the-king-of-edessa": ["Abgar", "Story of the King of Edessa", "Abgar Legend"],
       "a-canticle-of-mar-jacob-the-teacher-on-edessa": ["Canticle on Edessa"],
-      "the-teaching-of-addaeus-the-apostle": ["Doctrine of Addai", "Teaching of Addaeus", "Doct Add"],
+      "the-teaching-of-addaeus-the-apostle": ["Doctrine of Addai", "Teaching of Addaeus", "Doct Add", "Doctrina Addai", "Teaching of Addai", "Doctrine of Addaeus"],
       "the-teaching-of-the-apostles": ["Teaching of the Apostles", "Doctrina Apostolorum Syriaca"],
       "the-teaching-of-simon-cephas-in-the-city-of-rome": ["Teaching of Simon Cephas"],
       "acts-of-sharbil-who-was-a-priest-of-idols-and-was-converted-to-the-confession-of-christianity-in-christ": ["Acts of Sharbil", "Sharbil"],
@@ -604,7 +605,7 @@
       "letter-of-origen-to-gregory": ["Ep ad Greg", "Ep Greg", "Letter to Gregory", "Epistle to Gregory"],
       "origen-s-commentary-on-the-gospel-of-john": ["Comm Jo", "Comm Joh", "Comm in Jo", "Comm in Ioh", "In Jo", "In Joh", "Commentary on John", "Comm John"],
       "fragments-of-the-fourth-book": ["Fragments of the Fourth Book"],
-      "origen-s-commentary-on-matthew": ["Comm Mt", "Comm Matt", "Comm in Matt", "In Mt", "In Matt", "Commentary on Matthew", "Comm Matthew"]
+      "origen-s-commentary-on-matthew": ["Comm Mt", "Comm Matt", "Comm in Matt", "In Mt", "In Matt", "Commentary on Matthew", "Comm Matthew", "Commentarium in Matthaeum", "Commentarii in Matthaeum", "Commentariorum in Matthaeum"]
     },
     "npnf101": {
       "the-confessions": ["Confessions", "Conf", "Confess", "Confessiones"],
@@ -761,7 +762,7 @@
       "on-the-councils-of-ariminum-and-seleucia-de-synodis": ["De Syn", "Syn", "De Synodis", "On the Councils", "On the Councils of Ariminum and Seleucia"],
       "synodal-letter-to-the-people-of-antioch-tomus-ad-antiochenos": ["Tom ad Ant", "Tomus ad Antiochenos", "Tome to the Antiochenes", "Synodal Letter to the People of Antioch"],
       "synodal-letter-to-the-bishops-of-africa-ad-afros-epistola-synodica": ["Ad Afr", "Ad Afros", "Ep ad Afros", "Letter to the Bishops of Africa"],
-      "letters-of-athanasius-with-two-ancient-chronicles-of-his-life": ["Ep", "Epp", "Epist", "Letter", "Letters", "Festal Letters", "Ep fest", "Festal Letter", "Epistle", "Epistles"]
+      "letters-of-athanasius-with-two-ancient-chronicles-of-his-life": ["Ep", "Epp", "Epist", "Letter", "Letters", "Festal Letters", "Ep fest", "Festal Letter", "Epistle", "Epistles", "Epistula festalis", "Epistulae festales", "Ep heort", "Festal Epistle"]
     },
     "npnf205": {
       "against-eunomius": ["C Eun", "Contra Eunomium", "Adv Eun", "Against Eunomius", "Eun", "c Eunom"],
@@ -848,6 +849,9 @@
       "demonstrations": ["Dem", "Demonstr", "Demonstrationes", "Demonstrations", "Demonstration", "Expositions"]
     },
     "npnf214": {
+      "the-synod-held-at-carthage-over-which-presided-the-great-and-holy-martyr-cyprian-bishop-of-carthage": ["Sent Episc", "Sententiae Episcoporum", "Sententiae episcoporum de haereticis baptizandis", "Opinions of the Bishops"],
+      "from-the-iambics-of-st-amphilochius-the-bishop-to-seleucus-on-the-same-subject": ["Iambi ad Seleucum", "Iambics for Seleucus", "Iambics to Seleucus", "Iamb Sel", "Ad Seleucum"],
+      "from-the-metre-poems-of-st-gregory-theologus-specifying-which-books-of-the-old-and-new-testament-should-be-read": ["Carm 1.1.12", "Carm dogm 1.1.12", "Carmina dogmatica 1.1.12", "Carmen 1.1.12", "Metre Poems", "Poem on the Genuine Books of Scripture", "Poem on the Books of Scripture"],
       "canons-of-nicaea": ["Can", "Canon", "Canons", "Canons of Nicaea", "Canons of Nice", "Nicene Canons"],
       "nicene-creed": ["Creed", "Nicene Creed", "Symbol", "Symbolum"],
       "synodal-letter-nicaea": ["Synodal Letter", "Ep Syn", "Synodical Letter"],
@@ -855,7 +859,7 @@
       "canons-of-neocaesarea": ["Can", "Canon", "Canons"],
       "canons-of-gangra": ["Can", "Canon", "Canons"],
       "canons-of-antioch": ["Can", "Canon", "Canons"],
-      "canons-of-laodicea": ["Can", "Canon", "Canons"],
+      "canons-of-laodicea": ["Can", "Canon", "Canons", "Canones Laodiceni", "Canons of Laodicea", "Laodicene Canons"],
       "canons-of-constantinople-i": ["Can", "Canon", "Canons"],
       "creed-of-constantinople-i": ["Creed", "Niceno-Constantinopolitan Creed", "Symbol"],
       "canons-of-ephesus": ["Can", "Canon", "Canons"],
@@ -1007,7 +1011,7 @@
       "the-testament-of-asher-concerning-two-faces-of-vice-and-virtue": ["pseudepigraphal", "One of the Testaments of the Twelve Patriarchs: a pseudepigraphon (Jewish in origin, with Christian additions), not by the patriarch named."],
       "the-testament-of-joseph-concerning-sobriety": ["pseudepigraphal", "One of the Testaments of the Twelve Patriarchs: a pseudepigraphon (Jewish in origin, with Christian additions), not by the patriarch named."],
       "the-testament-of-benjamin-concerning-a-pure-mind": ["pseudepigraphal", "One of the Testaments of the Twelve Patriarchs: a pseudepigraphon (Jewish in origin, with Christian additions), not by the patriarch named."],
-      "excerpts-of-theodotus": ["mixed", "Clement's excerpts from the Valentinian Theodotus with Clement's own comments; it is often unclear which words are Clement's and which are quoted."],
+      "prophetic-eclogues-eclogae-propheticae": ["disputed", "Clement's notebook of comments on Scripture (Eclogae propheticae), generally accepted as his; ANF's editor doubted it and called it a forgery."],
       "the-recognitions-of-clement": ["pseudepigraphal", "Part of the Pseudo-Clementine romance (4th century in this form), presented as by Clement of Rome; not by him."],
       "the-clementine-homilies": ["pseudepigraphal", "Part of the Pseudo-Clementine romance (4th century in this form), presented as by Clement of Rome; not by him."],
       "the-story-concerning-the-king-of-edessa": ["pseudepigraphal", "The Abgar legend, with letters ascribed to Jesus and to King Abgar; legendary, not genuine correspondence."],
@@ -1053,6 +1057,7 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "anf08": {"prophetic-eclogues-eclogae-propheticae": "ANF 8 prints this work under the title 'Excerpts of Theodotus; or, Selections from the Prophetic Scriptures', but the text is Clement's Eclogae propheticae (Prophetic Eclogues), in their usual numbering. Clement's Excerpts from Theodotus (Excerpta ex Theodoto) are a different work, not in ANF: a modern 'Exc. Theod.' citation does not refer to this text."},
     "npnf106": {
       "sermons-on-selected-lessons-of-the-new-testament": "NPNF numbers these 97 sermons in its own order and prints the Benedictine number in each heading ('Sermon II. [LII. Ben.]'). The Latin abbreviations (Serm., Sermo) are read as Benedictine numbers, as modern citations use them; the English title ('Sermon 2') as NPNF's. This lookup used NPNF's number."
     },
