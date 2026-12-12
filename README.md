@@ -110,7 +110,7 @@ Latin and English titles and their abbreviations (`Adv. Haer.`, `Haer.`, `AH`, `
 `./build_river_module.sh` builds the module River installs:
 
 - `dist/fathers/` is the module folder.
-- `dist/fathers-river-module.tar.gz` is the package (about 32 MB), with a `.sha256` beside it.
+- `dist/fathers-river-module.tar.gz` is the package (about 110 MB), with a `.sha256` beside it.
 
 It needs `fathers.sqlite`. The module's version comes from `node/package.json`.
 
