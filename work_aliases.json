@@ -58,7 +58,91 @@
     "npnf106": { "author": "Augustine" },
     "npnf107": { "author": "Augustine", "_comment": "text_divs: Augustine's prologue to the Homilies on 1 John", "text_divs": ["iv.iii"],
                  "editorial_paras": ["1 Joann."] },
-    "npnf108": { "author": "Augustine" }
+    "npnf108": { "author": "Augustine", "_comment": "psalm_parts: type=\"Part\" is a psalm's later sermon, numbered from 1 again", "psalm_parts": true },
+    "npnf109": { "author": "John Chrysostom", "_comment": "pieces: untitled letters and instructions, numbered in NPNF's order; headed: lines above a piece's '1.' are its title",
+                 "headed": true, "argument_editorial": true, "collections": { "vii": null },
+                 "pieces": { "ix": "Homily", "xvii": "Letter", "xviii": "Letter" },
+                 "work_titles": { "vii.iii": "Homily on S. Ignatius", "vii.iv": "Homily on S. Babylas",
+                                  "xi": "Homily on Matt. xxvi. 39, Father, If It Be Possible",
+                                  "xii": "Homily on the Paralytic Let Down Through the Roof",
+                                  "xiii": "Homily to Those Who Had Not Attended the Assembly",
+                                  "xiv": "Homily Against Publishing the Errors of the Brethren",
+                                  "xvi": "No One Can Harm the Man Who Does Not Injure Himself",
+                                  "xix": "Homilies on the Statues" } },
+    "npnf110": { "author": "John Chrysostom", "work_titles": { "iii": "Homilies on the Gospel of Saint Matthew" },
+                 "_comment": "chapter_starts: CCEL lost the end of Homilies 52, 57, 78 and the heading and opening of 53, 54, 58, 79; they start at their first surviving paragraph",
+                 "chapter_starts": { "iii.LII-p76": 53, "iii.LII-p156": 54, "iii.LV-p87": 58, "iii.LXXV-p59": 79 } },
+    "npnf111": { "author": "John Chrysostom", "_comment": "text_divs: Chrysostom's own arguments to his homilies", "text_divs": ["vii.ii"], "work_titles": { "vi": "Homilies on the Acts of the Apostles", "vii": "Homilies on the Epistle to the Romans" } },
+    "npnf112": { "author": "John Chrysostom", "text_divs": ["iv.i"] },
+    "npnf113": { "author": "John Chrysostom", "collections": { "iii": null, "iv": null, "v": null }, "editorial_divs": ["ii"],
+                 "text_divs": ["iii.iv.i", "iv.iii.i", "v.iii.i", "v.vi.i"] },
+    "npnf114": { "author": "John Chrysostom", "text_divs": ["v.iv"], "work_titles": { "iv": "Homilies on the Gospel of St. John", "v": "Homilies on the Epistle to the Hebrews" } },
+    "npnf201": { "author": "Eusebius of Caesarea", "collections": { "iv": null },
+                 "work_divs": ["iii.xiv"], "editorial_divs": ["iii.xvii"],
+                 "div_authors": { "iv.vii": "Constantine" },
+                 "work_titles": { "iii": "Church History", "iv.vi": "Life of Constantine", "iv.vii": "Oration of Constantine", "iv.viii": "Oration in Praise of Constantine", "iii.xiv": "The Martyrs of Palestine" } },
+    "npnf202": { "author": "Socrates Scholasticus", "div_authors": { "iii": "Sozomen" },
+                 "work_titles": { "ii": "Ecclesiastical History of Socrates", "iii": "Ecclesiastical History of Sozomen" } },
+    "npnf203": { "author": "Theodoret", "collections": { "iv": null, "v": null, "vi": null },
+                 "editorial_divs": ["iv.iii", "iv.v", "vi.xi.i"], "text_divs": ["vi"],
+                 "div_authors": { "iv.vi": "Cyril of Alexandria", "v.iii": "Jerome", "v.iv": "Gennadius", "vi.iii": "Rufinus", "vi.iv": "Rufinus",
+                                   "vi.v": "Pamphilus", "vi.vi": "Rufinus", "vi.vii": "Rufinus", "vi.viii": "Rufinus", "vi.ix": "Rufinus",
+                                   "vi.x": "Anastasius of Rome", "vi.xi": "Rufinus", "vi.xii": "Jerome", "vi.xiii": "Rufinus", "vi.xiv": "Rufinus",
+                                   "vi.xv": "Rufinus", "vi.xvi": "Rufinus", "vi.xvii": "Rufinus", "vi.xviii": "Rufinus", "vi.xix": "Rufinus", "vi.xx": "Rufinus" },
+                 "work_titles": { "iv.viii": "Ecclesiastical History of Theodoret", "iv.ix": "Dialogues (Eranistes)", "iv.x": "Letters of Theodoret",
+                                  "v.iii": "Lives of Illustrious Men", "v.iv": "Lives of Illustrious Men (Gennadius)",
+                                  "vi.xi": "Apology of Rufinus", "vi.xii": "Apology Against Rufinus" } },
+    "npnf204": { "author": "Athanasius", "_comment": "Athanasius is cited by section: his 'Chapter' groups are not numbers a citation uses; the Discourses against the Arians are books",
+                 "book_types": ["Discourse"], "chapter_types": ["Letter", "Letters", "Epistle"],
+                 "div_authors": { "ix": "Eusebius of Caesarea" } },
+    "npnf205": { "author": "Gregory of Nyssa", "collections": { "viii": null, "ix": null, "x": null, "xi": null, "xii": null },
+                 "_comment": "rebuilt from CCEL's ePUB by epub_to_thml.py (CCEL has no XML for this volume); the two letters prefixed to Against Eunomius are works of their own",
+                 "pieces": { "xiii": "Letter" }, "work_divs": ["viii.i.i", "viii.i.ii"],
+                 "div_authors": { "viii.i.ii": "Peter of Sebaste" },
+                 "work_titles": { "viii.i.i": "Letter to Peter on Against Eunomius", "viii.i.ii": "Letter of Peter to Gregory" } },
+    "npnf206": { "author": "Jerome", "collections": { "vi": null, "vii": null }, "text_divs": ["vii"] },
+    "npnf207": { "author": "Cyril of Jerusalem", "_comment2": "para_heads false: '§3. To Eusebius' heads a group of Gregory's letters, not a section",
+                 "para_heads": false, "roman_sections": true, "work_divs": ["ii.iv"], "div_authors": { "iii": "Gregory Nazianzen", "iv": "Gregory Nazianzen" },
+                 "work_titles": { "ii": "Catechetical Lectures", "ii.iv": "Procatechesis", "iii": "Orations", "iv": "Letters of Gregory Nazianzen" } },
+    "npnf208": { "author": "Basil" },
+    "npnf209": { "author": "Hilary of Poitiers", "collections": { "ii": null }, "div_authors": { "iii": "John of Damascus" },
+                 "work_titles": { "iii": "Exposition of the Orthodox Faith" } },
+    "npnf210": { "author": "Ambrose of Milan", "collections": { "iv": null },
+                 "_comment": "Symmachus' Memorial (v.iii) is his own work; v.i is the editor's account of the affair",
+                 "editorial_divs": ["v.i"], "work_divs": ["v.iii", "v.vii"], "div_authors": { "v.iii": "Symmachus" },
+                 "work_titles": { "v": "Letters of Ambrose", "v.iii": "Memorial of Symmachus", "v.vii": "Sermon Against Auxentius" } },
+    "npnf211": { "author": "Sulpitius Severus", "book_types": ["Book", "Conference"], "collections": { "ii": null, "iv": null },
+                 "div_authors": { "iii": "Vincent of Lérins", "iv.iii": "John Cassian", "iv.iv": "John Cassian", "iv.v": "John Cassian", "iv.vi": "John Cassian", "iv.vii": "John Cassian" },
+                 "work_titles": { "iii": "Commonitory", "iv.iii": "Institutes", "iv.iv": "Conferences", "iv.v": "Conferences", "iv.vi": "Conferences", "iv.vii": "On the Incarnation of the Lord" } },
+    "npnf212": { "author": "Leo the Great", "_comment": "roman_heads: Leo's letters and sermons put the editor's 'II. Summary.' above each section",
+                 "roman_heads": true, "collections": { "ii": null, "iii": null }, "book_types": ["Book", "Part"],
+                 "div_authors": { "iii.iv": "Gregory the Great", "iii.v": "Gregory the Great" },
+                 "work_titles": { "ii.iv": "Letters of Leo", "ii.v": "Sermons of Leo", "iii.iv": "Pastoral Rule", "iii.v": "Register of the Epistles" } },
+    "npnf213": { "author": "Gregory the Great", "collections": { "iii": null },
+                 "div_authors": { "iii.ix": "Aphrahat", "iii.iv": "Ephraim the Syrian", "iii.v": "Ephraim the Syrian", "iii.vi": "Ephraim the Syrian", "iii.vii": "Ephraim the Syrian", "iii.viii": "Ephraim the Syrian" },
+                 "work_titles": { "ii": "Register of the Epistles", "iii.iv": "Nisibene Hymns", "iii.v": "Hymns on the Nativity", "iii.vi": "Hymns for the Feast of the Epiphany", "iii.vii": "The Pearl", "iii.viii": "Three Homilies", "iii.ix": "Demonstrations" } },
+    "npnf214": { "author": "Councils", "_comment": "each council is a collection whose documents it authors; within a canon, everything from 'Notes.' on is the editor's (canon_notes)",
+                 "canon_notes": true,
+                 "collections": { "vii": "Council of Nicaea", "viii": null, "viii.iii": "Council of Ancyra", "viii.iv": "Council of Neocaesarea",
+                                  "viii.v": "Council of Gangra", "viii.vi": "Synod of Antioch", "viii.vii": "Synod of Laodicea",
+                                  "ix": "First Council of Constantinople", "x": "Council of Ephesus", "xi": "Council of Chalcedon",
+                                  "xii": "Second Council of Constantinople", "xiii": "Third Council of Constantinople", "xiv": "Council in Trullo",
+                                  "xv": null, "xv.iii": "Council of Sardica", "xv.iv": "Council of Carthage (419)", "xv.v": "Council of Constantinople (394)",
+                                  "xv.vi": "Council of Carthage under Cyprian", "xvi": "Second Council of Nicaea", "xvii": null },
+                 "editorial_divs": ["v", "vi", "xvii.iii"],
+                 "work_titles": {"vii.vi": "Canons of Nicaea", "vii.ix": "Synodal Letter (Nicaea)", "viii.iii.iii": "Canons of Ancyra", "viii.iv.iii": "Canons of Neocaesarea", "viii.v.iv": "Canons of Gangra", "viii.vi.iii": "Synodal Letter (Antioch)", "viii.vi.iv": "Canons of Antioch", "viii.vii.iii": "Canons of Laodicea", "ix.viii": "Canons of Constantinople I", "ix.ix": "Synodical Letter (Constantinople I)", "x.iv": "Council of Ephesus, Acts, Session I", "x.vi": "Council of Ephesus, Acts, Session I", "x.x": "Council of Ephesus, Acts, Session I", "x.xii": "Council of Ephesus, Acts, Session II", "x.xiv": "Council of Ephesus, Acts, Session II", "x.xv": "Council of Ephesus, Acts, Session III", "x.xvi": "Canons of Ephesus", "xi.iii": "Council of Chalcedon, Acts, Session I", "xi.iv": "Council of Chalcedon, Acts, Session II", "xi.vi": "Council of Chalcedon, Acts, Session II", "xi.viii": "Council of Chalcedon, Acts, Session II", "xi.ix": "Council of Chalcedon, Acts, Session III", "xi.xi": "Council of Chalcedon, Acts, Session IV", "xi.xii": "Council of Chalcedon, Acts, Session V", "xi.xiv": "Council of Chalcedon, Acts, Session VI", "xi.xviii": "Canons of Chalcedon", "xi.xix": "Council of Chalcedon, Acts, Session XVI", "xii.iv": "Second Council of Constantinople, Acts, Session I", "xii.v": "Second Council of Constantinople, Acts, Session VII", "xii.vi": "Sentence of the Synod (Constantinople II)", "xii.vii": "Capitula of the Council (Constantinople II)", "xiii.iii": "Third Council of Constantinople, Acts, Session I", "xiii.vii": "Third Council of Constantinople, Acts, Session VIII", "xiii.ix": "Third Council of Constantinople, Acts, Session XVI", "xiii.x": "Definition of Faith (Constantinople III)", "xiv.iii": "Canons of Trullo", "xv.iii.iv": "Canons of Sardica", "xv.iv.iv": "Canons of Carthage (419)", "xvi.v": "Second Council of Nicaea, Acts, Session I", "xvi.vi": "Second Council of Nicaea, Acts, Session II", "xvi.vii": "Second Council of Nicaea, Acts, Session III", "xvi.viii": "Second Council of Nicaea, Acts, Session IV", "xvi.ix": "Second Council of Nicaea, Acts, Session VI", "xvi.xii": "Decree of Nicaea II", "xvi.xiv": "Canons of Nicaea II", "vii.iii": "Nicene Creed", "ix.iii": "Creed of Constantinople I"},
+                 "div_authors": { "x.v": "Cyril of Alexandria", "x.viii": "Cyril of Alexandria", "x.ix": "Cyril of Alexandria", "x.xiii": "Celestine of Rome",
+                                  "xi.v": "Cyril of Alexandria", "xi.vii": "Leo the Great", "xii.x": "Justinian", "xii.xi": "Vigilius of Rome", "xii.xii": "Vigilius of Rome",
+                                  "xiii.iv": "Agatho of Rome", "xiii.v": "Agatho of Rome", "xiii.vi": "Agatho of Rome", "xiii.xiv": "Constantine IV",
+                                  "xvi.iii": "Constantine VI and Irene", "xvi.iv": "Constantine VI and Irene", "xvi.x": "Iconoclast Council of 754",
+                                  "xvii.iv": "Apostolic Canons", "xvii.v": "Dionysius of Alexandria", "xvii.vi": "Peter of Alexandria",
+                                  "xvii.vii": "Gregory Thaumaturgus", "xvii.viii": "Athanasius", "xvii.ix": "Athanasius", "xvii.x": "Athanasius",
+                                  "xvii.xi": "Basil", "xvii.xii": "Basil", "xvii.xiii": "Basil", "xvii.xiv": "Basil", "xvii.xv": "Basil", "xvii.xvi": "Basil",
+                                  "xvii.xvii": "Basil", "xvii.xviii": "Basil", "xvii.xix": "Basil", "xvii.xx": "Basil", "xvii.xxi": "Gregory of Nyssa",
+                                  "xvii.xxii": "Gregory Nazianzen", "xvii.xxiii": "Amphilochius of Iconium", "xvii.xxiv": "Timothy of Alexandria",
+                                  "xvii.xxv": "Theophilus of Alexandria", "xvii.xxvi": "Theophilus of Alexandria", "xvii.xxvii": "Theophilus of Alexandria",
+                                  "xvii.xxviii": "Theophilus of Alexandria", "xvii.xxix": "Theophilus of Alexandria", "xvii.xxx": "Cyril of Alexandria",
+                                  "xvii.xxxi": "Cyril of Alexandria", "xvii.xxxii": "Gennadius of Constantinople" } }
   },
   "authors": {
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
@@ -134,7 +218,63 @@
     "Pantaenus": { "aliases": ["Pantaenus of Alexandria"], "default_work": "pantaenus-the-alexandrian-philosopher" },
     "Pseudo-Irenaeus": { "aliases": ["Ps Iren", "Pseudo Irenaeus", "Pseud-Irenaeus"], "default_work": "pseud-irenaeus" },
     "Aristides": { "aliases": ["Arist", "Aristides the Philosopher", "Aristides of Athens"], "default_work": "the-apology-of-aristides-the-philosopher-translated-from-the-syriac" },
-    "Augustine": { "aliases": ["Augustin", "Aug", "August", "Augustinus", "Aurelius Augustinus", "Aurelius Augustine", "Augustine of Hippo", "Augustin of Hippo", "St Augustine", "Saint Augustine", "St Augustin", "Blessed Augustine"] }
+    "John Chrysostom": { "aliases": ["Chrysostom", "Chrys", "Chrysost", "John Chrysostom", "St John Chrysostom", "Saint John Chrysostom", "St Chrysostom", "Saint Chrysostom", "Ioannes Chrysostomus", "Joannes Chrysostomus", "Iohannes Chrysostomus", "Chrysostomus", "John of Constantinople", "Johannes Chrysostomos", "Jo Chrys", "Io Chrys"] },
+    "Augustine": { "aliases": ["Augustin", "Aug", "August", "Augustinus", "Aurelius Augustinus", "Aurelius Augustine", "Augustine of Hippo", "Augustin of Hippo", "St Augustine", "Saint Augustine", "St Augustin", "Blessed Augustine"] },
+    "Eusebius of Caesarea": {"aliases": ["Eusebius", "Eus", "Euseb", "Eusebius Pamphili", "Eusebius Pamphilus", "Eusebius of Caesarea"], "default_work": "church-history"},
+    "Constantine": {"aliases": ["Constantine the Great", "Emperor Constantine"], "default_work": "oration-of-constantine"},
+    "Socrates Scholasticus": {"aliases": ["Socrates", "Socr", "Socrates of Constantinople", "Socrates Scholasticus"], "default_work": "ecclesiastical-history-of-socrates"},
+    "Sozomen": {"aliases": ["Soz", "Sozomenus", "Salminius Hermias Sozomenus"], "default_work": "ecclesiastical-history-of-sozomen"},
+    "Theodoret": {"aliases": ["Thdt", "Theod", "Theodoret of Cyrus", "Theodoret of Cyrrhus", "Theodoretus"]},
+    "Cyril of Alexandria": {"aliases": ["Cyr Alex", "Cyril Alex", "Cyrillus Alexandrinus", "St Cyril of Alexandria"]},
+    "Jerome": {"aliases": ["Jer", "Hier", "Hieron", "Hieronymus", "Eusebius Hieronymus", "St Jerome", "Saint Jerome", "Jerome of Stridon"]},
+    "Gennadius": {"aliases": ["Gennadius of Marseilles", "Gennadius of Massilia"], "default_work": "lives-of-illustrious-men-gennadius"},
+    "Anastasius of Rome": {"aliases": ["Anastasius", "Pope Anastasius", "Anastasius I"]},
+    "Athanasius": {"aliases": ["Ath", "Athan", "Athanas", "Athanasius of Alexandria", "St Athanasius", "Saint Athanasius"]},
+    "Gregory of Nyssa": {"aliases": ["Greg Nyss", "Gr Nyss", "Gregory Nyssen", "Gregorius Nyssenus", "Nyssa", "Nyssen", "St Gregory of Nyssa"]},
+    "Peter of Sebaste": {"aliases": ["Peter of Sebasteia"], "default_work": "letter-of-peter-to-gregory"},
+    "Cyril of Jerusalem": {"aliases": ["Cyr Hier", "Cyr Jer", "Cyril Jer", "Cyril of Jer", "Cyrillus Hierosolymitanus", "St Cyril of Jerusalem"], "default_work": "catechetical-lectures"},
+    "Gregory Nazianzen": {"aliases": ["Greg Naz", "Gr Naz", "Gregory of Nazianzus", "Gregory Nazianzus", "Gregorius Nazianzenus", "Gregory the Theologian", "Nazianzen", "Naz"]},
+    "Basil": {"aliases": ["Bas", "Basil the Great", "Basil of Caesarea", "Basilius", "Basilius Magnus", "St Basil", "Saint Basil"]},
+    "Hilary of Poitiers": {"aliases": ["Hilary", "Hil", "Hilar", "Hilarius", "Hilarius Pictaviensis", "St Hilary"]},
+    "John of Damascus": {"aliases": ["John Damascene", "Damascene", "Jo Dam", "Joh Dam", "Io Dam", "Ioannes Damascenus", "Joannes Damascenus", "St John of Damascus"], "default_work": "exposition-of-the-orthodox-faith"},
+    "Ambrose of Milan": {"aliases": ["Ambrose", "Ambr", "Ambros", "Ambrosius", "St Ambrose", "Saint Ambrose", "Ambrosius Mediolanensis"]},
+    "Symmachus": {"aliases": ["Quintus Aurelius Symmachus", "Symm"], "default_work": "memorial-of-symmachus"},
+    "Sulpitius Severus": {"aliases": ["Sulpicius Severus", "Sulp Sev", "Sulpitius", "Sulpicius"]},
+    "Vincent of Lérins": {"aliases": ["Vincent of Lerins", "Vincentius Lerinensis", "Vincent", "Vinc Ler"], "default_work": "commonitory"},
+    "John Cassian": {"aliases": ["Cassian", "Cass", "Johannes Cassianus", "Ioannes Cassianus", "Cassianus"]},
+    "Leo the Great": {"aliases": ["Leo", "Leo I", "Pope Leo", "Leo Magnus", "St Leo"]},
+    "Gregory the Great": {"aliases": ["Greg Magn", "Gregory I", "Gregorius Magnus", "Pope Gregory", "Gregory the Dialogist", "St Gregory the Great"]},
+    "Ephraim the Syrian": {"aliases": ["Ephraim", "Ephrem", "Ephrem the Syrian", "Ephraem", "Ephraem Syrus", "Ephr", "St Ephrem"]},
+    "Aphrahat": {"aliases": ["Aphraates", "Aphraat", "Aphrahat the Persian Sage", "Persian Sage"], "default_work": "demonstrations"},
+    "Councils": {"aliases": []},
+    "Council of Ancyra": {"aliases": ["Ancyra", "Synod of Ancyra"], "default_work": "canons-of-ancyra"},
+    "Council of Neocaesarea": {"aliases": ["Neocaesarea", "Synod of Neocaesarea"], "default_work": "canons-of-neocaesarea"},
+    "Council of Gangra": {"aliases": ["Gangra", "Synod of Gangra"], "default_work": "canons-of-gangra"},
+    "Synod of Antioch": {"aliases": ["Council of Antioch", "Antioch in Encaeniis", "Synod of Antioch in Encaeniis"], "default_work": "canons-of-antioch"},
+    "Synod of Laodicea": {"aliases": ["Laodicea", "Council of Laodicea"], "default_work": "canons-of-laodicea"},
+    "First Council of Constantinople": {"aliases": ["Constantinople I", "Council of Constantinople", "1 Constantinople", "Second Ecumenical Council", "Const I"], "default_work": "canons-of-constantinople-i"},
+    "Council of Ephesus": {"aliases": ["Ephesus", "Third Ecumenical Council"], "default_work": "canons-of-ephesus"},
+    "Council of Chalcedon": {"aliases": ["Chalcedon", "Chalc", "Fourth Ecumenical Council"], "default_work": "canons-of-chalcedon"},
+    "Second Council of Constantinople": {"aliases": ["Constantinople II", "2 Constantinople", "Fifth Ecumenical Council", "Const II"]},
+    "Third Council of Constantinople": {"aliases": ["Constantinople III", "3 Constantinople", "Sixth Ecumenical Council", "Const III"]},
+    "Council in Trullo": {"aliases": ["Trullo", "Quinisext", "Quinisext Council", "Council of Trullo", "Trull"], "default_work": "canons-of-trullo"},
+    "Council of Sardica": {"aliases": ["Sardica", "Serdica", "Council of Serdica", "Sard"], "default_work": "canons-of-sardica"},
+    "Council of Carthage (419)": {"aliases": ["Carthage", "Council of Carthage", "Codex Canonum Ecclesiae Africanae", "African Code", "Carth"], "default_work": "canons-of-carthage-419"},
+    "Council of Constantinople (394)": {"aliases": ["Council of Constantinople under Nectarius"]},
+    "Council of Carthage under Cyprian": {"aliases": ["Carthage under Cyprian", "Council of Carthage (256)"]},
+    "Second Council of Nicaea": {"aliases": ["Nicaea II", "Nicea II", "Second Nicaea", "2 Nicaea", "Seventh Ecumenical Council"], "default_work": "canons-of-nicaea-ii"},
+    "Celestine of Rome": {"aliases": ["Celestine", "Coelestine", "Pope Celestine", "Celestine I"]},
+    "Justinian": {"aliases": ["Emperor Justinian", "Justinian I"]},
+    "Vigilius of Rome": {"aliases": ["Vigilius", "Pope Vigilius"]},
+    "Agatho of Rome": {"aliases": ["Agatho", "Pope Agatho"]},
+    "Constantine IV": {"aliases": ["Constantine Pogonatus"]},
+    "Constantine VI and Irene": {"aliases": ["Irene", "Empress Irene"]},
+    "Iconoclast Council of 754": {"aliases": ["Council of Hieria", "Hieria", "Conciliabulum"]},
+    "Apostolic Canons": {"aliases": ["Apostolical Canons", "Canons of the Apostles", "Can Ap", "Can Apost", "Canones Apostolorum"], "default_work": "the-canons-of-the-holy-and-altogether-august-apostles"},
+    "Amphilochius of Iconium": {"aliases": ["Amphilochius"]},
+    "Timothy of Alexandria": {"aliases": ["Timothy", "Timotheus of Alexandria"]},
+    "Theophilus of Alexandria": {"aliases": ["Theophilus Alex", "Theoph Alex"]},
+    "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
     "anf01": {
@@ -531,6 +671,202 @@
     },
     "npnf108": {
       "expositions-on-the-book-of-psalms": ["Expositions on the Psalms", "Exposition on the Psalms", "Expositions of the Psalms", "Exp Ps", "Exposition on Psalm", "Expositions on Psalm"]
+    },
+    "npnf109": {
+      "treatise-concerning-the-christian-priesthood": ["On the Priesthood", "Treatise on the Priesthood", "Concerning the Christian Priesthood", "De sacerdotio", "Sac", "De sac", "Sacerd", "De sacerd"],
+      "an-exhortation-to-theodore-after-his-fall": ["Exhortation to Theodore", "Exhortation to Theodore After His Fall", "To Theodore", "Ad Theodorum lapsum", "Ad Theod laps", "Ad Theod", "Theod laps", "Paraenesis ad Theodorum"],
+      "letter-to-a-young-widow": ["Letter to a Young Widow", "To a Young Widow", "Ad viduam iuniorem", "Ad viduam juniorem", "Ad vid iun", "Ad vid jun", "Vid iun"],
+      "homily-on-s-ignatius": ["Homily on S. Ignatius", "On S. Ignatius", "On Saint Ignatius", "Eulogy of Ignatius", "In sanctum Ignatium", "In s Ignatium", "In Ign", "Hom in Ign", "In S Ign"],
+      "homily-on-s-babylas": ["Homily on S. Babylas", "On S. Babylas", "On the Holy Martyr S. Babylas", "On Saint Babylas", "De sancto hieromartyre Babyla", "De s hieromart Bab", "In s Babylam", "Hom in Bab"],
+      "homily-concerning-lowliness-of-mind": ["Concerning Lowliness of Mind", "On Lowliness of Mind", "Homily Concerning Lowliness of Mind"],
+      "instructions-to-catechumens": ["Instructions to Catechumens", "Instruction to Catechumens", "Catecheses ad illuminandos", "Catechesis ad illuminandos", "Cat illum", "Catech illum", "Ad illum cat", "Ad illuminandos catechesis"],
+      "three-homilies-concerning-the-power-of-demons": ["Power of Demons", "Concerning the Power of Demons", "Homilies on the Power of Demons", "De diabolo tentatore", "Diab", "De diab", "De diab tent"],
+      "homily-on-matt-xxvi-39-father-if-it-be-possible": ["Father If It Be Possible", "Homily on Father If It Be Possible", "In illud Pater si possibile est", "Pater si poss"],
+      "homily-on-the-paralytic-let-down-through-the-roof": ["Homily on the Paralytic", "On the Paralytic", "Paralytic Let Down Through the Roof", "In paralyticum demissum per tectum", "In paralyt", "In paralyt demiss"],
+      "homily-to-those-who-had-not-attended-the-assembly": ["To Those Who Had Not Attended the Assembly", "Those Who Had Not Attended the Assembly", "If Thine Enemy Hunger", "In illud Si esurierit inimicus", "Si esurierit inimicus"],
+      "homily-against-publishing-the-errors-of-the-brethren": ["Against Publishing the Errors of the Brethren", "Publishing the Errors of the Brethren", "Against Uttering Imprecations"],
+      "two-homilies-on-eutropius": ["On Eutropius", "Homilies on Eutropius", "Eutropius", "In Eutropium", "In Eutrop", "Eutrop", "Hom in Eutrop"],
+      "no-one-can-harm-the-man-who-does-not-injure-himself": ["No One Can Harm the Man Who Does Not Injure Himself", "That No One Can Harm the Man Who Does Not Injure Himself", "Quod nemo laeditur nisi a se ipso", "Quod nemo laeditur", "Quod nemo laed", "Nemo laeditur"],
+      "letters-of-st-chrysostom-to-olympias": ["Letters to Olympias", "Letter to Olympias", "To Olympias"],
+      "correspondence-of-st-chrysostom-with-the-bishop-of-rome": ["Correspondence with the Bishop of Rome", "Correspondence with Innocent", "Letters to Innocent", "Letter to Innocent"],
+      "homilies-on-the-statues": ["Homilies on the Statues", "Statues", "On the Statues", "Homilies to the People of Antioch", "De statuis", "Ad populum Antiochenum", "Ad pop Ant", "Ad pop Antioch", "Hom de stat", "Stat", "De stat", "Hom in stat"]
+    },
+    "npnf110": {
+      "homilies-on-the-gospel-of-saint-matthew": ["Homilies on Matthew", "Homilies on the Gospel of Matthew", "Homilies on St. Matthew", "Homily on Matthew", "In Matthaeum homiliae", "Hom in Matt", "Hom in Mt", "Hom in Matth", "In Matt hom", "In Matth hom", "In Mt hom", "Hom Matt", "Hom Mt"]
+    },
+    "npnf111": {
+      "homilies-on-the-acts-of-the-apostles": ["Homilies on Acts", "Homilies on the Acts of the Apostles", "Commentary on the Acts of the Apostles", "In Acta apostolorum homiliae", "Hom in Act", "Hom in Acta", "In Act hom", "In Acta apost hom", "Hom Act", "In Act apost", "In Acta"],
+      "homilies-on-the-epistle-to-the-romans": ["Homilies on Romans", "Homilies on the Epistle to the Romans", "In epistulam ad Romanos homiliae", "Hom in Rom", "In Rom hom", "In ep ad Rom hom", "Hom Rom", "In Rom"]
+    },
+    "npnf112": {
+      "homilies-on-first-corinthians": ["Homilies on First Corinthians", "Homilies on 1 Corinthians", "Homilies on I Corinthians", "In epistulam I ad Corinthios homiliae", "Hom in 1 Cor", "In 1 Cor hom", "In ep 1 ad Cor hom", "Hom 1 Cor", "In 1 Cor"],
+      "homilies-on-second-corinthians": ["Homilies on Second Corinthians", "Homilies on 2 Corinthians", "Homilies on II Corinthians", "In epistulam II ad Corinthios homiliae", "Hom in 2 Cor", "In 2 Cor hom", "In ep 2 ad Cor hom", "Hom 2 Cor", "In 2 Cor"]
+    },
+    "npnf113": {
+      "commentary-on-galatians": ["Commentary on Galatians", "Homilies on Galatians", "In epistulam ad Galatas commentarius", "Comm in Gal", "In Gal comm", "In Gal", "Comm Gal", "In ep ad Gal comm"],
+      "homilies-on-ephesians": ["Homilies on Ephesians", "In epistulam ad Ephesios homiliae", "Hom in Eph", "In Eph hom", "Hom Eph", "In Eph"],
+      "homilies-on-philippians": ["Homilies on Philippians", "In epistulam ad Philippenses homiliae", "Hom in Phil", "In Phil hom", "Hom Phil", "In Phil"],
+      "homilies-on-colossians": ["Homilies on Colossians", "In epistulam ad Colossenses homiliae", "Hom in Col", "In Col hom", "Hom Col", "In Col"],
+      "homilies-on-first-thessalonians": ["Homilies on First Thessalonians", "Homilies on 1 Thessalonians", "In epistulam I ad Thessalonicenses homiliae", "Hom in 1 Thess", "In 1 Thess hom", "Hom 1 Thess", "In 1 Thess"],
+      "homilies-on-2-thessalonians": ["Homilies on Second Thessalonians", "Homilies on 2 Thessalonians", "In epistulam II ad Thessalonicenses homiliae", "Hom in 2 Thess", "In 2 Thess hom", "Hom 2 Thess", "In 2 Thess"],
+      "homilies-on-1-timothy": ["Homilies on First Timothy", "Homilies on 1 Timothy", "In epistulam I ad Timotheum homiliae", "Hom in 1 Tim", "In 1 Tim hom", "Hom 1 Tim", "In 1 Tim"],
+      "homilies-on-2-timothy": ["Homilies on Second Timothy", "Homilies on 2 Timothy", "In epistulam II ad Timotheum homiliae", "Hom in 2 Tim", "In 2 Tim hom", "Hom 2 Tim", "In 2 Tim"],
+      "homilies-on-titus": ["Homilies on Titus", "In epistulam ad Titum homiliae", "Hom in Tit", "In Tit hom", "Hom Tit", "In Tit"],
+      "homilies-on-philemon": ["Homilies on Philemon", "In epistulam ad Philemonem homiliae", "Hom in Philem", "In Philem hom", "Hom Philem", "In Philem", "Hom in Phlm", "In Phlm"]
+    },
+    "npnf114": {
+      "homilies-on-the-gospel-of-st-john": ["Homilies on the Gospel of St. John", "Homilies on John", "Homilies on St. John", "In Ioannem homiliae", "In Joannem homiliae", "Hom in Jo", "Hom in Joh", "Hom in Ioh", "Hom in Io", "In Jo hom", "In Joh hom", "In Ioh hom", "In Io hom", "Hom Jo", "Hom Joh", "Hom Io"],
+      "homilies-on-the-epistle-to-the-hebrews": ["Homilies on Hebrews", "Homilies on the Epistle to the Hebrews", "In epistulam ad Hebraeos homiliae", "Hom in Heb", "Hom in Hebr", "In Heb hom", "In Hebr hom", "In ep ad Hebr hom", "Hom Heb", "Hom Hebr", "In Heb", "In Hebr"]
+    },
+    "npnf201": {
+      "church-history": ["HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Ecclesiastical History", "Eccl Hist", "Church History", "Hist", "Hist eccl"],
+      "the-martyrs-of-palestine": ["Mart Pal", "De Mart Pal", "Martyrs of Palestine", "De martyribus Palaestinae"],
+      "life-of-constantine": ["VC", "V C", "Vit Const", "Vita Constantini", "Life of Constantine", "De vita Constantini"],
+      "oration-of-constantine": ["Or ad sanct", "Oratio ad sanctorum coetum", "Oration to the Assembly of the Saints", "Oration"],
+      "oration-in-praise-of-constantine": ["LC", "L C", "Laus Const", "Laus Constantini", "De laudibus Constantini", "Tricennial Oration", "Triakontaeterikos"]
+    },
+    "npnf202": {
+      "ecclesiastical-history-of-socrates": ["HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Ecclesiastical History", "Eccl Hist", "Hist"],
+      "ecclesiastical-history-of-sozomen": ["HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Ecclesiastical History", "Eccl Hist", "Hist"]
+    },
+    "npnf203": {
+      "the-anathemas-of-cyril-in-opposition-to-nestorius": ["Anathemas", "Anathematisms", "Twelve Anathemas", "Twelve Anathematisms", "Anath"],
+      "counter-statements-of-theodoret": ["Counter-Statements", "Counter Statements", "Reprehensio duodecim capitum", "Counter-Statements to Cyril"],
+      "ecclesiastical-history-of-theodoret": ["HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Ecclesiastical History", "Eccl Hist", "Hist"],
+      "dialogues-eranistes": ["Eranistes", "Eran", "Dialogues", "Dial"],
+      "letters-of-theodoret": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"],
+      "lives-of-illustrious-men": ["Vir Ill", "De Vir Ill", "De viris illustribus", "Illustrious Men", "Lives of Illustrious Men", "Vir ill"],
+      "lives-of-illustrious-men-gennadius": ["Vir Ill", "De Vir Ill", "De viris illustribus", "Illustrious Men", "Lives of Illustrious Men"],
+      "apology-of-rufinus": ["Apol", "Apology", "Apologia", "Apol c Hier", "Apologia contra Hieronymum", "Apology against Jerome"],
+      "apology-against-rufinus": ["Apol c Ruf", "Adv Ruf", "Contra Ruf", "Apologia adversus libros Rufini", "Apology against Rufinus", "Apology Against the Books of Rufinus", "Apol adv Ruf"],
+      "rufinus-apology-in-defence-of-himself": ["Apol ad Anast", "Apology to Anastasius", "Apologia ad Anastasium"],
+      "a-commentary-on-the-apostles-creed": ["Symb", "Expos Symb", "Expositio Symboli", "Commentary on the Apostles' Creed", "On the Creed", "Comm in Symb"]
+    },
+    "npnf204": {
+      "against-the-heathen-contra-gentes": ["C Gent", "Contra Gentes", "Against the Heathen", "Adv Gent", "Gent", "Against the Gentiles", "Oratio contra gentes"],
+      "the-incarnation-of-the-word": ["De Inc", "De Incarnatione", "Inc", "Incarn", "De Incarn", "On the Incarnation", "On the Incarnation of the Word", "De incarnatione Verbi"],
+      "deposition-of-arius-depositio-arii": ["Dep Ar", "Depositio Arii", "Deposition of Arius"],
+      "statement-of-faith-expositio-fidei": ["Expos Fid", "Expositio Fidei", "Statement of Faith"],
+      "on-luke-x-22-illud-omnia-c": ["In Illud Omnia", "Illud Omnia", "On Luke x 22", "On Matt xi 27"],
+      "encyclical-letter-epistola-encyclica": ["Ep Encycl", "Epistola Encyclica", "Encyclical Letter", "Encycl"],
+      "defence-against-the-arians-apologia-contra-arianos": ["Apol c Ar", "Apol Ar", "Apologia contra Arianos", "Defence against the Arians", "Apology against the Arians", "Apol sec", "Apologia secunda"],
+      "defence-of-the-nicene-definition-de-decretis": ["De Decr", "Decr", "De Decretis", "Defence of the Nicene Definition", "De decretis Nicaenae synodi"],
+      "defence-of-dionysius-de-sententia-dionysii": ["De Sent Dion", "Sent Dion", "De Sententia Dionysii", "Defence of Dionysius"],
+      "life-of-antony-vita-antoni": ["V Ant", "Vit Ant", "Vita Ant", "V Anton", "Vit Anton", "Vita Antonii", "Vita Antoni", "Life of Antony", "Life of St Antony", "Life of Anthony"],
+      "circular-to-bishops-of-egypt-and-libya-ad-episcopos-aegypti-et-libyae-epistola-encyclica": ["Ep Aeg Lib", "Ad Ep Aeg", "Ad Episcopos Aegypti", "Circular to Bishops of Egypt and Libya", "Ep ad episc Aeg et Lib"],
+      "apology-to-the-emperor-apologia-ad-constantium": ["Apol Const", "Apol ad Const", "Apologia ad Constantium", "Apology to Constantius", "Apology to the Emperor"],
+      "defence-of-his-flight-apologia-de-fuga": ["De Fuga", "Fug", "Apol Fug", "Apol de fuga", "Apologia de Fuga", "Defence of His Flight"],
+      "arian-history-historia-arianorum-ad-monachos": ["Hist Ar", "Historia Arianorum", "Arian History", "History of the Arians"],
+      "against-the-arians-orationes-contra-arianos-iv": ["C Ar", "Or c Ar", "Orat c Ar", "Contra Arianos", "Orationes contra Arianos", "Against the Arians", "Discourses against the Arians", "Or", "Orat"],
+      "on-the-councils-of-ariminum-and-seleucia-de-synodis": ["De Syn", "Syn", "De Synodis", "On the Councils", "On the Councils of Ariminum and Seleucia"],
+      "synodal-letter-to-the-people-of-antioch-tomus-ad-antiochenos": ["Tom ad Ant", "Tomus ad Antiochenos", "Tome to the Antiochenes", "Synodal Letter to the People of Antioch"],
+      "synodal-letter-to-the-bishops-of-africa-ad-afros-epistola-synodica": ["Ad Afr", "Ad Afros", "Ep ad Afros", "Letter to the Bishops of Africa"],
+      "letters-of-athanasius-with-two-ancient-chronicles-of-his-life": ["Ep", "Epp", "Epist", "Letter", "Letters", "Festal Letters", "Ep fest", "Festal Letter", "Epistle", "Epistles"]
+    },
+    "npnf205": {
+      "against-eunomius": ["C Eun", "Contra Eunomium", "Adv Eun", "Against Eunomius", "Eun", "c Eunom"],
+      "answer-to-eunomius-second-book": ["Ref Eun", "Refutatio confessionis Eunomii", "Answer to Eunomius' Second Book", "Refutation of Eunomius' Confession", "Contra Eunomium II"],
+      "on-the-holy-spirit": ["De Spir Sanct", "De Spiritu Sancto", "On the Holy Spirit", "Adv Maced", "Adversus Macedonianos", "Against the Macedonians"],
+      "on-the-holy-trinity-and-of-the-godhead-of-the-holy-spirit": ["Ad Eust", "Ad Eustathium", "On the Holy Trinity", "De Trinitate"],
+      "on-not-three-gods": ["Ad Abl", "Ad Ablabium", "Quod non sint tres dei", "Not Three Gods", "On Not Three Gods", "To Ablabius"],
+      "on-the-faith": ["Ad Simpl", "Ad Simplicium", "On the Faith", "De fide"],
+      "on-virginity": ["De Virg", "Virg", "De Virginitate", "On Virginity"],
+      "on-infants-early-deaths": ["De Infant", "De infantibus praemature abreptis", "On Infants' Early Deaths", "Infants' Early Deaths"],
+      "on-pilgrimages": ["De Iter Hier", "On Pilgrimages", "Pilgrimages", "Ep 2"],
+      "on-the-making-of-man": ["De Hom Opif", "Hom Opif", "De Opif Hom", "Opif", "De hominis opificio", "On the Making of Man", "Making of Man"],
+      "on-the-soul-and-the-resurrection": ["De An et Res", "De Anima et Resurrectione", "On the Soul and the Resurrection", "De an res", "Dialogue on the Soul and Resurrection"],
+      "the-great-catechism": ["Or Cat", "Orat Cat", "Or Catech", "Oratio Catechetica", "Oratio Catechetica Magna", "Great Catechism", "Catechetical Oration", "Cat Or"],
+      "funeral-oration-on-meletius": ["In Melet", "Or in Melet", "Oratio funebris in Meletium", "Funeral Oration on Meletius", "On Meletius"],
+      "on-the-baptism-of-christ": ["In Bapt Chr", "De Bapt Chr", "In diem luminum", "On the Baptism of Christ", "Day of Lights"],
+      "letters": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"]
+    },
+    "npnf206": {
+      "the-letters-of-st-jerome": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles", "Epistulae"],
+      "the-life-of-paulus-the-first-hermit": ["V Paul", "Vit Paul", "Vita Pauli", "Life of Paul", "Life of Paulus the First Hermit", "Life of Paul the Hermit"],
+      "the-life-of-s-hilarion": ["V Hil", "Vit Hil", "Vita Hilarionis", "Life of Hilarion", "Life of S Hilarion"],
+      "the-life-of-malchus-the-captive-monk": ["V Malch", "Vit Malch", "Vita Malchi", "Life of Malchus"],
+      "the-dialogue-against-the-luciferians": ["C Lucif", "Adv Lucif", "Contra Luciferianos", "Altercatio Luciferiani et Orthodoxi", "Dialogue against the Luciferians", "Against the Luciferians"],
+      "the-perpetual-virginity-of-blessed-mary": ["Adv Helv", "C Helv", "Adversus Helvidium", "Against Helvidius", "Perpetual Virginity of Blessed Mary", "Perpetual Virginity"],
+      "against-jovinianus": ["Adv Jov", "Adv Iov", "C Jov", "Adversus Jovinianum", "Adversus Iovinianum", "Against Jovinian", "Against Jovinianus"],
+      "against-vigilantius": ["C Vig", "Adv Vig", "Contra Vigilantium", "Against Vigilantius"],
+      "to-pammachius-against-john-of-jerusalem": ["C Ioh Hier", "C Joh Hier", "Contra Ioannem Hierosolymitanum", "Against John of Jerusalem", "To Pammachius against John of Jerusalem"],
+      "against-the-pelagians": ["Dial c Pel", "Adv Pel", "Dialogi contra Pelagianos", "Dialogue against the Pelagians", "Against the Pelagians"]
+    },
+    "npnf207": {
+      "catechetical-lectures": ["Cat", "Catech", "Catecheses", "Catechetical Lectures", "Lectures", "Lecture", "Myst", "Mystagogical Catecheses", "Cat Myst"],
+      "procatechesis": ["Procat", "Procatech", "Procatechesis", "Prologue to the Catechetical Lectures"],
+      "orations": ["Or", "Orat", "Oratio", "Orationes", "Oration", "Orations", "Theological Orations"],
+      "letters-of-gregory-nazianzen": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"]
+    },
+    "npnf208": {
+      "de-spiritu-sancto": ["De Spir Sanct", "De Spir S", "Spir", "De Spiritu Sancto", "On the Holy Spirit", "Spir Sanct", "DSS"],
+      "the-hexaemeron": ["Hex", "Hexaem", "Hexaemeron", "Hom in Hex", "Homilies on the Hexaemeron", "Hexaëmeron"],
+      "the-letters": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"]
+    },
+    "npnf209": {
+      "de-synodis-or-on-the-councils": ["De Syn", "Syn", "De Synodis", "On the Councils"],
+      "de-trinitate-or-on-the-trinity": ["De Trin", "Trin", "De Trinitate", "On the Trinity"],
+      "homilies-on-psalms-i-liii-cxxx": ["Tract in Ps", "Tractatus super Psalmos", "In Ps", "Homilies on the Psalms", "Homilies on Psalms", "On the Psalms"],
+      "exposition-of-the-orthodox-faith": ["De Fide Orth", "Fid Orth", "De fide orthodoxa", "Expos Fid", "Expositio fidei", "Exposition of the Orthodox Faith", "Orthodox Faith", "F O"]
+    },
+    "npnf210": {
+      "on-the-duties-of-the-clergy": ["De Off", "Off", "De Officiis", "De Officiis Ministrorum", "On the Duties of the Clergy", "Duties of the Clergy"],
+      "on-the-holy-spirit": ["De Spir Sanct", "De Spiritu Sancto", "On the Holy Spirit", "Spir"],
+      "on-the-decease-of-his-brother-satyrus": ["De Exc Sat", "De Excessu Fratris", "De excessu fratris sui Satyri", "On the Death of Satyrus", "On the Decease of His Brother Satyrus", "Exc Sat"],
+      "exposition-of-the-christian-faith": ["De Fide", "Fid", "De Fide ad Gratianum", "Exposition of the Christian Faith", "On the Christian Faith", "On the Faith"],
+      "on-the-mysteries": ["De Myst", "Myst", "De Mysteriis", "On the Mysteries"],
+      "concerning-repentance": ["De Paen", "De Poen", "Paen", "De Paenitentia", "De Poenitentia", "Concerning Repentance", "On Repentance"],
+      "concerning-virgins": ["De Virg", "Virg", "De Virginibus", "Concerning Virgins", "On Virgins"],
+      "concerning-widows": ["De Vid", "Vid", "De Viduis", "Concerning Widows", "On Widows"],
+      "letters-of-ambrose": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"],
+      "sermon-against-auxentius": ["C Aux", "Contra Auxentium", "Sermo contra Auxentium", "Sermon against Auxentius", "Against Auxentius"]
+    },
+    "npnf211": {
+      "on-the-life-of-st-martin": ["V Mart", "Vit Mart", "Vita Martini", "Vita S Martini", "Life of St Martin", "Life of Martin"],
+      "the-letters-of-sulpitius-severus": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"],
+      "dialogues-of-sulpitius-severus": ["Dial", "Dialogi", "Dialogues"],
+      "the-doubtful-letters-of-sulpitius-severus": ["Doubtful Letters", "Ep dub", "Spurious Letters"],
+      "the-sacred-history-of-sulpitius-severus": ["Chron", "Chronica", "Hist Sacr", "Historia Sacra", "Sacred History", "Chronicle"],
+      "commonitory": ["Common", "Comm", "Commonit", "Commonitorium", "Commonitory"],
+      "institutes": ["Inst", "Instit", "De Inst", "De Institutis Coenobiorum", "De institutis coenobiorum", "Institutes"],
+      "conferences": ["Conl", "Coll", "Conf", "Collat", "Collationes", "Conlationes", "Conferences", "Conference"],
+      "on-the-incarnation-of-the-lord": ["De Inc", "De Incarn", "De Incarnatione", "De Incarnatione Domini", "On the Incarnation", "On the Incarnation of the Lord", "Contra Nestorium"]
+    },
+    "npnf212": {
+      "letters-of-leo": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles"],
+      "sermons-of-leo": ["Serm", "Sermo", "Sermones", "Sermon", "Sermons", "Tract", "Tractatus"],
+      "pastoral-rule": ["Reg Past", "Past", "Regula Pastoralis", "Liber Regulae Pastoralis", "Pastoral Rule", "Pastoral Care", "Cura Pastoralis", "Book of Pastoral Rule"],
+      "register-of-the-epistles": ["Ep", "Epp", "Epist", "Reg", "Reg Ep", "Registrum", "Registrum Epistolarum", "Register", "Letters", "Letter", "Epistle", "Epistles"]
+    },
+    "npnf213": {
+      "register-of-the-epistles": ["Ep", "Epp", "Epist", "Reg", "Reg Ep", "Registrum", "Registrum Epistolarum", "Register", "Letters", "Letter", "Epistle", "Epistles"],
+      "nisibene-hymns": ["Carm Nis", "Carmina Nisibena", "Nisibene Hymns", "Nisibene"],
+      "hymns-on-the-nativity": ["Hymn Nat", "De Nativitate", "Hymns on the Nativity", "Nativity"],
+      "hymns-for-the-feast-of-the-epiphany": ["Hymn Epiph", "De Epiphania", "Hymns for the Epiphany", "Hymns on the Epiphany", "Epiphany"],
+      "the-pearl": ["Pearl", "De Margarita", "The Pearl", "Hymns on the Pearl"],
+      "three-homilies": ["Hom", "Homilies", "Homily", "Sermons"],
+      "demonstrations": ["Dem", "Demonstr", "Demonstrationes", "Demonstrations", "Demonstration", "Expositions"]
+    },
+    "npnf214": {
+      "canons-of-nicaea": ["Can", "Canon", "Canons", "Canons of Nicaea", "Canons of Nice", "Nicene Canons"],
+      "nicene-creed": ["Creed", "Nicene Creed", "Symbol", "Symbolum"],
+      "synodal-letter-nicaea": ["Synodal Letter", "Ep Syn", "Synodical Letter"],
+      "canons-of-ancyra": ["Can", "Canon", "Canons"],
+      "canons-of-neocaesarea": ["Can", "Canon", "Canons"],
+      "canons-of-gangra": ["Can", "Canon", "Canons"],
+      "canons-of-antioch": ["Can", "Canon", "Canons"],
+      "canons-of-laodicea": ["Can", "Canon", "Canons"],
+      "canons-of-constantinople-i": ["Can", "Canon", "Canons"],
+      "creed-of-constantinople-i": ["Creed", "Niceno-Constantinopolitan Creed", "Symbol"],
+      "canons-of-ephesus": ["Can", "Canon", "Canons"],
+      "canons-of-chalcedon": ["Can", "Canon", "Canons"],
+      "the-definition-of-faith-of-the-council-of-chalcedon": ["Definition", "Definition of Faith", "Chalcedonian Definition", "Def"],
+      "canons-of-trullo": ["Can", "Canon", "Canons"],
+      "canons-of-sardica": ["Can", "Canon", "Canons"],
+      "canons-of-carthage-419": ["Can", "Canon", "Canons"],
+      "canons-of-nicaea-ii": ["Can", "Canon", "Canons"],
+      "the-canons-of-the-holy-and-altogether-august-apostles": ["Can", "Canon", "Canons", "Apostolic Canons", "Apostolical Canons"],
+      "the-tome-of-st-leo": ["Tome", "Tomus", "Tomus ad Flavianum", "Tome of Leo"]
     }
   },
   "authorship": {
@@ -710,6 +1046,9 @@
     },
     "npnf101": {
       "letters-of-st-augustin": ["mixed", "Augustine's letters, with some written to him by others (Jerome, Nebridius, Paulinus of Nola and Therasia, Maximus of Madaura, Publicola, Dioscorus, Volusian, Marcellinus, the emperors Honorius and Theodosius and more). Each letter's heading names its writer; check it before attributing a letter's words to Augustine."]
+    },
+    "npnf109": {
+      "correspondence-of-st-chrysostom-with-the-bishop-of-rome": ["mixed", "Four letters: two by Chrysostom to Innocent of Rome (1, 2) and two by Innocent, to Chrysostom (3) and to the clergy and people of Constantinople (4). Check the letter's heading."]
     }
   },
   "notes": {
@@ -719,6 +1058,10 @@
     },
     "npnf108": {
       "expositions-on-the-book-of-psalms": "NPNF numbers the psalms as the English Bible does; Augustine, and modern editions and citations of the Enarrationes in Psalmos, follow the Greek and Latin numbering, one lower for most psalms (NPNF Psalm 51 is En. Ps. 50). The Latin titles (En. Ps., Enarr. in Ps.) are read with the Latin numbers; the English title ('Exposition on Psalm 51') with NPNF's. This lookup used NPNF's number."
+    },
+    "npnf109": {
+      "letters-of-st-chrysostom-to-olympias": "NPNF translates six of Chrysostom's letters (five to Olympias and one to the presbyters of Antioch) without their numbers in the modern collections; they are numbered here 1–6 in NPNF's order, not as Ep. ad Olymp. 1–17 are.",
+      "correspondence-of-st-chrysostom-with-the-bishop-of-rome": "The four letters are numbered here 1–4 in NPNF's order: Chrysostom to Innocent (1, 2), Innocent to Chrysostom (3), Innocent to the clergy and people of Constantinople (4)."
     }
   },
   "numbering": {
@@ -756,6 +1099,20 @@
           "Enarrat Ps",
           "Enarrat in Ps"
         ]
+      }
+    }
+  },
+  "chapter_notes": {
+    "_comment": "per volume, work slug -> chapter -> a note every lookup of that chapter carries",
+    "npnf110": {
+      "homilies-on-the-gospel-of-saint-matthew": {
+        "52": "CCEL's text of NPNF1 10 has lost the end of Homily 52 (after “…I will make them white as snow”) and the opening of Homily 53. Check the printed edition.",
+        "53": "CCEL's text of NPNF1 10 has lost the heading, Scripture text (Matt. 15:32) and opening of Homily 53; it is given from its first surviving paragraph (“Both above, when going to do this miracle…”). Check the printed edition.",
+        "54": "CCEL's text of NPNF1 10 has lost the end of Homily 53 and the heading, Scripture text (Matt. 16:13) and opening of Homily 54; it is given from its first surviving paragraph (“Wherefore hath he mentioned the founder of the city?”). Check the printed edition.",
+        "57": "CCEL's text of NPNF1 10 has lost the end of Homily 57 (after “…baser than both dogs and asses”) and the opening of Homily 58. Check the printed edition.",
+        "58": "CCEL's text of NPNF1 10 has lost the heading, Scripture text (Matt. 17:22) and opening of Homily 58; it is given from its first surviving paragraph (“For after thus speaking, He saith, ‘But lest we should offend them…’”). Check the printed edition.",
+        "78": "CCEL's text of NPNF1 10 has lost the end of Homily 78 (after “…with regard to His manhood”) and the opening of Homily 79. Check the printed edition.",
+        "79": "CCEL's text of NPNF1 10 has lost the heading, Scripture text (Matt. 25:31) and opening of Homily 79; it is given from its first surviving paragraph (“But while the brutes have from nature their unfruitfulness…”). Check the printed edition."
       }
     }
   }

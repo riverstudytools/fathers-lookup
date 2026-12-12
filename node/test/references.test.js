@@ -83,11 +83,11 @@ const CASES = [
   ['ANF 1:415', { pagesExact: 'ANF 1:415' }],
   ['ANF I, p. 415', { pagesExact: 'ANF 1:415' }],
   ['ANF 1:415-416', { pagesExact: 'ANF 1:415–416' }],
-  ['NPNF2 1:1', { error: /not imported/ }],
+  ['NPNF2 15:1', { error: /not imported/ }],
   ['ANF 1:415-410', { error: /runs backwards/ }],
   ['ANF 1:415-9999', { error: /not found/ }],
   // things that must NOT resolve to something in the imported volumes
-  ['John Chrysostom, Hom. in Matt. 50.3', { error: /no imported work/ }],   // a Nicene Father not imported (NPNF1 10)
+  ['Bede, Hist. eccl. 1.1', { error: /no imported work/ }],          // a Father the three series do not have
   // a title two imported authors share needs the author
   ['De Res. 3', { error: /more than one work/ }],
   ['Justin, De Res. 3', { slug: 'on-the-resurrection-fragments', loc: '3' }],
@@ -259,6 +259,79 @@ const CASES = [
   ['En. Ps. 9.5', { slug: 'expositions-on-the-book-of-psalms', loc: '9.5', note: /divides En\. Ps\. 9/ }],
   ['En. Ps. 9.25', { error: /cannot be matched/ }],
   ['En. Ps. 115.2', { slug: 'expositions-on-the-book-of-psalms', loc: '116.2', note: /114 and 115 together/ }],
+
+  // NPNF1 9–14: John Chrysostom
+  ['John Chrysostom, Hom. in Matt. 50.3', { slug: 'homilies-on-the-gospel-of-saint-matthew', loc: '50.3', pages: ['302'] }],
+  ['Chrysostom, Homilies on Matthew 12.1', { slug: 'homilies-on-the-gospel-of-saint-matthew', loc: '12.1' }],   // section 1 unprinted
+  ['Hom. in Matt. 55.1', { slug: 'homilies-on-the-gospel-of-saint-matthew', loc: '55.1', pages: ['324'] }],   // 'Homily LV.' over CCEL's n="LIII"
+  ['Hom. in Matt. 90', { slug: 'homilies-on-the-gospel-of-saint-matthew', loc: '90.1' }],
+  ['Hom. in Matt. 53', { slug: 'homilies-on-the-gospel-of-saint-matthew', loc: '53.1', note: /lost the heading/ }],
+  ['Hom. in Matt. 71.2', { slug: 'homilies-on-the-gospel-of-saint-matthew', note: /has no section numbers/ }],
+  ['Chrysostom, Hom. in Jo. 1.2', { slug: 'homilies-on-the-gospel-of-st-john', loc: '1.2', pages: ['1'] }],   // '[2.] For the son of thunder…'
+  ['Hom. in Jo. 88', { slug: 'homilies-on-the-gospel-of-st-john', loc: '88.1' }],
+  ['Hom. in Heb. 1.1', { slug: 'homilies-on-the-epistle-to-the-hebrews', loc: '1.1', pages: ['366'] }],
+  ['Hom. in Heb. 0.1', { slug: 'homilies-on-the-epistle-to-the-hebrews', loc: '0.1' }],   // Chrysostom's own argument
+  ['Hom. in 1 Cor. 7.4', { slug: 'homilies-on-first-corinthians', loc: '7.4', pages: ['35'] }],
+  ['Hom. in 2 Cor. 2.2', { slug: 'homilies-on-second-corinthians', loc: '2.2' }],
+  ['Hom. in Rom. 0', { slug: 'homilies-on-the-epistle-to-the-romans', loc: '0' }],
+  ['Hom. in Rom. 32', { slug: 'homilies-on-the-epistle-to-the-romans', loc: '32' }],
+  ['Hom. in Act. 1', { slug: 'homilies-on-the-acts-of-the-apostles', loc: '1', pages: ['1'] }],
+  ['Hom. in Eph. 4.2', { slug: 'homilies-on-ephesians', loc: '4', note: /does not number sections/ }],
+  ['Comm. in Gal. 1', { slug: 'commentary-on-galatians', loc: '1' }],
+  ['Hom. in Phil. 0', { slug: 'homilies-on-philippians', loc: '0.1' }],   // the Introductory Discourse numbers from '2.'
+  ['Hom. in Philem. 3', { slug: 'homilies-on-philemon', loc: '3' }],
+  ['Hom. in 2 Thess. 1', { slug: 'homilies-on-2-thessalonians', loc: '1' }],
+  ['Chrys., De sacerdotio 3.4', { slug: 'treatise-concerning-the-christian-priesthood', loc: '3.4', pages: ['46'] }],
+  ['De sac. 6.4', { slug: 'treatise-concerning-the-christian-priesthood', loc: '6.4' }],
+  ['Ad Theod. laps. 2.3', { slug: 'an-exhortation-to-theodore-after-his-fall', loc: '2.3' }],
+  ['Ad pop. Ant. 2.3', { slug: 'homilies-on-the-statues', loc: '2.3', pages: ['345'] }],
+  ['De statuis 21.1', { slug: 'homilies-on-the-statues', loc: '21.1' }],
+  ['Cat. illum. 2.3', { slug: 'instructions-to-catechumens', loc: '2.3' }],
+  ['De diabolo tentatore 3.1', { slug: 'three-homilies-concerning-the-power-of-demons', loc: '3.1' }],
+  ['In Eutrop. 2.5', { slug: 'two-homilies-on-eutropius', loc: '2.5' }],
+  ['Quod nemo laeditur 3', { slug: 'no-one-can-harm-the-man-who-does-not-injure-himself', loc: '3' }],
+  ['In s. Ignatium 2', { slug: 'homily-on-s-ignatius', loc: '2' }],
+  ['Letters to Olympias 2', { slug: 'letters-of-st-chrysostom-to-olympias', loc: '2.1', note: /NPNF's order/ }],
+  ['NPNF1 10:331', { pagesExact: 'NPNF1 10:331' }],
+  ['Homilies on John 1.2', { slug: 'homilies-on-the-gospel-of-st-john', loc: '1.2' }],
+
+  // NPNF2 1–14
+  ['Eusebius, HE 3.39.4', { slug: 'church-history', loc: '3.39.4', pages: ['171'] }],
+  ['Eus. Mart. Pal. 11', { slug: 'the-martyrs-of-palestine', loc: '11.1' }],
+  ['Socrates, HE 1.8', { slug: 'ecclesiastical-history-of-socrates', loc: '1.8' }],
+  ['Sozomen, HE 2.1', { slug: 'ecclesiastical-history-of-sozomen', loc: '2.1' }],
+  ['Theodoret, HE 1.4', { slug: 'ecclesiastical-history-of-theodoret', loc: '1.4' }],
+  ['Athanasius, De Inc. 54', { slug: 'the-incarnation-of-the-word', loc: '54.1' }],          // '§54.': a chapter
+  ['Athanasius, C. Gent. 2', { slug: 'against-the-heathen-contra-gentes', loc: '2.1' }],
+  ['Athanasius, Or. c. Ar. 1.8', { slug: 'against-the-arians-orationes-contra-arianos-iv', loc: '1.8' }],   // in a book: '§8.' a section
+  ['Athanasius, Vita Ant. 14', { slug: 'life-of-antony-vita-antoni', loc: '14', pages: ['200'] }],
+  ['Gregory of Nyssa, C. Eun. 1.2', { slug: 'against-eunomius', loc: '1.2', pages: ['36'] }],   // rebuilt from CCEL's ePUB
+  ['Greg. Nyss., De hom. opif. 16.7', { slug: 'on-the-making-of-man', loc: '16.7', pages: ['404'] }],
+  ['Gregory of Nyssa, Or. Cat. 5', { slug: 'the-great-catechism', loc: '5' }],
+  ['Jerome, Ep. 22.30', { slug: 'the-letters-of-st-jerome', loc: '22.30' }],
+  ['Adv. Jov. 1.3', { slug: 'against-jovinianus', loc: '1.3' }],
+  ['Cyril of Jerusalem, Cat. 4.2', { slug: 'catechetical-lectures', loc: '4.2', pages: ['19'] }],
+  ['Greg. Naz. Or. 29.2', { slug: 'orations', loc: '29.2', pages: ['301'] }],             // 'II. The three most ancient…'
+  ['Basil, De Spiritu Sancto 9.22', { slug: 'de-spiritu-sancto', loc: '9.22', pages: ['15'] }],
+  ['Hilary, De Trin. 2.1', { slug: 'de-trinitate-or-on-the-trinity', loc: '2.1' }],
+  ['John of Damascus, De fide orth. 3.12', { slug: 'exposition-of-the-orthodox-faith', loc: '3.12' }],
+  ['Ambrose, De Off. 1.1.1', { slug: 'on-the-duties-of-the-clergy', loc: '1.1.1' }],
+  ['Ambrose, Ep. 20.1', { slug: 'letters-of-ambrose', loc: '20.1' }],
+  ['Cassian, Conf. 9.15', { slug: 'conferences', loc: '9.15' }],                          // Conference as a book
+  ['Cassian, Inst. 4.1', { slug: 'institutes', loc: '4.1' }],
+  ['Leo, Ep. 28.3', { slug: 'letters-of-leo', loc: '28.3', pages: ['40'] }],               // 'III. …': the editor's head
+  ['Leo, Serm. 21.3', { slug: 'sermons-of-leo', loc: '21.3' }],
+  ['Gregory the Great, Reg. Past. 1.1', { slug: 'pastoral-rule', loc: '1.1' }],
+  ['Gregory the Great, Ep. 1.1', { slug: 'register-of-the-epistles', loc: '1.1' }],
+  ['Gregory the Great, Ep. 9.1', { slug: 'register-of-the-epistles', loc: '9.1', pages: ['1'] }],   // continued in NPNF2 13
+  ['Aphrahat, Dem. 1.2', { slug: 'demonstrations', loc: '1.2' }],
+  ['Nicaea, Canon 6', { slug: 'canons-of-nicaea', loc: '6', pages: ['15'] }],
+  ['Chalcedon, Can. 28', { slug: 'canons-of-chalcedon', loc: '28', pages: ['287'] }],
+  ['Apostolic Canons 85', { slug: 'the-canons-of-the-holy-and-altogether-august-apostles', loc: '85' }],
+  ['Conf. 1.1.1', { slug: 'the-confessions', loc: '1.1.1', note: /also fits John Cassian, Conferences/ }],   // the older meaning holds
+  ['Dial. 81.4', { slug: 'dialogue-with-trypho', note: /also fits/ }],
+  ['Theodoret, Dial. 1', { slug: 'dialogues-eranistes' }],
+  ['NPNF2 5:36', { pagesExact: 'NPNF2 5:36' }],
 ];
 
 for (const [ref, exp] of CASES) {

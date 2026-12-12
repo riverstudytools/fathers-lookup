@@ -1,0 +1,456 @@
+page	status	word_offset	detail
+I	MARKER_MISSING		nearby markers: iii,800,784
+iii	OK	24	
+V	MARKER_MISSING		nearby markers: iii
+VI	MARKER_MISSING		nearby markers: 
+VII	MARKER_MISSING		nearby markers: i
+i	OK	30	
+ii	OK	55	
+iv	OK	36	
+v	OK	49	
+vi	OK	49	
+vii	OK	55	
+viii	OK	54	
+ix	OK	57	
+x	OK	30	
+xi	OK	53	
+xii	OK	60	
+xiii	OK	44	
+xiv	OK	57	
+xv	OK	51	
+xvi	OK	62	
+xvii	OK	58	
+xviii	OK	54	
+xix	OK	34	
+xx	OK	35	
+xxi	OK	48	
+xxii	OK	54	
+xxiii	OK	68	
+xxiv	OK	53	
+xxv	OK	59	
+xxvi	OK	49	
+xxvii	OK	49	
+xxviii	OK	52	
+xxix	OK	44	
+xxx	OK	56	
+xxxi	OK	52	
+xxxii	OK	59	
+xxxiii	OK	47	
+xxxiv	OK	45	
+xxxv	OK	52	
+xxxvi	OK	60	
+xxxvii	OK	47	
+xxxviii	OK	46	
+xxxix	OK	59	
+xl	OK	46	
+xli	OK	63	
+xlii	OK	65	
+xliii	OK	45	
+xliv	OK	59	
+xlv	OK	50	
+xlvi	OK	71	
+xlvii	OK	56	
+xlviii	OK	50	
+xlix	OK	51	
+l	OK	60	
+li	OK	57	
+lii	OK	60	
+liii	OK	54	
+liv	OK	50	
+lv	OK	61	
+lvi	OK	58	
+lvii	OK	61	
+lviii	OK	24	
+lix	OK	50	
+lx	OK	56	
+lxi	OK	60	
+lxii	OK	50	
+lxiii	OK	58	
+lxiv	OK	49	
+lxv	OK	57	
+lxvi	OK	55	
+lxvii	OK	51	
+lxviii	OK	62	
+lxix	OK	45	
+lxx	OK	-159	
+lxxi	OK	52	
+lxxii	OK	51	
+lxxiii	OK	49	
+lxxiv	OK	55	
+lxxv	OK	57	
+lxxvi	OK	51	
+lxxvii	OK	64	
+lxxviii	OK	53	
+lxxix	OK	35	
+lxxx	OK	57	
+lxxxi	OK	51	
+lxxxii	OK	51	
+lxxxiii	OK	53	
+lxxxiv	OK	68	
+lxxxv	OK	42	
+lxxxvi	OK	47	
+lxxxvii	OK	48	
+lxxxviii	OK	26	
+lxxxix	OK	60	
+xc	OK	58	
+xci	OK	55	
+xcii	OK	55	
+xciii	OK	60	
+xciv	OK	57	
+xcv	OK	56	
+xcvi	OK	42	
+1	OK	40	
+2	OK	50	
+3	OK	52	
+4	OK	9	
+5	OK	45	
+6	OK	52	
+7	OK	56	
+8	OK	53	
+9	OK	64	
+10	OK	59	
+11	OK	53	
+12	OK	30	
+13	OK	67	
+14	OK	64	
+15	OK	64	
+16	OK	26	
+17	MARKER_MISSING		nearby markers: 15
+18	MARKER_MISSING		nearby markers: 
+19	OK	60	
+20	OK	46	
+21	OK	60	
+22	OK	51	
+23	OK	58	
+24	OK	63	
+25	OK	60	
+26	OK	53	
+27	OK	54	
+28	OK	66	
+29	OK	60	
+31	OK	36	
+32	OK	45	
+33	OK	57	
+34	OK	53	
+35	OK	62	
+36	OK	53	
+37	OK	51	
+38	OK	54	
+39	OK	54	
+40	OK	3	
+41	OK	62	
+42	OK	52	
+43	OK	62	
+44	OK	57	
+45	OK	65	
+46	OK	48	
+47	OK	50	
+48	OK	58	
+49	OK	62	
+50	OK	60	
+51	OK	52	
+52	OK	15	
+53	OK	57	
+54	OK	54	
+55	OK	53	
+56	OK	69	
+57	OK	62	
+58	OK	30	
+59	OK	66	
+60	OK	57	
+61	OK	57	
+62	OK	19	
+63	OK	71	
+64	OK	66	
+65	OK	63	
+66	OK	60	
+67	OK	51	
+68	OK	70	
+69	OK	54	
+70	OK	44	
+71	OK	17	
+72	OK	70	
+73	OK	60	
+74	OK	30	
+75	OK	73	
+76	OK	56	
+77	OK	53	
+78	OK	43	
+79	OK	65	
+80	OK	65	
+81	OK	67	
+82	OK	62	
+83	OK	65	
+84	OK	49	
+85	OK	17	
+86	OK	54	
+87	OK	62	
+88	OK	58	
+89	OK	66	
+90	OK	57	
+91	OK	50	
+92	OK	54	
+93	OK	65	
+94	OK	54	
+95	OK	69	
+96	OK	60	
+97	OK	33	
+98	OK	20	
+99	OK	67	
+100	OK	54	
+101	OK	61	
+102	OK	57	
+103	OK	58	
+104	OK	61	
+105	OK	50	
+106	OK	60	
+107	OK	70	
+108	OK	63	
+109	OK	70	
+110	OK	50	
+111	OK	67	
+112	OK	58	
+113	OK	65	
+114	OK	39	
+115	OK	64	
+116	OK	58	
+117	OK	61	
+118	OK	16	
+119	OK	62	
+120	OK	48	
+121	OK	64	
+122	OK	62	
+123	OK	61	
+124	OK	55	
+125	OK	53	
+126	OK	58	
+127	OK	57	
+128	OK	65	
+129	OK	54	
+130	OK	54	
+131	OK	72	
+132	OK	52	
+133	OK	59	
+134	OK	58	
+135	OK	64	
+136	OK	67	
+137	OK	17	
+138	OK	66	
+139	OK	54	
+140	OK	70	
+141	OK	72	
+142	OK	53	
+143	OK	57	
+144	OK	54	
+145	OK	71	
+146	OK	57	
+147	OK	45	
+148	OK	70	
+149	OK	54	
+150	OK	59	
+151	OK	56	
+152	OK	57	
+153	OK	66	
+154	OK	52	
+155	OK	18	
+156	OK	67	
+157	OK	56	
+158	OK	37	
+159	OK	56	
+160	OK	58	
+161	OK	44	
+162	OK	58	
+163	OK	71	
+164	OK	52	
+165	OK	59	
+166	OK	49	
+167	OK	67	
+168	OK	31	
+169	OK	64	
+170	OK	63	
+171	OK	68	
+172	OK	52	
+173	OK	58	
+174	OK	64	
+175	OK	59	
+176	OK	61	
+177	OK	61	
+178	OK	66	
+179	OK	43	
+180	OK	57	
+181	OK	32	
+182	OK	19	
+183	OK	55	
+184	OK	62	
+185	OK	64	
+186	OK	64	
+187	OK	54	
+188	OK	63	
+189	OK	72	
+190	OK	53	
+191	OK	53	
+192	OK	48	
+193	OK	58	
+194	OK	56	
+195	OK	65	
+196	OK	46	
+197	OK	53	
+198	OK	57	
+199	OK	59	
+200	OK	65	
+201	OK	57	
+202	OK	54	
+203	OK	17	
+204	OK	52	
+205	OK	31	
+206	OK	55	
+207	OK	54	
+208	OK	73	
+209	OK	32	
+210	OK	66	
+211	OK	61	
+212	OK	48	
+213	OK	71	
+214	OK	53	
+215	OK	52	
+216	OK	53	
+217	MARKER_MISSING		nearby markers: 216
+218	OK	17	
+219	OK	58	
+220	OK	48	
+221	OK	37	
+222	OK	63	
+223	OK	47	
+224	OK	51	
+225	OK	52	
+226	OK	63	
+227	OK	36	
+228	OK	60	
+229	OK	29	
+230	OK	53	
+231	OK	51	
+232	OK	58	
+233	OK	62	
+235	OK	43	
+236	OK	4	
+237	OK	56	
+238	OK	29	
+239	OK	55	
+240	OK	64	
+241	OK	53	
+242	OK	53	
+243	OK	64	
+244	OK	35	
+245	OK	52	
+246	OK	45	
+247	OK	50	
+248	OK	57	
+ib	MARKER_MISSING		nearby markers: 
+iib	MARKER_MISSING		nearby markers: 
+viib	MARKER_MISSING		nearby markers: 
+viiib	MARKER_MISSING		nearby markers: 
+1b	MARKER_MISSING		nearby markers: 
+2b	MARKER_MISSING		nearby markers: 
+3b	MARKER_MISSING		nearby markers: 
+4b	MARKER_MISSING		nearby markers: 
+5b	MARKER_MISSING		nearby markers: 
+6b	MARKER_MISSING		nearby markers: 
+7b	MARKER_MISSING		nearby markers: 
+8b	MARKER_MISSING		nearby markers: 
+9b	MARKER_MISSING		nearby markers: 
+10b	MARKER_MISSING		nearby markers: 
+11b	MARKER_MISSING		nearby markers: 
+12b	MARKER_MISSING		nearby markers: 
+13b	MARKER_MISSING		nearby markers: 
+14b	MARKER_MISSING		nearby markers: 
+15b	MARKER_MISSING		nearby markers: 
+16b	MARKER_MISSING		nearby markers: 
+17b	MARKER_MISSING		nearby markers: 
+18b	MARKER_MISSING		nearby markers: 
+19b	MARKER_MISSING		nearby markers: 
+20b	MARKER_MISSING		nearby markers: 1666
+21b	MARKER_MISSING		nearby markers: 
+22b	MARKER_MISSING		nearby markers: 
+23b	MARKER_MISSING		nearby markers: 
+24b	MARKER_MISSING		nearby markers: 
+25b	MARKER_MISSING		nearby markers: 
+26b	MARKER_MISSING		nearby markers: 
+27b	MARKER_MISSING		nearby markers: 
+28b	MARKER_MISSING		nearby markers: 
+29b	MARKER_MISSING		nearby markers: 
+30b	MARKER_MISSING		nearby markers: 
+31b	MARKER_MISSING		nearby markers: 
+32b	MARKER_MISSING		nearby markers: 
+33b	MARKER_MISSING		nearby markers: 
+34b	MARKER_MISSING		nearby markers: 
+35b	MARKER_MISSING		nearby markers: 
+36b	MARKER_MISSING		nearby markers: 
+37b	MARKER_MISSING		nearby markers: 
+38b	MARKER_MISSING		nearby markers: 
+39b	MARKER_MISSING		nearby markers: 
+40b	MARKER_MISSING		nearby markers: 
+41b	MARKER_MISSING		nearby markers: 
+42b	MARKER_MISSING		nearby markers: 
+43b	MARKER_MISSING		nearby markers: 
+44b	MARKER_MISSING		nearby markers: 
+45b	MARKER_MISSING		nearby markers: 
+46b	MARKER_MISSING		nearby markers: 1943
+47b	MARKER_MISSING		nearby markers: 
+48b	MARKER_MISSING		nearby markers: 
+49b	MARKER_MISSING		nearby markers: 
+50b	MARKER_MISSING		nearby markers: 
+51b	MARKER_MISSING		nearby markers: 
+52b	MARKER_MISSING		nearby markers: 
+53b	MARKER_MISSING		nearby markers: 
+54b	MARKER_MISSING		nearby markers: 2044,2045
+55b	MARKER_MISSING		nearby markers: 
+56b	MARKER_MISSING		nearby markers: 
+57b	MARKER_MISSING		nearby markers: 
+58b	MARKER_MISSING		nearby markers: 
+59b	MARKER_MISSING		nearby markers: 
+60b	MARKER_MISSING		nearby markers: 
+61b	MARKER_MISSING		nearby markers: 
+62b	MARKER_MISSING		nearby markers: 
+63b	MARKER_MISSING		nearby markers: 
+64b	MARKER_MISSING		nearby markers: 
+65b	MARKER_MISSING		nearby markers: 
+66b	MARKER_MISSING		nearby markers: 
+67b	MARKER_MISSING		nearby markers: 
+68b	MARKER_MISSING		nearby markers: 
+69b	MARKER_MISSING		nearby markers: 
+70b	MARKER_MISSING		nearby markers: 
+71b	MARKER_MISSING		nearby markers: 
+72b	MARKER_MISSING		nearby markers: 
+73b	MARKER_MISSING		nearby markers: 
+74b	MARKER_MISSING		nearby markers: 
+75b	MARKER_MISSING		nearby markers: 
+76b	MARKER_MISSING		nearby markers: 
+77b	MARKER_MISSING		nearby markers: 
+78b	MARKER_MISSING		nearby markers: 
+79b	MARKER_MISSING		nearby markers: 
+80b	MARKER_MISSING		nearby markers: 
+81b	MARKER_MISSING		nearby markers: 
+82b	MARKER_MISSING		nearby markers: 
+83b	MARKER_MISSING		nearby markers: 
+84b	MARKER_MISSING		nearby markers: 
+85b	MARKER_MISSING		nearby markers: 2446
+86b	MARKER_MISSING		nearby markers: 
+87b	MARKER_MISSING		nearby markers: 
+88b	MARKER_MISSING		nearby markers: 
+89b	MARKER_MISSING		nearby markers: 
+90b	MARKER_MISSING		nearby markers: 
+91b	MARKER_MISSING		nearby markers: 
+92b	MARKER_MISSING		nearby markers: 
+93b	MARKER_MISSING		nearby markers: 
+94b	MARKER_MISSING		nearby markers: 
+95b	MARKER_MISSING		nearby markers: 
+96b	MARKER_MISSING		nearby markers: 
+97b	MARKER_MISSING		nearby markers: 
+98b	MARKER_MISSING		nearby markers: 
+99b	MARKER_MISSING		nearby markers: 
+100b	MARKER_MISSING		nearby markers: 
+101b	MARKER_MISSING		nearby markers: 
+III	NO_TEXT_AFTER_BREAK		
+
+# subject index disagreements
+index_page	pb_page	anchor_id

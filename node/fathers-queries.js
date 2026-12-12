@@ -156,6 +156,7 @@ function parseBibleRef(ref) {
 
 // ------------------------------------------------------------------ citation parsing
 
+const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2'];
 const SERIES_RE = /^\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*$/i;
 const CLAIMED_PAGE_RE = /[([]\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*[)\]]\s*$/i;
 // words that may sit between a title and its numbers: 'ch. 3', 'book III', 'sect. 2', '§ 4'
@@ -470,11 +471,31 @@ class Fathers {
     }
     let workIds = [...new Set(found.cands.map((c) => c.work_id))];
     let alternates = [];
+    let alsoNote = null;
     if (workIds.length > 1) {
       // one author's work in two volumes (1 Clement in ANF 1 and, newly translated, in ANF 9): the earlier
       // volume first, the later as a fallback; a claimed page '(ANF 9:229)' picks its volume
-      const ws = workIds.map((id) => this.work(id));
-      if (new Set(ws.map((w) => w.author)).size > 1 || new Set(ws.map((w) => w.vol_id)).size < ws.length) {
+      let ws = workIds.map((id) => this.work(id));
+      const claimedVolId = claimedVol ? (this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?')
+        .get(claimedVol.series, claimedVol.vol) || {}).vol_id : null;
+      if (claimedVolId && ws.some((w) => w.vol_id === claimedVolId) && new Set(ws.map((w) => w.author)).size > 1) {
+        ws = ws.filter((w) => w.vol_id === claimedVolId);   // 'Dial. 5 (NPNF2 3:…)': the volume picks the work
+        workIds = ws.map((w) => w.work_id);
+      }
+      if (!author && new Set(ws.map((w) => w.author)).size > 1) {
+        // no author, and a later series made the title ambiguous ('Dial.': Justin in ANF, now also Theodoret and
+        // Sulpitius in NPNF²): if it was one author's before, it keeps that meaning; the note names the others
+        const rank = (w) => SERIES_ORDER.indexOf(this.volume(w.vol_id).series);
+        const max = Math.max(...ws.map(rank));
+        const first = ws.filter((w) => rank(w) < max);
+        if (first.length && new Set(first.map((w) => w.author)).size === 1) {
+          alsoNote = 'The title also fits ' + ws.filter((w) => rank(w) === max).map((w) => `${w.author}, ${w.title}`).join('; ') +
+                     '; add the author to cite one of those.';
+          ws = first;
+          workIds = ws.map((w) => w.work_id);
+        }
+      }
+      if (workIds.length > 1 && (new Set(ws.map((w) => w.author)).size > 1 || new Set(ws.map((w) => w.vol_id)).size < ws.length)) {
         return { error: 'the title fits more than one work; add the author', candidates: found.cands.map((c) => `${c.author}, ${c.title}`) };
       }
       ws.sort((a, b) => a.vol_id.localeCompare(b.vol_id));
@@ -496,7 +517,7 @@ class Fathers {
       parts[side].push(roman(t));
     }
     const numbering = (found.cands.find((c) => c.work_id === workIds[0]) || {}).numbering || null;
-    return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote, numbering };
+    return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote, numbering, alsoNote };
   }
 
   importedVolumes() {
@@ -507,14 +528,21 @@ class Fathers {
     const parsed = opts._parsed || this.parseWorkRef(ref, opts.claimedVol);
     if (parsed.error) return parsed;
     const alternates = parsed.alternates || [];
+    if (parsed.alsoNote && !opts._alsoDone) {
+      const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, alsoNote: null }, _alsoDone: true });
+      if (!r.error) r.notes = (r.notes || []).concat([parsed.alsoNote]);
+      return r;
+    }
     if (parsed.refiledNote && !opts._refiledDone) {
       const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, refiledNote: null }, _refiledDone: true });
       if (!r.error) r.notes = [parsed.refiledNote].concat(r.notes || []);
       return r;
     }
     const vol = (w) => this.volLabel(w.vol_id);
+    // one work printed across two volumes (Gregory the Great's Register: books I–VIII in NPNF² 12, IX–XIV in 13)
+    const continued = (a) => a.slug === parsed.work.slug && a.author === parsed.work.author;
     const other = (res) => {   // on success: name the other translation(s)
-      if (!res.error && alternates.length) {
+      if (!res.error && alternates.length && !alternates.every(continued)) {
         res.notes = (res.notes || []).concat([`Also in ${alternates.map((a) => `${vol(a)} (${a.title})`).join(', ')}, ` +
                                               `a different translation; add its volume, e.g. (${vol(alternates[0])}:…), to use it.`]);
       }
@@ -524,6 +552,7 @@ class Fathers {
       if (!res.error || !alternates.length) return res;
       const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: alternates[0], alternates: [] } });
       if (r.error) return res;
+      if (continued(alternates[0])) return r;   // the same work, continued in the next volume
       r.notes = (r.notes || []).concat([`${parsed.work.title} in ${vol(parsed.work)} does not have this passage; ` +
                                         `it is given from the translation in ${vol(alternates[0])}.`]);
       return r;
@@ -645,8 +674,16 @@ class Fathers {
         how = 'the whole chapter is given';
       }
       if (lo2 != null && hi2 != null) {
-        notes.push(`${w.title} has no paragraph numbered ${lo == null ? start.join('.') : end.join('.')}; ${series} prints the ` +
-                   `numbers inside the text, so ${how}. Find the sentence in the text.`);
+        const C = up(s);
+        const cond = ['work_id=?', "kind='text'", 'section IS NOT NULL'];
+        const args = [w.work_id];
+        for (const k of ['book', 'chapter']) if (C[k] != null) { cond.push(`${k}=?`); args.push(C[k]); }
+        const numbered = this.q(`SELECT 1 FROM {p}paragraphs WHERE ${cond.join(' AND ')} LIMIT 1`).get(...args);
+        notes.push(numbered
+          ? `${w.title} has no paragraph numbered ${lo == null ? start.join('.') : end.join('.')}; ${series} prints the ` +
+            `numbers inside the text, so ${how}. Find the sentence in the text.`
+          : `The text of ${w.title} ${[C.book, C.chapter].filter((x) => x != null).join('.')} has no section numbers ` +
+            `(CCEL's text of ${series} lacks them here), so ${how}. Find the sentence in the text.`);
         lo = lo2; hi = hi2;
       }
     }
@@ -670,6 +707,10 @@ class Fathers {
     res.work = { author: w.author, title: w.title, slug: w.slug };
     const wn = converted ? null : this.workNote(w.work_id);
     if (wn) notes.push(wn);
+    for (const c of new Set(rows.map((r) => r.chapter))) {
+      const cn = this.chapterNote(w.work_id, c);
+      if (cn) notes.push(cn);
+    }
     if (notes.length) res.notes = (res.notes || []).concat(notes);
     return res;
   }
@@ -737,6 +778,17 @@ class Fathers {
       }
     }
     return this._workNotes.get(workId) || null;
+  }
+
+  /** The note a lookup of one chapter carries (chapter_notes: text CCEL lost there), or null. */
+  chapterNote(workId, chapter) {
+    if (chapter == null) return null;
+    if (this._chapterNotes === undefined) {
+      this._chapterNotes = this.q("SELECT 1 FROM {p}sqlite_master WHERE type='table' AND name='chapter_notes'").get()
+        ? this.q('SELECT note FROM {p}chapter_notes WHERE work_id=? AND chapter=?') : null;
+    }
+    const r = this._chapterNotes && this._chapterNotes.get(workId, chapter);
+    return r ? r.note : null;
   }
 
   bookOverview(w, book, opts = {}) {
@@ -904,13 +956,19 @@ class Fathers {
     const content = [...new Set(qt.filter((x) => !STOP.has(x) && x.length > 2))]
       .sort((a, b) => b.length - a.length).slice(0, 14);
     if (!content.length) return { ...base, status: 'not_found' };
-    const cands = this.ftsRows(content.map((x) => `"${x}"`).join(' OR '), opts, 60);
+    // a wide net: with all three series common words fill the first few dozen hits ('glory', 'God', 'man')
+    const cands = this.ftsRows(content.map((x) => `"${x}"`).join(' OR '), opts, 400);
     const qc = qt.map(canon);
     let best = null;
     for (const { r, w } of cands) {
       const t = tokensWithOffsets(r.text);
       const al = align(qc, t.map((x) => canon(x.w)));
-      if (!best || al.score > best.al.score) best = { r, w, t, al };
+      // a tie goes to the tighter match: fewer words the quote lacks, then a shorter stretch of text
+      // ('man fully alive': Irenaeus' 'the glory of God is a living man' over a longer sentence of Hilary's)
+      const tighter = best && al.score === best.al.score &&
+        (al.extra.length < best.al.extra.length ||
+         (al.extra.length === best.al.extra.length && al.i1 - al.i0 < best.al.i1 - best.al.i0));
+      if (!best || al.score > best.al.score || tighter) best = { r, w, t, al };
     }
     if (!best || best.al.score < 0.5) return { ...base, status: 'not_found' };
     const { r, w, t, al } = best;
@@ -1043,7 +1101,7 @@ function sentenceAround(text, start, end) {
  * {score: matched words / words in a, i0, i1: token indices in b, missing, extra}.
  */
 function align(a, b) {
-  const M = 2, X = -1, G = -1;
+  const M = 3, X = -1, G = -1;   // a match outweighs a two-word gap: 'glory of God is [a living] man'
   const n = a.length, m = b.length;
   if (!m) return { score: 0 };
   const H = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));

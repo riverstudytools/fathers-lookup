@@ -127,31 +127,55 @@ EDITORIAL_TITLE_RE = re.compile(
 # ---- NPNF ('typed' volumes): CCEL marks the structure with type= and n= on each division
 # (<div3 type="Chapter" n="12">, <div2 type="Book" n="VIII">), so numbers come from there, not from titles.
 TYPED_BOOK_TYPES = {"Book"}
-TYPED_CHAPTER_TYPES = {"Chapter", "Letter", "Letters", "Sermon", "Tractate", "Homily"}
+TYPED_CHAPTER_TYPES = {"Chapter", "Letter", "Letters", "Sermon", "Tractate", "Homily", "Lecture", "Oration", "Dialogue",
+                       "Epistle", "Hymn", "Demonstration", "Conference", "Canon", "Anathematism"}
+TYPED_LETTER_TYPES = {"Letter", "Letters", "Epistle"}
 # a sermon's, tractate's or psalm's heading lines run down to its first numbered paragraph ('1. I Have not…'):
 # title, Scripture lesson, summary, the psalm's own title ('To the end, a psalm of David himself.')
-TYPED_HEADED_TYPES = {"Sermon", "Tractate", "Homily", "Part"}
-TYPED_RESTART_TYPES = {"Book", "Letter", "Letters", "Sermon", "Tractate", "Homily", "Extract"}   # section numbers start again
+TYPED_HEADED_TYPES = {"Sermon", "Tractate", "Homily", "Part", "Lecture", "Oration", "Demonstration"}
+TYPED_RESTART_EXTRA = {"Extract"}   # with the book types and every chapter type but Chapter: section numbers start again
 TYPED_PSALM_RE = re.compile(r"^Psalm\s+([IVXLC]+)\.?$")      # NPNF1 8: untyped 'Psalm LI' divisions
 # translator's and editor's material: title pages, prefaces, introductions, arguments, Retractations extracts
 TYPED_EDITORIAL_RE = re.compile(
     r"^(?:Title Page|Second Title Page|(?:Table of )?Contents|Credits|Prolegomena|Literature|Chief Events|Introduct|Argument"
     r"|Advertisement|Dedication|Extract from Augustin|Retractations|A Select Bibliography|Note on|The Opinion of"
-    r"|(?:Editor|Translator)[’']s|Preface(?! to (?:the|his) Gospel)|Preliminary|Biographical|Index)", re.I)
+    r"|(?:Editor|Translator)[’']s|Preface(?! to (?:the|his) Gospel)|Preliminary|Biographical|Index|Series Title"
+    r"|Comparative Table|Excursus|Additional Notes?\b|Appendix|Appended Note|(?:General|Special|Historical|Introductory)\s+"
+    r"(?:Prolegomena|Introduction|Note|Excursus|Dissertation|Essay)|Supplementary|Chronolog|Genealogical|Manuscripts"
+    r"|Bibliograph|Warning to the Reader|Prefatory|Memoir|Testimonies|Life and (?:Writings|Works)|General Literature"
+    r"|.{0,80}\(Notes\)\.?$|Editorial|List of|Summary\.?$|About This Book|Dates of|Works on|Epitome of)", re.I)
 # the heading lines at the top of a chapter, letter, sermon…: 'Chapter 1.—…', 'Letter I.', 'Sermon II.', 'Psalm LI.'
 TYPED_HEAD_RE = re.compile(
     r"^(?:(?:Chapter|Chap\.|Letters?|Epistle|Sermon|Tractate|Lecture|Homily|Psalm|Book|Part|Section|Extract)\s+(?:\d+|[IVXLC]+)\b"
-    r"|Preface\.?\s*(?:[—–]|$))", re.I)
+    r"|Preface\.?\s*(?:[—–]|$)|(?:An?\s+)?(?:Homily|Treatise|Sermon|Discourse)\.?$)", re.I)
+# the editor's argument before a homily (NPNF1 9's Statues: 'The Argument.' and a summary, however long)
+TYPED_ARGUMENT_RE = re.compile(r"^(?:The\s+)?Argument\.?$", re.I)
+# the Scripture a homily or commentary is on, as its own line: 'John i. 1', '2 Cor. i. 6, 7', 'Ephesians iv. 32 and
+# v. 1, 2', 'Hebrews 1.1,2', 'Verse 1–3' (NPNF1 11–14); not 'Ver. 7. “And our hope…”', which is the commentary's
+TYPED_SCRIPTURE_HEAD_RE = re.compile(
+    r"^(?:(?:[123]\s)?[A-Z][a-z]+\.?(?:\s+of\s+Sol\.)?\s+(?:[IVXLC]+|[ivxlc]+|\d+)(?:[.:]\s*\d+"
+    r"(?:[\d,;\s–—-]|\band\b|(?:[IVXLC]+|[ivxlc]+)\.\s*\d)*)?|Verses?\s+\d+(?:[\d,\s–—-]|\band\b)*)\.?$")
+# a section number in brackets at the start of a paragraph: '[2.] This fisherman then…' (NPNF1 12, 14); section 1
+# is the homily's start. 'Ver. 14. [3.] Then since…' too.
+TYPED_BRACKET_RE = re.compile(r"^\s*(?:Ver(?:se)?s?\.\s*[\d,\s–-]+\.\s*)?\[(\d{1,3})\.\]\s")
+# a line of the title block over a commentary ('Homilies of St. John Chrysostom, / Archbishop of Constantinople, /
+# on the / epistle of St. Paul the apostle / to the / romans.')
+TYPED_TITLE_BLOCK_RE = re.compile(
+    r"^(?:(?:the\s+)?homilies(?:\s+of)?(?:\s+st\.?\s+john\s+chrysostom,?)?|of|on(?:\s+the)?|to(?:\s+the)?"
+    r"|(?:st\.?|saint)\s+john\s+chrysostom,?|archbishop\s+of\s+constantinople,?"
+    r"|(?:the\s+)?(?:first\s+|second\s+)?epistle\b.{0,50}|(?:the\s+)?gospel\b.{0,40}|[a-z]+(?:\s+[a-z]+)?\.)$", re.I)
+TYPED_OWN_HEAD_RE = re.compile(r"^(Homily|Sermon|Tractate|Letter)\s+(\d+|[IVXLC]+)\.?$")
+TYPED_BRACKET_INLINE_RE = re.compile(r"\S\s+\[(\d{1,3})\.\]\s")
 TYPED_HEAD_WITH_TEXT_RE = re.compile(r"^Chap(?:ter|\.)\s+\S+?\.?\s*(?:\[[^\]]*\]\s*)?[—–]\s*(?:(\d{1,3})\.\s|[a-z])")   # 'Chapter 1.—1. Ye know…', 'Chap. VII.—but in those…'
 # NPNF1 5 heads its chapters 'Chapter 5 [III.]' and 'Chapter II.—(1.)': the Benedictine chapter is the Roman
 # numeral, the Arabic one (the division's n=) the Benedictine section (settings: "benedictine")
 BENEDICTINE_HEAD_RE = re.compile(r"^Chapter\s+(?:\d+\s*\[([IVXLC]+)\.?\]|([IVXLC]+)\b)")
 TYPED_MINOR_HEAD_RE = re.compile(
-    r"^(?:\(\d+\.?\)\s.{0,200}|\[[^\]]{1,160}\]\.?(?:\s*(?:c\.\s*)?a\.\s?d\.\s*\d+\.?)?|\([^()]{0,200}\)\.?|On the \w+ Part of the Psalm\.?|The \w+ Part\.?|Delivered\b.{0,150}|(?-i:[a-z]).{0,100}|.{0,80}\blib\.\s.{0,40}|(?-i:(?:[123]\s)?[A-Z][a-z]+\.?(?:\s+of\s+Sol\.)?\s+[IVXLC]+\.\s*\d).{0,60}|(?:First|Second|Third|Fourth|Fifth) Division\.?)$", re.I)
+    r"^(?:\(\d+\.?\)\s.{0,200}|\[[^\]]{1,160}\]\.?(?:\s*(?:c\.\s*)?a\.\s?d\.\s*\d+\.?)?|\([^()]{0,200}\)\.?|On the \w+ Part of the Psalm\.?|The \w+ Part\.?|Delivered\b.{0,150}|Published\b.{0,150}|(?-i:[a-z]).{0,100}|.{0,80}\blib\.\s.{0,40}|(?-i:(?:[123]\s)?[A-Z][a-z]+\.?(?:\s+of\s+Sol\.)?\s+[IVXLC]+\.\s*\d).{0,60}|(?:First|Second|Third|Fourth|Fifth) Division\.?)$", re.I)
 # a letter's opening salutation ('To Nebridius Augustin Sends Greeting.', 'From Maximus of Madaura to Augustin.')
 TYPED_SALUTATION_RE = re.compile(r"^\[?(?:To|From)\s|\bSends?\s+(?:Greeting|Salutation)")
 # the editor's note on a letter, however long: 'This letter, written in 394 to Alypius…', '[Hitherto the order…]'
-TYPED_LETTER_NOTE_RE = re.compile(r"^(?:This letter|These letters|An? (?:short )?letter|[a-z]|\[.*\]\.?$)", re.S)
+TYPED_LETTER_NOTE_RE = re.compile(r"^(?:This letter|These letters|An? (?:short )?letter|The following letter|[a-z]|\[.*\]\.?$)", re.S)
 
 
 def typed_num(s):
@@ -161,6 +185,44 @@ def typed_num(s):
     return roman_to_int(s) if s else None
 
 
+TYPED_TITLE_RE = re.compile(r"^(Book|Homily|Letter|Epistle|Chapter|Sermon|Tractate|Lecture|Oration|Dialogue|Conference"
+                            r"|Discourse|Demonstration|Hymn|Canon)\s+(\d+|[IVXLC]+)\b[.:]?")
+
+
+def text_without_notes(el):
+    """An element's text, leaving out its footnotes."""
+    out = [el.text or ""]
+    for ch in el:
+        if ch.tag != "note":
+            out.append(text_without_notes(ch))
+        out.append(ch.tail or "")
+    return clean_ws("".join(out))
+
+
+def typed_from_title(el):
+    """(type, n) for a division CCEL left untyped, from its title: 'Book III', 'Homily XI on Acts iv. 23.'
+    (NPNF1 9, 11). ('', None) if the title is not of that form."""
+    title = clean_ws(el.get("title") or "")
+    m = re.match(r"^§\s*(\d+)\b", title)
+    if m:
+        return "Section", int(m.group(1))   # '§14. He did wrong…' (NPNF2 5, Against Eunomius)
+    m = TYPED_TITLE_RE.match(title)
+    if not m or (m.group(1) not in ("Book", "Discourse", "Conference") and any(re.fullmatch(r"div\d", str(c.tag)) for c in el)):
+        # a chapter titled only by its subject, whose first line prints the number: 'II. Why man appeared last…'
+        # under the title 'Why man appeared last, after the creation.' (NPNF2 5, On the Making of Man)
+        fp = el.find("p")
+        if title and fp is not None and not any(re.fullmatch(r"div\d", str(c.tag)) for c in el):
+            t = text_without_notes(fp)
+            m = re.match(r"^([IVXLC]+)\.\s", t)
+            k = lambda x: re.sub(r"[^a-z0-9]+", " ", normalize_search(x)).strip()
+            rest = k(t[len(m.group(0)):]) if m else ""
+            if m and (same_title(t, title) or (len(k(title)) >= 30 and rest.startswith(k(title)[:30]))) \
+                    and t[len(m.group(0)):len(m.group(0)) + 1] in "ABCDEFGHIJKLMNOPQRSTUVWXYZ“\"‘'":
+                return "Chapter", roman_to_int(m.group(1))
+        return "", None
+    return m.group(1), typed_num(m.group(2))
+
+
 def typed_missing_n(el, typ):
     """A typed division without n= (three books and a chapter in NPNF1 4): the number its first paragraph prints
     ('Book III.'), or else one more than the previous division of the same type."""
@@ -168,11 +230,20 @@ def typed_missing_n(el, typ):
     m = re.match(rf"^{typ}\s+(\d+|[IVXLC]+)\b", clean_ws("".join(p.itertext())) if p is not None else "")
     if m:
         return typed_num(m.group(1))
-    prev = el.getprevious()
-    while prev is not None and prev.get("type") != typ:
+    # count on from the nearest earlier division of the type that has a number (n=, or its first paragraph's)
+    prev, steps = el.getprevious(), 1
+    while prev is not None:
+        if prev.get("type") == typ:
+            n = typed_num(prev.get("n"))
+            if n is None:
+                fp = prev.find("p")
+                m = re.match(rf"^{typ}\s+(\d+|[IVXLC]+)\b", clean_ws("".join(fp.itertext())) if fp is not None else "")
+                n = typed_num(m.group(1)) if m else None
+            if n is not None:
+                return n + steps
+            steps += 1
         prev = prev.getprevious()
-    n = typed_num(prev.get("n")) if prev is not None else None
-    return n + 1 if n is not None else None
+    return None
 
 
 def parse_chapter(title):
@@ -325,6 +396,12 @@ CREATE TABLE IF NOT EXISTS work_notes (       -- a note every lookup of the work
     work_id     INTEGER PRIMARY KEY,
     note        TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS chapter_notes (    -- a note a lookup of one chapter carries (text CCEL lost there)
+    work_id     INTEGER NOT NULL,
+    chapter     INTEGER NOT NULL,
+    note        TEXT NOT NULL,
+    PRIMARY KEY (work_id, chapter)
+);
 CREATE TABLE IF NOT EXISTS chapter_numbers (  -- another numbering of a work's chapters, used by the aliases that cite it
     work_id     INTEGER NOT NULL,
     scheme      TEXT NOT NULL,         -- 'ben' (Benedictine sermon numbers), 'lxx' (Greek and Latin psalm numbers)
@@ -445,6 +522,23 @@ class Importer:
         self.collections = {}       # div_id -> author or None: a division whose children are separate works
         self.div1_authors = {}      # div1 title -> author, for a div1 that is not an author ('Appendix.')
         self.editorial_divs = set() # div_ids that are the translator's though their titles do not say so
+        self.work_titles = {}       # div_id -> the work's title, where the division's own is not one (settings)
+        self.pieces = {}            # div_id -> type its untitled children are numbered as, in order (settings)
+        self.headed = False         # every division's lines above its first numbered paragraph are headings
+        self.argument_editorial = False  # 'The Argument.' over a homily and what follows it are the editor's
+        self.chapter_starts = {}    # paragraph id -> the chapter that starts there, its heading lost (settings)
+        self.div_authors = {}       # div_id -> the author of the work that division is (settings: div_authors)
+        self.book_types = set(TYPED_BOOK_TYPES)        # settings: book_types, chapter_types
+        self.chapter_types = set(TYPED_CHAPTER_TYPES)
+        self._contents = {}
+        self._numbered_inside = {}
+        self.canon_notes = False
+        self.roman_heads = False     # short 'II. Summary.' lines head sections (settings; Leo the Great)
+        self.roman_sections = False  # paragraphs numbered 'I.', 'II.' are sections (settings; Gregory Nazianzen)
+        self.para_heads = True      # a division's opening '§N. summary' line is the editor's heading of section N
+        self.section_divs = False   # type="Section" n= numbers its paragraphs, or is a chapter (settings; NPNF2)
+        self.short_heads = False    # short unpunctuated lines above a division's text are its title (NPNF2)
+        self.psalm_parts = False    # type="Part" is one psalm's later sermon, numbered from 1 again (NPNF1 8)
         self.bare_runs = {}         # work slug -> last 'I.', 'II.' numeral seen (see close_para)
         self.lead_runs = {}         # (work, book) -> (last opening numeral 'IV. For if…', its division) (see close_para)
         self.prev_text_div = None
@@ -460,6 +554,10 @@ class Importer:
     # --- context helpers
     def cur_div(self):
         return self.div_stack[-1] if self.div_stack else None
+
+    @property
+    def restart_types(self):
+        return self.book_types | (self.chapter_types - {"Chapter"}) | TYPED_RESTART_EXTRA
 
     def context(self):
         work = book = chapter = None
@@ -855,17 +953,33 @@ class Importer:
         title = clean_ws(el.get("title") or "")
         div_id = el.get("id")
         typ = el.get("type") or ""
+        title_n = None
         parent = self.cur_div()
+        leaf = el.find(f"div{int(el.tag[3]) + 1}") is None
+        if not typ and any(x.get("_work") for x in self.div_stack):
+            typ, title_n = typed_from_title(el)
+            if typ and title_n is not None and parent is not None and parent["div_id"] in self.pieces:
+                parent["_npieces"] = title_n   # 'Letter I', then untitled letters: 2, 3…
+            if (not typ and leaf and parent is not None and parent["div_id"] in self.pieces
+                    and not (TYPED_EDITORIAL_RE.match(title) or EDITORIAL_TITLE_RE.match(title))):
+                # untitled letters or homilies, numbered in the edition's order (settings: pieces)
+                parent["_npieces"] = parent.get("_npieces", 0) + 1
+                typ, title_n = self.pieces[parent["div_id"]], parent["_npieces"]
         if level == 1 and (BACK_MATTER_RE.match(title) or re.search(r"\bInd(?:ex|exes)\b", title, re.I)):
             for pb in el.iter("pb"):   # indexes: keep the page breaks, import none of the text
                 self.handle_pb(pb)
             return
         in_work = any(x.get("_work") for x in self.div_stack)
         # the author's own preface: one inside a book (City of God, On the Trinity), or one the settings name
-        own_preface = in_work and not typ and re.match(r"^(?:Preface|(?:The )?Prologue)\b", title) and (
-            div_id in self.text_divs or any(x["book"] is not None for x in self.div_stack))
+        own_preface = in_work and not typ and (div_id in self.text_divs and re.match(
+            r"^(?:Preface|(?:The )?Prologue|(?:The )?Argument|Introductory Discourse)\b", title) or re.match(
+            r"^(?:Preface|(?:The )?Prologue)\b", title) and any(x["book"] is not None for x in self.div_stack))
+        # under a division the settings name in text_divs, a preface or prologue is the author's (Rufinus', Jerome's)
+        text_tree = div_id in self.text_divs or bool(parent and parent.get("text_tree"))
+        own_title = text_tree and bool(re.match(
+            r"^(?:\w+[’']s?\s+)?(?:The\s+)?(?:Prefaces?|Prologue|Peroration|Epilogue)\b", title))
         editorial = (parent["editorial"] if parent else False) or div_id in self.editorial_divs or (
-            div_id not in self.text_divs and not own_preface and not typ
+            div_id not in self.text_divs and div_id not in self.collections and not own_preface and not own_title and not typ
             and bool(TYPED_EDITORIAL_RE.match(title) or EDITORIAL_TITLE_RE.match(title)))
         d = {
             "div_id": div_id, "level": level, "title": title,
@@ -873,18 +987,30 @@ class Importer:
             "work_slug": None, "book": None, "chapter": None, "editorial": editorial,
             "first_page": self.page, "last_page": self.page, "ord": len(self.divisions),
             "first_para": len(self.paragraphs),
-            "has_children": el.find(f"div{level + 1}") is not None, "type": typ,
+            "has_children": el.find(f"div{level + 1}") is not None, "type": typ, "text_tree": text_tree, "el": el,
         }
-        if (typ in TYPED_HEADED_TYPES or TYPED_PSALM_RE.match(title)) and not d["has_children"]:
+        d["brackets"] = d["implicit1"] = False
+        if leaf and in_work:
+            nums = [m for m in ((TYPED_BRACKET_RE.match(t), SECTION_RE.match(t)) for t in
+                                (clean_ws("".join(p.itertext())) for p in el.iter("p"))) if m[0] or m[1]]
+            d["brackets"] = any(b for b, _ in nums)
+            first = nums[0] if nums else None
+            # '[2.]' numbering, or a homily whose numbers start at '2.': its first paragraphs are section 1
+            d["implicit1"] = d["brackets"] or bool(first and next(g for g in (first[0] or first[1]).groups() if g) == "2")
+        if (typ in TYPED_HEADED_TYPES or TYPED_PSALM_RE.match(title) or self.headed and typ not in TYPED_LETTER_TYPES
+                and any(x.get("_work") for x in self.div_stack)) and not d["has_children"]:
             first = next((p for p in el.findall("p")[:8] if SECTION_RE.match(clean_ws("".join(p.itertext())))), None)
-            d["first_numbered"] = first.get("id") if first is not None else None
+            # only a '1.': where the numbers start at '2.' the paragraphs above are the homily's own (NPNF1 10)
+            m = SECTION_RE.match(clean_ws("".join(first.itertext()))) if first is not None else None
+            d["first_numbered"] = first.get("id") if m and next(g for g in m.groups() if g) == "1" else None
         is_work = not editorial and div_id not in self.collections and (div_id in self.work_divs or not in_work and (
             level == 1 or (parent is not None and parent["div_id"] in self.collections)))
         if level == 1 and not is_work and div_id not in self.collections:
             d["editorial"] = True   # front matter: title page, preface, prolegomena, introductory essays
         if is_work:
-            author = self.collections.get(d["parent_id"]) or self.volume_author
-            wtitle = work_title_from_div2(title)
+            author = (self.div_authors.get(div_id) or self.collections.get(d["parent_id"])
+                      or self.volume_author)
+            wtitle = self.work_titles.get(div_id) or work_title_from_div2(title)
             slug = slugify(wtitle)
             d["work_slug"] = slug
             d["_work"] = self.works.setdefault(slug, {
@@ -894,24 +1020,28 @@ class Importer:
             self.section = None
             self.bchap = 1
         elif in_work and not editorial:
-            n = typed_num(el.get("n"))
-            if n is None and typ in TYPED_BOOK_TYPES | TYPED_CHAPTER_TYPES:
+            n = typed_num(el.get("n")) if title_n is None else title_n
+            m0 = re.match(r"^\s*(\d+)", el.get("n") or "")
+            section_n = int(m0.group(1)) if m0 and typ in ("Section", "Sections") and self.section_divs else None
+            if n is None and typ in self.book_types | self.chapter_types:
                 n = typed_missing_n(el, typ)
             m = TYPED_PSALM_RE.match(title)
-            if typ in TYPED_BOOK_TYPES and n is not None:
+            if typ in self.book_types and n is not None:
                 d["book"] = n
                 self.bchap = 1   # a book's first sections are chapter I even where no '[I.]' is printed
             elif self.benedictine and typ in ("Chapter", "Section") and n is not None:
                 d["bsec"] = n   # the chapter comes from the heading paragraph (classify_typed)
-            elif typ in TYPED_CHAPTER_TYPES and n is not None:
+            elif typ in self.chapter_types and n is not None:
                 d["chapter"] = n
             elif m:
                 d["chapter"] = roman_to_int(m.group(1))
             elif own_preface:
                 d["chapter"] = 0
-            elif typ == "Part" and n is not None:
+            elif typ in ("Section", "Sections") and section_n is not None:
+                self.section = section_n   # NPNF2: a numbered section; paragraphs that number themselves override
+            elif typ == "Part" and n is not None and self.psalm_parts:
                 d["part"] = n   # Expositions on the Psalms: one psalm in several sermons, each numbered from 1
-            if typ in TYPED_RESTART_TYPES or m or d.get("part"):
+            if typ in self.restart_types or m or d.get("part"):
                 self.section = None
         self.div_stack.append(d)
         self.divisions.append(d)
@@ -930,15 +1060,63 @@ class Importer:
         """Is this paragraph, at the top of a chapter, letter or sermon, one of its heading lines?"""
         if RULE_PARA_RE.match(text) or EDITORIAL_PARA_RE.match(text) or TYPED_MINOR_HEAD_RE.match(text):
             return True
+        if len(text) < 80 and (TYPED_SCRIPTURE_HEAD_RE.match(text) or TYPED_TITLE_BLOCK_RE.match(text)):
+            return True
+        if self.short_heads and len(text) < 50 and len(text.split()) <= 5 and not re.search(r"[.!?;:”’\"]$", text):
+            return True   # a title block's lines: 'The Oration', 'of', 'Eusebius Pamphilus,' (settings: short_heads)
         if len(text) < 400 and TYPED_HEAD_RE.match(text) and not TYPED_HEAD_WITH_TEXT_RE.match(text):
             return True
         return any(same_title(text, x["title"]) or (x.get("_work") and same_title(text, x["_work"]["title"]))
                    for x in self.div_stack) or any(text.startswith(x) for x in self.editorial_paras)
 
+    def numbered_inside(self, div, head_id):
+        """Is this work (one without books) divided by '§N.' headings, so that § is its chapter (Athanasius,
+        De Incarnatione 54.3: the paragraphs inside number again from 1, some of them in the running text)?"""
+        wdiv = next((x for x in reversed(self.div_stack) if x.get("_work")), None)
+        el = (wdiv or div).get("el")
+        if el is None:
+            return False
+        if id(el) not in self._numbered_inside:
+            found = False
+            for d in [el] + [x for x in el.iter() if isinstance(x.tag, str) and re.fullmatch(r"div\d", x.tag)]:
+                texts = [text_without_notes(p) for p in d.findall("p")]
+                if any(re.match(r"^§\s*\d+\.\s", t) for t in texts):
+                    found = True   # a work without books, in '§N.' sections: § is its chapter (Contra Gentes 2.3)
+                    break
+            self._numbered_inside[id(el)] = found
+        return self._numbered_inside[id(el)]
+
+    def is_contents_line(self, text):
+        """Does this numbered line repeat the title of one of the chapters that follow its division?"""
+        el = self.cur_div().get("el")
+        if el is None:
+            return False
+        key = id(el)
+        if key not in self._contents:
+            titles = []
+            for sib in el.itersiblings():
+                titles.append(sib.get("title") or "")
+                fp = sib.find("p")
+                if fp is not None:
+                    titles.append(re.sub(r"^(?:\d+|[IVXLC]+)\.\s*", "", text_without_notes(fp)))
+            self._contents[key] = titles
+        return any(same_title(text, t) for t in self._contents[key] if t)
+
     def classify_typed(self, buf, text):
         """-> work, book, chapter, section, kind for a paragraph of a typed (NPNF) volume."""
         work, book, chapter, editorial = self.context()
         div = self.cur_div()
+        if not buf["in_note"] and div is not None:
+            n = self.chapter_starts.get(buf["el_id"])
+            m = TYPED_OWN_HEAD_RE.match(text) if n is None and div.get("type") in self.chapter_types else None
+            if m and m.group(1) == div["type"] and chapter is not None and typed_num(m.group(2)) != chapter:
+                n = typed_num(m.group(2))   # 'Homily LV.' over CCEL's n="LIII" (NPNF1 10, after two lost headings)
+                if not div.get("heading_done"):
+                    div["chapter"] = n
+            if n is not None:
+                div["chapter_override"] = n
+                self.section = None
+            chapter = div.get("chapter_override", chapter)
         if buf["in_note"]:
             kind = "note"
         elif editorial or div is None or work is None:
@@ -953,6 +1131,51 @@ class Importer:
             kind = "editorial"   # '(No salutation at the beginning of the letter.)'
         elif RULE_PARA_RE.match(text):
             kind = "editorial"
+        elif TYPED_ARGUMENT_RE.match(text) and not div.get("heading_done"):
+            kind = "editorial"
+            # the editor's argument runs to the first numbered paragraph (settings: argument_editorial); elsewhere
+            # 'Argument.' heads the author's own (Chrysostom on 2 Thessalonians)
+            div["in_argument"] = self.argument_editorial
+        elif div.get("in_argument") and not (SECTION_RE.match(text) or TYPED_BRACKET_RE.match(text)):
+            kind = "editorial"
+        elif self.section_divs and (
+                (self.para_heads and re.match(r"^§\s*\d+\.\s", text) and not div.get("heading_done"))
+                or (div.get("type") in ("Section", "Sections") and SECTION_RE.match(text) and same_title(text, div["title"]))):
+            kind = "editorial"   # '§54. The Word Incarnate… is known to us by His works.': the editor's summary
+            m = re.match(r"^§?\s*(\d+)", text)
+            n = int(m.group(1))
+            if book is None and self.numbered_inside(div, buf["el_id"]):
+                # its paragraphs number again inside it ('2. … 3. But others, including Plato'): the § is a chapter
+                # and they are its sections, as Athanasius is cited (De Incarnatione 54.3)
+                div["chapter_override"] = n
+                self.section = 1
+                return work, book, n, None, kind
+            self.section = n
+            return work, book, chapter, None, kind
+        elif self.section_divs and not div.get("heading_done") and div.get("type") in self.chapter_types and (
+                (m := re.match(r"^([IVXLC]+)\.\s+[A-Z“]", text)) and roman_to_int(m.group(1)) == chapter and len(text) < 400):
+            kind = "editorial"   # 'I. Wherein is a partial inquiry…': the chapter's number and subject
+        elif self.section_divs and not div.get("type") and re.match(r"^\d+\.\s", text) and self.is_contents_line(text):
+            kind = "editorial"   # a list of the chapters that follow: '2. Why man appeared last, after the creation.'
+        elif self.roman_heads and len(text) < 250 and (mh := re.match(r"^([IVXLC]{1,7})\.\s+[A-Z“‘(]", text)) \
+                and roman_to_int(mh.group(1)) is not None and div.get("type") in self.chapter_types:
+            # 'II. Concerning the twofold nativity and nature of Christ.': the editor's summary heading section 2
+            # (settings: roman_heads; Leo the Great)
+            kind = "editorial"
+            self.section = roman_to_int(mh.group(1))
+            div["heading_done"] = True
+            return work, book, chapter, None, kind
+        elif self.canon_notes and not div.get("type") and (mc := re.match(r"^Canon\s+([IVXLC]+)\.(?:\s*\([IVXLC., and]+\))?$", text)):
+            kind = "editorial"   # 'Canon III. (III. and IV.)' heading a canon in a division of canons
+            div["chapter_override"] = roman_to_int(mc.group(1))
+            div["heading_done"] = False
+            self.section = None
+            return work, book, div["chapter_override"], None, kind
+        elif self.canon_notes and (div.get("canon_notes") or (
+                div.get("type") in ("Canon", "Anathematism") and div.get("heading_done")
+                and re.match(r"^(?:Notes?|Ancient Epitome|Excursus|Remarks?)\b", text))):
+            kind = "editorial"   # a canon's notes: its Ancient Epitome, Balsamon, Hefele… (settings: canon_notes)
+            div["canon_notes"] = True
         elif div.get("heading_done"):
             kind = "text"
         elif div.get("first_numbered") and buf["el_id"] != div["first_numbered"] and len(text) < 400:
@@ -961,12 +1184,14 @@ class Importer:
             kind = "editorial"
             if re.match(r"^\[(?:From|To)\s", text):
                 div["salute_seen"] = True   # '[From Jerome to Augustin.]': the letter itself follows
-        elif any(x["type"] in ("Letter", "Letters") for x in self.div_stack) and (TYPED_LETTER_NOTE_RE.match(text) or not (
+        elif any(x["type"] in TYPED_LETTER_TYPES for x in self.div_stack) and (TYPED_LETTER_NOTE_RE.match(text) or not (
                 SECTION_RE.match(text) or TYPED_SALUTATION_RE.search(text) or len(text) > 300 or div.get("salute_seen"))):
             kind = "editorial"   # the editor's note on a letter ('A short letter to Paulinus…', 'Omitted, as…')
         else:
             kind = "text"
             div["heading_done"] = True
+        if kind == "text":
+            div["in_argument"] = False
         section = None
         if self.benedictine and kind != "note" and work and not editorial:
             m = BENEDICTINE_HEAD_RE.match(text)
@@ -977,11 +1202,19 @@ class Importer:
             if kind == "text" and (bsec is not None or div.get("bhead")):
                 return work, book, self.bchap, bsec, kind   # 'Chapter I.' in an untyped division: no section
         if kind == "text":
-            m = SECTION_RE.match(text) or TYPED_HEAD_WITH_TEXT_RE.match(text)
+            m = SECTION_RE.match(text) or TYPED_HEAD_WITH_TEXT_RE.match(text) or TYPED_BRACKET_RE.match(text)
             g = next((g for g in m.groups() if g), None) if m else None
+            mr = re.match(r"^([IVXLC]{1,8})\.\s+\S", text) if self.roman_sections and not g else None
             if g:
                 self.section = int(g)
+            elif mr and roman_to_int(mr.group(1)) is not None:
+                self.section = roman_to_int(mr.group(1))   # 'II. The three most ancient opinions…' (settings: roman_sections)
+            elif self.section is None and div.get("implicit1"):
+                self.section = 1   # '[2.]' numbering: the homily's first paragraphs are section 1
             section = self.section
+            m = TYPED_BRACKET_INLINE_RE.search(text) if div.get("brackets") else None
+            if m and self.section is not None and int(m.group(1)) == self.section + 1:
+                self.section += 1   # '…to refute these things now. [4.] Yet that…': the next paragraph is in 4
             if any((x.get("part") or 1) > 1 for x in self.div_stack):
                 section = None   # parts 2, 3 of a psalm number their paragraphs from 1 again: not citable by number
             # a work NPNF numbers only by paragraph ('Section 3', '3. But you say…') keeps them as sections: they are
@@ -1101,7 +1334,7 @@ def authorship_for(imp, authorship):
     return out
 
 
-def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None):
+def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None, chapter_notes=None):
     con = sqlite3.connect(db_path)
     migrate(con)
     con.executescript(SCHEMA)
@@ -1116,6 +1349,7 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None,
     con.execute("DELETE FROM work_authorship WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM work_notes WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM chapter_numbers WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
+    con.execute("DELETE FROM chapter_notes WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM paragraphs WHERE vol_id=?", (v,))
     con.execute("DELETE FROM works WHERE vol_id=?", (v,))
     con.execute("DELETE FROM volumes WHERE vol_id=?", (v,))
@@ -1151,6 +1385,15 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None,
                         (alias_norm(a), work_ids[slug], spec["scheme"]))
         for number, chapter in other_numbering(imp, slug, spec):
             con.execute("INSERT OR IGNORE INTO chapter_numbers VALUES (?,?,?,?)", (work_ids[slug], spec["scheme"], number, chapter))
+    for slug, by_ch in (chapter_notes or {}).items():
+        if slug.startswith("_"):
+            continue
+        if slug not in work_ids:
+            print(f"  warning: chapter_notes names unknown work {slug!r}")
+            continue
+        for ch, note in by_ch.items():
+            if not ch.startswith("_"):
+                con.execute("INSERT OR REPLACE INTO chapter_notes VALUES (?,?,?)", (work_ids[slug], int(ch), note))
     for slug, note in (notes or {}).items():
         if slug in work_ids:
             con.execute("INSERT INTO work_notes VALUES (?,?)", (work_ids[slug], note))
@@ -1311,7 +1554,7 @@ def main():
     series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2"}[m.group(1)]
     vol_num = int(m.group(2))
 
-    aliases, authors, volume, authorship, notes, numbering = {}, {}, {}, {}, {}, {}
+    aliases, authors, volume, authorship, notes, numbering, chapter_notes = {}, {}, {}, {}, {}, {}, {}
     if os.path.exists(args.aliases):
         with open(args.aliases, encoding="utf-8") as f:
             data = json.load(f)
@@ -1319,6 +1562,7 @@ def main():
         authorship = data.get("authorship", {}).get(book_id, {})
         notes = data.get("notes", {}).get(book_id, {})
         numbering = data.get("numbering", {}).get(book_id, {})
+        chapter_notes = data.get("chapter_notes", {}).get(book_id, {})
         authors = data.get("authors", {})
         volume = data.get("volumes", {}).get(book_id, {})
 
@@ -1330,6 +1574,23 @@ def main():
     imp.editorial_paras = volume.get("editorial_paras", [])
     imp.bare_arabic_divs = set(volume.get("bare_arabic_divs", []))
     imp.editorial_divs = set(volume.get("editorial_divs", []))
+    imp.work_titles = {k: v for k, v in volume.get("work_titles", {}).items() if not k.startswith("_")}
+    imp.pieces = {k: v for k, v in volume.get("pieces", {}).items() if not k.startswith("_")}
+    imp.headed = bool(volume.get("headed"))
+    imp.argument_editorial = bool(volume.get("argument_editorial"))
+    imp.chapter_starts = {k: v for k, v in volume.get("chapter_starts", {}).items() if not k.startswith("_")}
+    imp.div_authors = {k: v for k, v in volume.get("div_authors", {}).items() if not k.startswith("_")}
+    if "book_types" in volume:
+        imp.book_types = set(volume["book_types"])
+    if "chapter_types" in volume:
+        imp.chapter_types = set(volume["chapter_types"])
+    imp.psalm_parts = bool(volume.get("psalm_parts"))
+    imp.short_heads = bool(volume.get("short_heads", book_id.startswith("npnf2")))
+    imp.section_divs = bool(volume.get("section_divs", book_id.startswith("npnf2")))
+    imp.para_heads = bool(volume.get("para_heads", True))
+    imp.canon_notes = bool(volume.get("canon_notes"))
+    imp.roman_sections = bool(volume.get("roman_sections"))
+    imp.roman_heads = bool(volume.get("roman_heads"))
     imp.typed = volume.get("typed", series != "ANF")
     imp.text_divs = set(volume.get("text_divs", []))
     imp.benedictine = volume.get("benedictine", False)
@@ -1380,7 +1641,7 @@ def main():
         if slug not in imp.works:
             print(f"  warning: work_aliases.json names unknown work {slug!r}")
     tag_recensions(imp)
-    con = write_db(imp, args.db, title, aliases, authors, authorship, notes, numbering)
+    con = write_db(imp, args.db, title, aliases, authors, authorship, notes, numbering, chapter_notes)
     q = lambda sql: con.execute(sql, (book_id,)).fetchone()[0]
     print(f"{book_id}: {series} vol. {vol_num} — {title}")
     print(f"  pages        {q('SELECT count(*) FROM pages WHERE vol_id=?')}")

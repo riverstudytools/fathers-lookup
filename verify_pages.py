@@ -111,7 +111,10 @@ def main():
             results.append((page, "TEXT_NOT_FOUND", "", " ".join(dwords[wpos:wpos + NGRAM])))
             continue
         last_hit = hit
-        near = [p for p in marker_pos.get(page, []) if abs(p - hit) <= WINDOW]
+        # a volume of two separately paged parts: CCEL's '101b' would be the margin's plain '101' (NPNF2 9, 12,
+        # though their PDFs print no margin numbers in the second part, so those pages show MARKER_MISSING)
+        label = re.sub(r"(?<=[0-9ivxlc])[ab]$", "", page) if page not in marker_pos else page
+        near = [p for p in marker_pos.get(label, []) if abs(p - hit) <= WINDOW]
         if near:
             d = min(near, key=lambda p: abs(p - hit)) - hit
             results.append((page, "OK", d, ""))

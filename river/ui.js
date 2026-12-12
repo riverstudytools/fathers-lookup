@@ -7,7 +7,7 @@
   var MODES = [
     { id: 'passage', label: 'Passage', hint: 'Where the Fathers cite the passage in view' },
     { id: 'ref', label: 'Reference', hint: 'Look up a reference such as AH 3.3.2, Conf. 8.12.29 or ANF 1:415' },
-    { id: 'search', label: 'Search', hint: 'Search the text of ANF 1–9 and NPNF¹ 1–8' },
+    { id: 'search', label: 'Search', hint: 'Search the text of ANF 1–9 and NPNF¹ and NPNF² 1–14' },
     { id: 'quote', label: 'Quote', hint: 'Check whether a quotation is really in the Fathers (ANF, NPNF)' },
   ];
   var RELATION = {
@@ -20,7 +20,7 @@
     exact: ['Found', 'The same words in the same order (punctuation, case and accents ignored).'],
     close: ['Close', 'Nearly the same words. Quote the wording below, not the version you checked.'],
     loose: ['Paraphrase at best', 'Only loosely like the passage below. Do not present these words as a quotation.'],
-    not_found: ['Not found', 'Nothing like this is in the imported volumes (ANF 1–9, NPNF¹ 1–8).'],
+    not_found: ['Not found', 'Nothing like this is in the imported volumes (ANF 1–9, NPNF¹ and NPNF² 1–14).'],
   };
 
   // ------------------------------------------------------------ state
@@ -255,8 +255,8 @@
   function passageResults(r, t) {
     if (!r.count) {
       return [empty(state.directOnly
-        ? 'No Father in ANF 1–9 or NPNF¹ 1–8 cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
-        : 'No citation of this passage is indexed in ANF 1–9 or NPNF¹ 1–8.'),
+        ? 'No Father in ANF 1–9 or NPNF¹ and NPNF² 1–14 cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
+        : 'No citation of this passage is indexed in ANF 1–9 or NPNF¹ and NPNF² 1–14.'),
         el('p', { class: 'f-small river-dim f-center' }, 'Only passages the ANF and NPNF translators and editors footnoted are indexed.')];
     }
     var nodes = [];
@@ -349,7 +349,7 @@
       results.ref = null;
       out.textContent = '';
       add(out, [
-        el('div', { class: 'f-summary river-dim' }, 'Works in ANF 1–9 and NPNF¹ 1–8 (' + list.length + '). Pick one, then add a chapter.'),
+        el('div', { class: 'f-summary river-dim' }, 'Works in ANF 1–9 and NPNF¹ and NPNF² 1–14 (' + list.length + '). Pick one, then add a chapter.'),
         el('div', { class: 'f-list' }, list.map(function (w) {
           return el('div', { class: 'river-card f-card f-click', title: w.abbreviations ? 'Also: ' + w.abbreviations : null,
             onclick: function () { var i = input('ref'); i.value = w.title + ' '; i.focus(); } }, [
@@ -379,7 +379,7 @@
     var q = state.q;
     run('search', function () {
       return river.call('search', { q: q, author: state.author, includeNotes: state.includeNotes }).then(function (list) {
-        if (!list.length) return [empty('Nothing in ANF 1–9 or NPNF¹ 1–8 has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
+        if (!list.length) return [empty('Nothing in ANF 1–9 or NPNF¹ and NPNF² 1–14 has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
         return [el('div', { class: 'f-summary river-dim' }, list.length + (list.length >= 25 ? ' best' : '') + ' match' + (list.length === 1 ? '' : 'es'))]
           .concat(list.map(function (p) { return passageCard(p, { body: highlighted(p.text, q) }); }));
       });

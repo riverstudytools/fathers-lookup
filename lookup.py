@@ -93,6 +93,11 @@ ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
 KNOWN_AUTHORS = {
     "irenaeus": "Irenæus", "irenæus": "Irenæus", "iren": "Irenæus",
     "augustine": "Augustine", "augustin": "Augustine", "aug": "Augustine",
+    "john chrysostom": "John Chrysostom", "chrysostom": "John Chrysostom", "chrys": "John Chrysostom",
+    "eusebius": "Eusebius of Caesarea", "athanasius": "Athanasius", "basil": "Basil", "jerome": "Jerome",
+    "gregory of nyssa": "Gregory of Nyssa", "gregory nazianzen": "Gregory Nazianzen", "cyril of jerusalem": "Cyril of Jerusalem",
+    "ambrose": "Ambrose of Milan", "hilary": "Hilary of Poitiers", "leo": "Leo the Great", "cassian": "John Cassian",
+    "gregory the great": "Gregory the Great", "theodoret": "Theodoret", "socrates": "Socrates Scholasticus", "sozomen": "Sozomen",
     "justin martyr": "Justin Martyr", "justin": "Justin Martyr",
     "ignatius": "Ignatius", "ign": "Ignatius",
     "polycarp": "Polycarp", "clement of rome": "Clement of Rome", "clement": "Clement of Rome",

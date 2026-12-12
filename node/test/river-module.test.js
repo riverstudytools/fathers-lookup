@@ -172,7 +172,7 @@ test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   // A whole book is its contents; a volume and the volume list too.
   assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
   assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
-  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 17);   // ANF 1–9, NPNF1 1–8
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 37);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14
 });
 
 test('documents: NPNF (Augustine), whose CCEL ids keep capitals and underscores', { skip: !haveDb && 'no fathers.sqlite' }, () => {
