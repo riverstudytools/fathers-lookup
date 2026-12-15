@@ -102,6 +102,7 @@ KNOWN_AUTHORS = {
     "ignatius": "Ignatius", "ign": "Ignatius",
     "polycarp": "Polycarp", "clement of rome": "Clement of Rome", "clement": "Clement of Rome",
     "barnabas": "Barnabas", "papias": "Papias", "mathetes": "Mathetes",
+    "macarius magnes": "Macarius Magnes", "macarius of magnesia": "Macarius Magnes",
 }
 
 
@@ -151,12 +152,18 @@ class Fathers:
 
     def text_url(self, vol, div_id, para_id="", note_id=None, **extra):
         """Link to the passage, or to the exact footnote marker when note_id is given."""
-        r = self.con.execute("SELECT ccel_base FROM volumes WHERE vol_id=?", (vol,)).fetchone()
+        r = self.con.execute("SELECT ccel_base, series FROM volumes WHERE vol_id=?", (vol,)).fetchone()
         fields = {"ccel_base": r["ccel_base"], "vol": vol, "div_id": div_id or "", "para_id": para_id or "",
                   "note_id": note_id or "", "anchor": note_id or para_id or "", "page": "", "work_slug": "", "loc": ""}
         fields.update({k: v for k, v in extra.items() if v is not None})
-        tpl = self.target["citation"] if note_id else self.target["passage"]
+        target = self.links.get("series", {}).get(r["series"]) or self.target   # Pearse: tertullian.org pages
+        tpl = target["citation"] if note_id else target["passage"]
         return tpl.format(**fields)
+
+    def vol_label(self, vol):
+        """'ANF 1'; a Pearse volume by its translation: 'Crafer 1919'."""
+        r = self.con.execute("SELECT * FROM volumes WHERE vol_id=?", (vol,)).fetchone()
+        return (r["label"] if "label" in r.keys() and r["label"] else None) or f"{r['series']} {r['vol_num']}"
 
     def page_ord(self, vol, page):
         r = self.con.execute("SELECT ord FROM pages WHERE vol_id=? AND page=?", (vol, page)).fetchone()
@@ -305,7 +312,7 @@ class Fathers:
             loc = ".".join(str(x) for x in (r["w_book"], r["w_chapter"], r["w_section"]) if x is not None)
             item = {
                 "citation": f"{r['author']}, {r['work_title']}{' ' + loc if loc else ''} "
-                            f"({r['series']} {r['vol_num']}:{r['anchor_page']})",
+                            f"({self.vol_label(r['vol_id'])}:{r['anchor_page']})",
                 "scripture_as_printed": r["label"],
                 "where": "in the Father's text" if r["source"] == "text" else f"footnote {r['note_id']}",
                 "relation": r["relation"] or "inline",
@@ -325,7 +332,7 @@ class Fathers:
     def cite(self, r, quote_words=None):
         """One paragraph -> citation with the exact page(s) the matched words are on."""
         vol = r["vol_id"]
-        series, num = self.con.execute("SELECT series, vol_num FROM volumes WHERE vol_id=?", (vol,)).fetchone()
+        label = self.vol_label(vol)
         page_start, page_end = r["page_start"], r["page_end"]
         if quote_words and r["page_breaks"]:
             # find which page(s) the quoted words fall on
@@ -347,30 +354,29 @@ class Fathers:
         kind_note = {"note": "FOOTNOTE (editor/translator, not the Father)",
                      "editorial": "EDITORIAL (not the Father's text)"}.get(r["kind"])
         out = {
-            "citation": f"{r['author']}, {r['work_title']}{' ' + loc if loc else ''} ({series} {num}:{pages})",
+            "citation": f"{r['author']}, {r['work_title']}{' ' + loc if loc else ''} ({label}:{pages})",
             "kind": r["kind"],
             "text": r["text"],
             "scan_urls": [self.scan_url(vol, p) for p in dict.fromkeys([page_start, page_end])],
-            "text_url": self.text_url(vol, r["div_id"], r["para_id"]),
+            "text_url": self.text_url(vol, r["div_id"], r["para_id"], page=page_start),
         }
         if kind_note:
             out["caution"] = kind_note
         return out
 
     def package(self, vol, rows, label):
-        series, num = self.con.execute("SELECT series, vol_num FROM volumes WHERE vol_id=?", (vol,)).fetchone()
         pages = []
         for r in rows:
             for p in [r["page_start"]] + [pg for _, pg in json.loads(r["page_breaks"] or "[]")]:
                 if p not in pages:
                     pages.append(p)
         page_str = pages[0] if len(pages) == 1 else f"{pages[0]}-{pages[-1]}"
-        divs = list(dict.fromkeys((r["div_id"], r["para_id"]) for r in rows))
+        divs = list(dict.fromkeys((r["div_id"], r["para_id"], r["page_start"]) for r in rows))
         return {
             "reference": label,
-            "pages": f"{series} {num}:{page_str}",
-            "scan_urls": [self.scan_url(vol, p) for p in pages],
-            "text_urls": list(dict.fromkeys(self.text_url(vol, d, p) for d, p in divs)),
+            "pages": f"{self.vol_label(vol)}:{page_str}",
+            "scan_urls": [u for u in (self.scan_url(vol, p) for p in pages) if u],
+            "text_urls": list(dict.fromkeys(self.text_url(vol, d, p, page=pg) for d, p, pg in divs)),
             "passages": [self.cite(r) for r in rows],
         }
 
@@ -405,7 +411,8 @@ def show(obj):
             if c.get("note_text") and c["relation"] != "reference":
                 print("    note:", c["note_text"][:200])
             print("    link:", c["link"])
-            print("    scan:", c["scan_url"])
+            if c["scan_url"]:
+                print("    scan:", c["scan_url"])
         return
     if "found" in obj:
         print("FOUND" if obj["found"] else "NOT FOUND in the imported volumes")
@@ -413,7 +420,8 @@ def show(obj):
             show(m)
         return
     print(obj["citation"] + (f"  ** {obj['caution']}" if obj.get("caution") else ""))
-    print("  scan:", " ".join(obj["scan_urls"]))
+    if any(obj["scan_urls"]):
+        print("  scan:", " ".join(u for u in obj["scan_urls"] if u))
     print("  text:", obj["text_url"])
     print("   ", obj["text"][:300] + ("…" if len(obj["text"]) > 300 else ""))
 

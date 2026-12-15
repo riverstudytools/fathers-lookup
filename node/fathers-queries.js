@@ -156,7 +156,7 @@ function parseBibleRef(ref) {
 
 // ------------------------------------------------------------------ citation parsing
 
-const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2'];
+const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2', 'Pearse'];
 const SERIES_RE = /^\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*$/i;
 const CLAIMED_PAGE_RE = /[([]\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*[)\]]\s*$/i;
 // words that may sit between a title and its numbers: 'ch. 3', 'book III', 'sect. 2', '§ 4'
@@ -234,13 +234,16 @@ class Fathers {
     const v = this.volume(vol);
     const f = { ccel_base: v.ccel_base, vol, div_id: '', para_id: '', note_id: '', anchor: '', page: '', work_slug: '', loc: '', ...fields };
     f.anchor = f.note_id || f.para_id || '';
-    const tpl = f.note_id ? this.target.citation : this.target.passage;
+    // a volume outside CCEL links to its own pages: Pearse's tertullian.org page, at the printed page's anchor
+    const own = (this.links.series || {})[v.series];
+    const target = own || this.target;
+    const tpl = f.note_id ? target.citation : target.passage;
     return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k])));
   }
 
   volLabel(vol) {
     const v = this.volume(vol);
-    return `${v.series} ${v.vol_num}`;
+    return v.label || `${v.series} ${v.vol_num}`;   // a Pearse volume is named by its translation: 'Crafer 1919'
   }
 
   pageRange(pages) {
@@ -521,7 +524,8 @@ class Fathers {
   }
 
   importedVolumes() {
-    return this.q('SELECT series, vol_num FROM {p}volumes ORDER BY series, vol_num').all().map((v) => `${v.series} ${v.vol_num}`);
+    return this.q('SELECT series, vol_num, title, label FROM {p}volumes ORDER BY series, vol_num').all()
+      .map((v) => (v.series === 'Pearse' ? `${v.title} (${v.label})` : `${v.series} ${v.vol_num}`));
   }
 
   byWork(ref, opts) {
@@ -806,7 +810,7 @@ class Fathers {
       vol_id: w.vol_id,
       notes: ['A whole book is too long to return; pick a chapter. Chapters and the page each begins on:'],
       chapters: chapters.map((c) => ({ chapter: c.chapter, title: c.title, page: `${this.volLabel(w.vol_id)}:${c.page}`,
-                                       link: this.link(w.vol_id, { div_id: c.div_id }),
+                                       link: this.link(w.vol_id, { div_id: c.div_id, page: c.page }),
                                        ...(opts.ids ? { div_id: c.div_id } : {}) })),
     };
   }

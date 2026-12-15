@@ -1,5 +1,5 @@
 {
-  "_comment": "Where text links point. Scan links always go to CCEL's page images, since those are the independent check against the printed book. Placeholders: {ccel_base} {vol} {div_id} {para_id} {note_id} {anchor} {page} {work_slug} {loc}. {anchor} is the footnote marker id when there is one, otherwise the paragraph id. A target with enabled=false falls back to the default.",
+  "_comment": "Where text links point. Scan links always go to CCEL's page images, since those are the independent check against the printed book. Placeholders: {ccel_base} {vol} {div_id} {para_id} {note_id} {anchor} {page} {work_slug} {loc}. {anchor} is the footnote marker id when there is one, otherwise the paragraph id. A target with enabled=false falls back to the default. 'series' gives the links for volumes not at CCEL, whatever the target: a Pearse volume links to its page on tertullian.org at the printed page's anchor ({ccel_base} holds that page's URL), and has no scans.",
   "default": "ccel",
   "targets": {
     "ccel": {
@@ -11,6 +11,12 @@
       "enabled": false,
       "passage": "https://earlychristianbible.org/?m=fathers&d={vol}/{div_id}%23{para_id}",
       "citation": "https://earlychristianbible.org/?m=fathers&d={vol}/{div_id}%23{para_id}"
+    }
+  },
+  "series": {
+    "Pearse": {
+      "passage": "{ccel_base}#p{page}",
+      "citation": "{ccel_base}#p{page}"
     }
   },
   "scan": "{scan_url}"

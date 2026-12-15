@@ -503,3 +503,27 @@ test('authorship: a citation under the traditional author still finds the refile
   assert.match(f.resolve('Cyprian, De Spectaculis 1').reference, /^Pseudo-Cyprian, On the Public Shows/);
   assert.match(f.resolve('Irenaeus, Dial. 1').error, /no work/);   // a genuine work of another author is not borrowed
 });
+
+// ---- Roger Pearse's Additional Texts (pearse_to_thml.py)
+test('Pearse: Macarius Magnes, Apocriticus 4.6-7 (the Apocalypse of Peter)', () => {
+  const r = f.resolve('Macarius Magnes, Apocriticus 4.6-7');
+  assert.equal(r.passages[0].citation, 'Macarius Magnes, Apocriticus 4.6 (Crafer 1919:129)');
+  assert.equal(r.pages, 'Crafer 1919:129–131');
+  assert.equal(r.passages[0].link, 'https://www.tertullian.org/fathers/macarius_apocriticus.htm#p129');
+  assert.ok(r.passages.every((p) => p.scan_urls.every((u) => u === null)));   // no scans
+  assert.match(r.passages[0].text, /^By way of giving plenty of such sayings/);
+  assert.ok(r.notes.some((n) => /summary, in square brackets/.test(n)));
+  assert.equal(f.resolve('Apocr. IV.6').passages[0].citation, r.passages[0].citation);
+});
+test('Pearse: a chapter whose text runs on in its heading (Apocriticus 2.9)', () => {
+  assert.match(f.resolve('Macarius Magnes 2.9').passages[0].text, /^Come now, let us also make clear/);
+});
+test("Pearse: the translator's bracketed summary is not the author's text", () => {
+  assert.equal(f.verify('The earth shall present all men to God in the day of judgment').status, 'exact');
+  assert.notEqual(f.verify('the passing away of heaven and earth is through no fault of theirs').status, 'exact');
+});
+test('Pearse: SPIonic Greek is converted to Unicode', () => {
+  const n = db.prepare("SELECT count(*) AS n FROM paragraphs WHERE vol_id='pearse01' AND text LIKE '%οὐσία%'").get().n;
+  assert.ok(n > 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM paragraphs WHERE vol_id='pearse01' AND text GLOB '*[a-z]0[a-z]*'").get().n, 0);
+});

@@ -78,7 +78,8 @@ test('list_works', async () => {
   assert.deepEqual(r.data.imported_volumes, ['ANF 1', 'ANF 2', 'ANF 3', 'ANF 4', 'ANF 5', 'ANF 6', 'ANF 7', 'ANF 8', 'ANF 9',
                                              'NPNF1 1', 'NPNF1 2', 'NPNF1 3', 'NPNF1 4', 'NPNF1 5', 'NPNF1 6', 'NPNF1 7', 'NPNF1 8',
                                              'NPNF1 9', 'NPNF1 10', 'NPNF1 11', 'NPNF1 12', 'NPNF1 13', 'NPNF1 14',
-                                             ...Array.from({ length: 14 }, (_, i) => `NPNF2 ${i + 1}`)]);
+                                             ...Array.from({ length: 14 }, (_, i) => `NPNF2 ${i + 1}`),
+                                             'Macarius Magnes, Apocriticus (Crafer 1919)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));

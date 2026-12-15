@@ -42,8 +42,12 @@ const BOOK_NAMES = {
 };
 
 // volumes are anfNN, npnf1NN, npnf2NN; CCEL's NPNF division ids have capitals and underscores ('vi.VIII.I', 'ii.I_1')
-const DOC_REF_RE = /^((?:anf|npnf[12])\d\d)(?:\/([a-z0-9._]+)(?:#([a-z0-9._\-]*)(?:~([a-z0-9._\-]+))?)?)?$/i;
-const PASSAGE_RE = /^((?:anf|npnf[12])\d\d)\/([a-z0-9._]+-p\d+)(?:~([a-z0-9._]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
+const DOC_REF_RE = /^((?:anf|npnf[12]|pearse)\d\d)(?:\/([a-z0-9._]+)(?:#([a-z0-9._\-]*)(?:~([a-z0-9._\-]+))?)?)?$/i;
+/** 'ANF 1'; a Pearse volume, one work, by its title: 'Macarius Magnes, Apocriticus'. */
+function volName(v) {
+  return v.series === 'Pearse' ? v.title : `${v.series} ${v.vol_num}`;
+}
+const PASSAGE_RE = /^((?:anf|npnf[12]|pearse)\d\d)\/([a-z0-9._]+-p\d+)(?:~([a-z0-9._]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
 // Sentences after a citation: 'AH 3.3.2[1]', 'AH 3.24.1 [1-2]'.
 const SENTENCES_RE = /\s*\[\s*(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\]\s*$/;
 
@@ -168,7 +172,7 @@ class FatherDocuments {
   q(sql) { return this.f.q(sql); }
 
   volumes() {
-    return this.q('SELECT vol_id, series, vol_num, title FROM {p}volumes ORDER BY series, vol_num').all();
+    return this.q('SELECT vol_id, series, vol_num, title, label FROM {p}volumes ORDER BY series, vol_num').all();
   }
 
   divs(vol) {
@@ -183,7 +187,7 @@ class FatherDocuments {
 
   volTitle(vol) {
     const v = this.f.volume(vol);
-    return v ? `${v.series} ${v.vol_num}` : vol;
+    return v ? volName(v) : vol;
   }
 
   /** The citation for a division: 'Irenaeus, Against Heresies 3.3', or its own title. */
@@ -521,8 +525,10 @@ class FatherDocuments {
     return {
       ref: 'anf',
       title: 'Church Fathers',
-      subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF) and Nicene and Post-Nicene Fathers (NPNF)',
-      blocks: this.volumes().map((v) => ({ type: 'link', text: `${v.series} ${v.vol_num}`, detail: v.title || '', ref: v.vol_id })),
+      subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF), Nicene and Post-Nicene Fathers (NPNF), and works from '
+        + "Roger Pearse's Additional Texts (tertullian.org)",
+      blocks: this.volumes().map((v) => ({ type: 'link', text: volName(v), detail: v.series === 'Pearse' ? `tr. ${v.label}` : v.title || '',
+                                           ref: v.vol_id })),
     };
   }
 
@@ -531,16 +537,18 @@ class FatherDocuments {
     const top = this.divs(vol).list.filter((d) => d.level === 1);
     const vols = this.volumes();
     const i = vols.findIndex((x) => x.vol_id === vol);
-    const nav = (x) => (x ? { ref: x.vol_id, title: `${x.series} ${x.vol_num}` } : null);
+    const nav = (x) => (x ? { ref: x.vol_id, title: volName(x) } : null);
     return {
       ref: vol,
-      title: `${v.series} ${v.vol_num}`,
-      heading: `${v.series} ${v.vol_num}${v.title ? ': ' + v.title : ''}`,
+      title: volName(v),
+      heading: v.series === 'Pearse' ? `${v.title} (tr. ${v.label})` : `${v.series} ${v.vol_num}${v.title ? ': ' + v.title : ''}`,
       subtitle: 'Contents',
       blocks: top.map((d) => ({ type: 'link', text: d.title || d.div_id, detail: d.first_page ? `p. ${d.first_page}` : '', ref: `${vol}/${d.div_id}` })),
       up: { ref: 'anf', title: 'Church Fathers' },
       prev: nav(vols[i - 1]), next: nav(vols[i + 1]),
-      links: [{ label: 'This volume at CCEL', url: `${v.ccel_base}.html` }],
+      links: [v.series === 'Pearse'
+        ? { label: 'This work at tertullian.org', url: v.ccel_base }
+        : { label: 'This volume at CCEL', url: `${v.ccel_base}.html` }],
     };
   }
 

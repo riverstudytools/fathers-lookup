@@ -372,10 +372,11 @@ def note_relation(note_text, ref_offset, ref_texts):
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS volumes (
     vol_id      TEXT PRIMARY KEY,      -- 'anf01'
-    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2'
+    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2', 'Pearse' (Roger Pearse's Additional Texts)
     vol_num     INTEGER NOT NULL,
     title       TEXT,
-    ccel_base   TEXT NOT NULL          -- 'https://ccel.org/ccel/schaff/anf01'
+    ccel_base   TEXT NOT NULL,         -- 'https://ccel.org/ccel/schaff/anf01'; for a Pearse volume, its page on tertullian.org
+    label       TEXT                   -- how a citation names the volume when not '<series> <vol_num>': 'Crafer 1919'
 );
 CREATE TABLE IF NOT EXISTS works (
     work_id     INTEGER PRIMARY KEY,
@@ -584,6 +585,7 @@ class Importer:
     def open_para(self, el):
         buf = {
             "el_id": el.get("id") or "",
+            "cls": el.get("class") if el.get("class") in ("text", "editorial") else None,   # pearse_to_thml.py marks every paragraph
             "parts": [],
             "page_start": self.page,
             "breaks": [],
@@ -1119,6 +1121,10 @@ class Importer:
             chapter = div.get("chapter_override", chapter)
         if buf["in_note"]:
             kind = "note"
+        elif buf.get("cls") and work is not None and div is not None:
+            kind = buf["cls"]   # the converter has decided (Pearse volumes)
+            if kind == "text":
+                div["heading_done"] = True
         elif editorial or div is None or work is None:
             kind = "editorial"
         elif div["has_children"]:
@@ -1288,6 +1294,9 @@ def collapse_with_offsets(raw, breaks):
 # ---------------------------------------------------------------- write
 
 def migrate(con):
+    vcols = {r[1] for r in con.execute("PRAGMA table_info(volumes)")}
+    if vcols and "label" not in vcols:
+        con.execute("ALTER TABLE volumes ADD COLUMN label TEXT")
     cols = {r[1] for r in con.execute("PRAGMA table_info(paragraphs)")}
     for col, typ in (("note_id", "TEXT"), ("note_anchor", "INTEGER"), ("recension", "TEXT")):
         if cols and col not in cols:
@@ -1354,7 +1363,8 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None,
     con.execute("DELETE FROM works WHERE vol_id=?", (v,))
     con.execute("DELETE FROM volumes WHERE vol_id=?", (v,))
 
-    con.execute("INSERT INTO volumes VALUES (?,?,?,?,?)", (v, imp.series, imp.vol_num, title, imp.ccel_base))
+    con.execute("INSERT INTO volumes (vol_id, series, vol_num, title, ccel_base, label) VALUES (?,?,?,?,?,?)",
+                (v, imp.series, imp.vol_num, title, imp.ccel_base, getattr(imp, "label", None)))
     # author aliases are shared by all volumes; rewrite them from the JSON each time
     con.execute("DELETE FROM author_aliases")
     for author, info in authors.items():
@@ -1548,10 +1558,10 @@ def main():
     book_id = root.findtext(".//electronicEdInfo/bookID").strip()
     author_id = root.findtext(".//electronicEdInfo/authorID").strip()
     title = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Title") or book_id)
-    m = re.match(r"(anf|npnf1|npnf2)(\d+)$", book_id)
+    m = re.match(r"(anf|npnf1|npnf2|pearse)(\d+)$", book_id)
     if not m:
-        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN or npnf2NN")
-    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2"}[m.group(1)]
+        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN, npnf2NN or pearseNN")
+    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2", "pearse": "Pearse"}[m.group(1)]
     vol_num = int(m.group(2))
 
     aliases, authors, volume, authorship, notes, numbering, chapter_notes = {}, {}, {}, {}, {}, {}, {}
@@ -1566,7 +1576,13 @@ def main():
         authors = data.get("authors", {})
         volume = data.get("volumes", {}).get(book_id, {})
 
-    imp = Importer(book_id, series, vol_num, f"{CCEL}/ccel/{author_id}/{book_id}")
+    if series == "Pearse":
+        # pearse_to_thml.py: one work per volume, its page on tertullian.org, every paragraph's kind marked
+        base = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Identifier") or "")
+        imp = Importer(book_id, series, vol_num, base)
+        imp.label = clean_ws(root.findtext(".//electronicEdInfo/shortTitle") or "") or None
+    else:
+        imp = Importer(book_id, series, vol_num, f"{CCEL}/ccel/{author_id}/{book_id}")
     imp.volume_author = volume.get("author")
     imp.collections = volume.get("collections", {})
     imp.div1_authors = volume.get("div1_authors", {})

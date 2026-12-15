@@ -175,7 +175,11 @@ test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   // A whole book is its contents; a volume and the volume list too.
   assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
   assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
-  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 37);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 38);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14, Pearse 1
+  // A Pearse volume: named by its work, linked to tertullian.org
+  const mac = ops.document({ ref: 'pearse01' });
+  assert.equal(mac.title, 'Macarius Magnes, Apocriticus');
+  assert.equal(mac.links[0].url, 'https://www.tertullian.org/fathers/macarius_apocriticus.htm');
 });
 
 test('documents: NPNF (Augustine), whose CCEL ids keep capitals and underscores', { skip: !haveDb && 'no fathers.sqlite' }, () => {

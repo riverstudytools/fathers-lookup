@@ -1,0 +1,25 @@
+{
+  "_comment": "Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins).",
+  "pearse01": {
+    "pages": ["macarius_apocriticus.htm"],
+    "notes": "macarius_apocriticus_fn.htm",
+    "url": "https://www.tertullian.org/fathers/macarius_apocriticus.htm",
+    "author": "Macarius Magnes",
+    "title": "Apocriticus",
+    "label": "Crafer 1919",
+    "translator": "T. W. Crafer",
+    "published": "The Apocriticus of Macarius Magnes, Translations of Christian Literature, Series 1: Greek Texts (SPCK, London, 1919)",
+    "licence": "Transcribed by Roger Pearse, 2002: \"All material on this page is in the public domain - copy freely.\"",
+    "front": "summary",
+    "text": "BOOK I",
+    "end": "END",
+    "book_anchor": "^BOOK ([IVX]+)$",
+    "chapter_anchor": "^(\\d+)_(\\d+|intro)$",
+    "book_chapters": {"1": 6, "3": 0, "4": 0},
+    "drop": ["THE APOCRITICUS OF MACARIUS MAGNES"],
+    "editorial_openings": ["Turrianus ends the above quotation", "After referring to the above three parables"],
+    "bracketed": "editorial",
+    "heading_splits": {"2_9": "Come now, let us also make clear"},
+    "work_note": "Crafer translates the heathen objections in full but gives most of Macarius' answers as his own summary, in square brackets; those summaries are marked as the translator's, so only the objections and the answers he translated count as the text. He prints each objection with its answer, so the chapters run out of order (II.12, then II.17). Chapters are cited as book.chapter (Apocriticus 4.6)."
+  }
+}
