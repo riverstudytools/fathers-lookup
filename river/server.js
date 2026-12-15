@@ -94,6 +94,11 @@ exports.ops = {
     return fathers.verify(quote, a.includeNotes ? { includeNotes: true } : {});
   },
 
+  /** Work and author names a citation may use, for finding citations in running text. */
+  citationNames() {
+    return fathers.citationNames();
+  },
+
   /** Every work, with its pages, common abbreviations and any authorship caution. */
   listWorks() {
     return fathers.listWorks();

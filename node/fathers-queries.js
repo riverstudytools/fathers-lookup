@@ -1075,6 +1075,22 @@ class Fathers {
 
   // ---------------------------------------------------------------- catalogue
 
+  /**
+   * The names a citation may use, for finding citations in running text (River's embed.js):
+   *   works:   every work alias, normalized ('adv haer', 'against heresies')
+   *   authors: every author alias, with byDefault true when the author alone names a work
+   *            ('Irenaeus 3.3.2' means Against Heresies)
+   * Matching text against these is the caller's job; resolve() has the last word on what a match means.
+   */
+  citationNames() {
+    const works = this.q(`SELECT DISTINCT a.alias_norm FROM {p}work_aliases a JOIN {p}works w USING (work_id)
+                          WHERE w.editorial = 0 ORDER BY a.alias_norm`).all().map((r) => r.alias_norm);
+    const authors = this.q(`SELECT alias_norm, max(default_work IS NOT NULL) AS d FROM {p}author_aliases
+                            GROUP BY alias_norm ORDER BY alias_norm`).all()
+      .map((r) => ({ alias: r.alias_norm, byDefault: !!r.d }));
+    return { works, authors };
+  }
+
   listWorks() {
     return this.q(`SELECT w.vol_id, w.author, w.title, w.slug, w.first_page, w.last_page,
                      (SELECT group_concat(alias_norm, ', ') FROM (SELECT alias_norm FROM {p}work_aliases a

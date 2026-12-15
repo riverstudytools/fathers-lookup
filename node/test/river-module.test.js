@@ -65,7 +65,7 @@ test('server.js and fathers-queries.js use no Node APIs', () => {
 
 test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   const ops = loadLikeRiver();
-  assert.deepEqual(Object.keys(ops).sort(), ['document', 'forPassage', 'listWorks', 'resolve', 'search', 'searchDocuments', 'verify']);
+  assert.deepEqual(Object.keys(ops).sort(), ['citationNames', 'document', 'forPassage', 'listWorks', 'resolve', 'search', 'searchDocuments', 'verify']);
 
   const verse = ops.forPassage({ usfm: 'JHN', chapter: 1, fromVerse: 14, toVerse: 14, directOnly: true });
   assert.ok(verse.count > 10);
@@ -86,6 +86,9 @@ test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fath
   assert.equal(ops.verify({ quote: 'it is a matter of necessity that every Church should agree with this Church' }).status, 'exact');
   assert.ok(ops.search({ q: 'apostolical tradition' }).length > 0);
   assert.ok(ops.listWorks().length > 100);
+  const names = ops.citationNames();
+  assert.ok(names.works.includes('against heresies') && names.works.length > 1000);
+  assert.ok(names.authors.some((a) => a.alias === 'irenaeus' && a.byDefault));
 });
 
 test('documents: a citation opens just the passage cited, with nothing marked', { skip: !haveDb && 'no fathers.sqlite' }, () => {
