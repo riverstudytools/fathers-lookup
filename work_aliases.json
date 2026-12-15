@@ -1,6 +1,7 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "pearse04": {"author": "Chronographer of 354", "typed": true},
     "pearse02": {"author": "Photius", "typed": true},
     "pearse03": {"author": "Photius", "typed": true, "_comment": "codex 232 only, in Harnack's translation; the same work as pearse02"},
     "pearse01": {"author": "Macarius Magnes", "typed": true, "_comment": "Pearse volumes: pearse_to_thml.py marks every paragraph text or editorial"},
@@ -149,6 +150,7 @@
                                   "xvii.xxxi": "Cyril of Alexandria", "xvii.xxxii": "Gennadius of Constantinople" } }
   },
   "authors": {
+    "Chronographer of 354": { "aliases": ["Chronographer of AD 354", "Chronography of 354", "Chronograph of 354", "Chronographus anni 354", "Filocalus", "Furius Dionysius Filocalus"], "default_work": "liberian-catalogue" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
@@ -283,6 +285,7 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "pearse04": {"liberian-catalogue": ["Liberian Catalogue", "Catalogus Liberianus", "Cat Lib", "Liberian Catalog", "Catalogue of the Bishops of Rome", "Bishops of Rome", "Chronography of 354"]},
     "pearse02": {"bibliotheca": ["Bibliotheca", "Bibl", "Biblioth", "Myriobiblon", "Myriobiblos", "Library", "Cod", "Codex", "Bibl cod", "Bibliotheca cod"]},
     "pearse03": {"bibliotheca": ["Bibliotheca", "Bibl", "Biblioth", "Myriobiblon", "Myriobiblos", "Library", "Cod", "Codex", "Bibl cod", "Bibliotheca cod"]},
     "pearse01": {"apocriticus": ["Apocriticus", "Apocr", "Apocrit", "Apokritikos", "Monogenes", "Apocriticus ad Graecos", "Answer to the Greeks"]},
@@ -1065,6 +1068,7 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "pearse04": {"liberian-catalogue": "The Liberian Catalogue, the list of the bishops of Rome from Peter to Liberius in the Chronography of 354, in an English translation Pearse scanned (2006; the page does not name it) beside the Latin of MGH Chronica Minora I, pp. 73-76. It has no chapters or printed pages in English: cite it by the bishop's entry (Pius), and find the words with a search. Years in square brackets are Pearse's dates for the consulates."},
     "pearse02": {"bibliotheca": "Freese's translation (1920) covers codices 1-165 only. Pearse's page does not mark Freese's printed pages, so passages are cited by codex ('Freese 1920:cod. 126'); the link goes to the codex on Pearse's page. Each codex's heading in square brackets is Pearse's, not Photius'. Codex 232 (Stephen Gobarus) is in Harnack's translation (Harnack 1923)."},
     "pearse03": {"bibliotheca": "Codex 232 in Harnack's English translation (1923), the only one in English; he condensed a few verbose passages. Square brackets mark Photius' own remarks, not Harnack's. Gobarus' theses and antitheses are numbered (1), (2)... in two parts; Harnack cites them as I, 15 or II, 15. His introduction and discussion are editorial."},
     "pearse01": {"apocriticus": "Crafer translates the heathen objections in full but gives most of Macarius' answers as his own summary, in square brackets; those summaries are marked as the translator's, so only the objections and the answers he translated count as the text. He prints each objection with its answer, so the chapters run out of order (II.12, then II.17). Chapters are cited as book.chapter (Apocriticus 4.6)."},

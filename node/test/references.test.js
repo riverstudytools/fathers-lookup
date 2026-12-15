@@ -545,3 +545,11 @@ test("Pearse: Photius cod. 232 is in the other volume (Harnack's translation)", 
   // Harnack's own discussion is editorial
   assert.ok(!(f.verify('Gobarus is thus independent of Eusebius').matches || []).some((m) => /^Photius/.test(m.citation)));
 });
+test('Pearse: the Liberian Catalogue (a table, no chapters or pages)', () => {
+  const r = f.resolve('Chronographer of 354, Catalogus Liberianus');
+  assert.equal(r.passages[0].citation, 'Chronographer of 354, Liberian Catalogue (tertullian.org 2006:online)');
+  assert.ok(r.notes.some((n) => /Cite the passage by its words/.test(n)));
+  const v = f.verify('his brother Hermes wrote the book, in which are contained the Mandates');
+  assert.equal(v.status, 'exact');
+  assert.match(v.matches[0].context, /in the time of Antoninus Pius/);
+});

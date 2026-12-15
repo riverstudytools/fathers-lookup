@@ -135,11 +135,22 @@ def load(path, same_page_notes=False, inline_notes=False):
     return root
 
 
-def events(el):
-    """Document order: ('anchor', name), ('pb', n), ('block', element), ('stray', text)."""
+def events(el, table=None):
+    """Document order: ('anchor', name), ('pb', n), ('hr', None), ('block', element), ('stray', text).
+    table: {classes, index}: each table row is one block, the cell at `index` among its cells of those classes
+    (the English column of a Latin and English table)."""
     for ch in el:
         if not isinstance(ch.tag, str):
             pass
+        elif table and ch.tag == "tr":
+            cells = [td for td in ch if td.tag == "td" and (td.get("class") or "") in table["classes"]]
+            if len(cells) > table["index"]:
+                cell = cells[table["index"]]
+                for a in cell.iter("a"):
+                    if a.get("name"):
+                        yield "anchor", a.get("name").strip().lstrip("#")
+                yield "block", cell
+            continue
         elif ch.tag in BLOCKS:
             for a in ch.iter("a"):
                 if a.get("name"):
@@ -154,7 +165,7 @@ def events(el):
                 yield "anchor", ch.get("name").strip().lstrip("#")
             if ch.text and ch.text.strip() and ch.tag not in ("script", "style", "title"):
                 yield "stray", ch.text
-            yield from events(ch)
+            yield from events(ch, table)
         if ch.tail and ch.tail.strip():
             yield "stray", ch.tail
 
@@ -375,7 +386,7 @@ def convert(vol, cfg, src):
     for page in cfg["pages"]:
         root = load(os.path.join(src, page), same_page, inline_notes)
         body = root.find("body") if root.find("body") is not None else root
-        for kind, x in events(body):
+        for kind, x in events(body, cfg.get("table")):
             if state == "post":
                 break
             if kind == "anchor":
@@ -426,7 +437,8 @@ def convert(vol, cfg, src):
             if state in ("pre", "front") and text_block:
                 if re.sub(r"\s+", " ", x.text_content()).strip().startswith(text_block["starts"]):
                     state = "text"
-                    target = new_chapter(work, text_block["chapter"], "", text_block.get("title", ""))
+                    target = (new_chapter(work, text_block["chapter"], "", text_block.get("title", ""))
+                              if "chapter" in text_block else work)
                     heading_anchor = "text_block" if text_block.get("heading") else False
             if state not in ("front", "text", "back"):
                 if state == "pre" and "<pbmark" in etree.tostring(x, encoding="unicode"):
@@ -447,7 +459,7 @@ def convert(vol, cfg, src):
                 if state == "post":
                     continue
             if state == "back":
-                if plain == back["until"]:
+                if plain.startswith(back["until"]):
                     state = "post"
                     continue
                 put(back_div, thml, "editorial")

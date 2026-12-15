@@ -589,7 +589,9 @@ class Fathers {
         const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
         const res = this.pack(w.vol_id, rows, label, opts);
         res.work = { author: w.author, title: w.title, slug: w.slug };
-        res.notes = (res.notes || []).concat([`${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
+        res.notes = (res.notes || []).concat([series === 'Pearse'
+          ? `${this.volLabel(w.vol_id)} does not number ${w.title}; the whole work is given. Cite the passage by its words (find it with verify_quote or search).`
+          : `${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
         return res;
       }
       if (numbered && sectionsOnly) {
