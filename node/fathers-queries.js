@@ -406,6 +406,8 @@ class Fathers {
     let s = norm(ref).replace(/[–—]/g, '-').replace(SEP_WORDS, '');
     s = s.replace(/\b(ps|pseudo)\.?\s*-\s*/g, '$1 ');   // 'Ps.-Tert.', 'Pseudo-Tertullian': not a range
     s = s.replace(/§/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2');
+    // 'Anti-Marcionite': one name, not a range ('iii-iv' stays a range)
+    s = s.replace(/\b([a-z]+)-([a-z]+)\b/g, (m, x, y) => (roman(x) != null && roman(y) != null ? m : `${x} ${y}`));
     const tokens = s.replace(/-/g, ' - ').replace(/[^a-z0-9\- ]+/g, ' ').split(/\s+/).filter(Boolean);
     const { authors, works } = this.aliases();
 

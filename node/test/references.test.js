@@ -568,3 +568,15 @@ test("Pearse: Jerome's Letters 120 and 106, which NPNF lacks or only summarizes"
   // the Virgil Jerome quotes is his text, not the translator's note
   assert.equal(f.verify('Monstrum horrendum, ingens').matches[0].kind, 'text');
 });
+test('Pearse: the Marcionite and Anti-Marcionite prologues (short, given whole)', () => {
+  const m = f.resolve('Marcionite Prologues');
+  assert.equal(m.passages.length, 7);   // the headings ('To the Galatians') are editorial
+  assert.match(m.passages[0].text, /^Galatians are Greeks/);
+  // a hyphenated title is one name, not a range
+  const a = f.resolve('Anti-Marcionite Prologue');
+  assert.equal(a.passages[0].citation, 'Anonymous, Anti-Marcionite Prologues (Pearse 2006:online)');
+  assert.equal(a.passages.length, 3);
+  assert.equal(f.verify('Luke was an Antiochene Syrian, a doctor by profession').status, 'exact');
+  const r = f.resolve('Irenaeus, Adv. Haer. III.iii-iv');   // a Roman range still is one
+  assert.equal(r.passages[r.passages.length - 1].citation.replace(/ \(.*/, ''), 'Irenæus, Against Heresies 3.4.3');
+});

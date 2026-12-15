@@ -536,6 +536,10 @@ def convert(vol, cfg, src):
                 kind_ = "editorial"   # a heading, or the translator's note in italics
             if openings and plain.startswith(openings):
                 kind_ = "editorial"
+            if cfg.get("bold_headings") and plain and "".join(
+                    "".join(b.itertext()) for b in x.iter("b", "strong") if b.getparent().tag not in ("b", "strong")
+            ).split() == plain.split():
+                kind_ = "editorial"   # '<p><b><u>To the Galatians</u></b></p>': a heading
             put(target, thml, kind_)
 
     (back_div if back_div and back_div.items else work).items.extend(pending_pb)
