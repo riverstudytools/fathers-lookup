@@ -1,6 +1,7 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "pearse09": {"author": "Anonymous", "typed": true, "_comment": "Phillips' complete text; the same work as ANF 8's Teaching of Addaeus (Cureton)"},
     "pearse07": {"author": "Anonymous", "typed": true},
     "pearse08": {"author": "Anonymous", "typed": true},
     "pearse06": {"author": "Jerome", "typed": true, "_comment": "Letter 106 only; the same work as NPNF2 6's Letters"},
@@ -289,6 +290,7 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "pearse09": {"the-teaching-of-addaeus-the-apostle": ["Doctrine of Addai", "Teaching of Addaeus", "Doct Add", "Doctrina Addai", "Teaching of Addai", "Doctrine of Addaeus"]},
     "pearse07": {"marcionite-prologues": ["Marcionite Prologues", "Marcionite Prologue", "Marcionite Prologues to Paul", "Marcionite Prologues to the Pauline Epistles", "Prologues to the Pauline Epistles", "Argumenta Marcionitica"]},
     "pearse08": {"anti-marcionite-prologues": ["Anti-Marcionite Prologues", "Anti-Marcionite Prologue", "Antimarcionite Prologues", "Anti-Marcionite Gospel Prologues", "Anti-Marcionite Prologues to the Gospels", "Old Gospel Prologues", "Monarchian Prologues (anti-Marcionite)"]},
     "pearse06": {"the-letters-of-st-jerome": ["Ep", "Epp", "Epist", "Letter", "Letters", "Epistle", "Epistles", "Epistulae"]},
@@ -1076,6 +1078,7 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "pearse09": {"the-teaching-of-addaeus-the-apostle": "The complete Doctrine of Addai, from the St Petersburg manuscript, in George Phillips' translation (1876); ANF 8's 'Teaching of Addaeus' is Cureton's shorter, fragmentary text of the same work. Unnumbered: cite by Phillips' page (Addai's last charge on the scriptures to be read, the Law, the Prophets, the Gospel, the Epistles of Paul and the Acts, is on p. 44)."},
     "pearse07": {"marcionite-prologues": "The 'Marcionite' prologues to Paul's letters, found in Latin Bibles (Galatians, Corinthians, Romans, Thessalonians, Colossians, Philippians, Philemon, in the order of Marcion's Apostolikon), in Burkitt's translation (1906). They are short and unnumbered: the whole set is given; cite a prologue by its letter."},
     "pearse08": {"anti-marcionite-prologues": "The so-called 'Anti-Marcionite' prologues to Mark, Luke and John (the prologue to Mark begins mid-sentence; none survives for Matthew), in Roger Pearse's translation (2006) of De Bruyne's Latin. Short and unnumbered: the whole set is given; cite a prologue by its gospel."},
     "pearse06": {"the-letters-of-st-jerome": "Letter 106 (To Sunnia and Fretela, on the Psalter) is not in NPNF. This is Michael Metlen's translation (1937), cited by his section numbers (106.12); Pearse did not transcribe Metlen's footnotes, so their markers are removed. Words in square brackets are Metlen's."},

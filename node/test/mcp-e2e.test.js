@@ -82,7 +82,8 @@ test('list_works', async () => {
                                              'Macarius Magnes, Apocriticus (Crafer 1919)', 'Photius, Bibliotheca (Freese 1920)',
                                              'Photius, Bibliotheca (Harnack 1923)', 'Chronographer of 354, Liberian Catalogue (tertullian.org 2006)',
                                              'Jerome, Letter 120 (To Hedibia) (Snapp 2009)', 'Jerome, Letter 106 (To Sunnia and Fretela) (Metlen 1937)',
-                                             'Anonymous, Marcionite Prologues (Burkitt 1906)', 'Anonymous, Anti-Marcionite Prologues (Pearse 2006)']);
+                                             'Anonymous, Marcionite Prologues (Burkitt 1906)', 'Anonymous, Anti-Marcionite Prologues (Pearse 2006)',
+                                             'Anonymous, The Doctrine of Addai (Phillips 1876)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));

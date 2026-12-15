@@ -199,24 +199,27 @@ function phraseIn(q, text) {
 
 // a phrase in the same work, or the same author's other works. Shorter phrases, and other authors' works,
 // find too much that is beside the point ('Epistle of Barnabas', 'the elder John').
-const QUOTE_SEARCH_MIN = 4;
-function findQuote(q, author, workTitle) {
-  if (words(q).length < QUOTE_SEARCH_MIN) return null;
+// Where the whole work was checked and the phrase is not in it, three words will do in the work's other
+// translations (Phillips' Doctrine of Addai beside ANF's); in a cited passage they find chance phrases elsewhere.
+const QUOTE_SEARCH_MIN = 4, QUOTE_SEARCH_MIN_WHOLE = 3;
+function findQuote(q, author, workTitle, whole = false) {
+  const n = words(q).length;
+  if (n < (whole ? QUOTE_SEARCH_MIN_WHOLE : QUOTE_SEARCH_MIN)) return null;
   for (const o of [workTitle ? { ...(author ? { author } : {}), work: workTitle } : null, author ? { author } : null]) {
-    if (!o) continue;
+    if (!o || (!o.work && n < QUOTE_SEARCH_MIN)) continue;
     const v = f.verify(q, o);
     if (v.status === 'exact' || v.status === 'close') return { status: v.status, citation: v.matches[0].citation };
   }
   return null;
 }
 
-function checkQuotes(quotes, text, author, workTitle) {
+function checkQuotes(quotes, text, author, workTitle, whole = false) {
   const out = [];
   let elsewhere = false, unmatched = false;
   for (const q of quotes) {
     const hit = phraseIn(q, text);
     if (hit) { out.push(`${hit}: '${q}'`); continue; }
-    const v = findQuote(q, author, workTitle);
+    const v = findQuote(q, author, workTitle, whole);
     if (v) { elsewhere = true; out.push(`elsewhere: '${q}' at ${v.citation}`); }
     else { unmatched = true; out.push(`not matched: '${q}'`); }
   }
@@ -298,7 +301,7 @@ function checkRow(row) {
   }
 
   const workTitle = found[0].r.work ? found[0].r.work.title : null;
-  const q = checkQuotes(quotes, passageText(found), author, workTitle);
+  const q = checkQuotes(quotes, passageText(found), author, workTitle, wholeWork);
   const status = q.elsewhere ? 'QUOTE_ELSEWHERE' : q.unmatched ? 'QUOTE_NOT_MATCHED'
     : wholeWork ? 'WORK_ONLY' : quotes.length ? 'CONFIRMED' : 'LOCATED';
   if (wholeWork && status !== 'WORK_ONLY') notes.push('checked against the whole work: the reference names a part it does not number');

@@ -16,7 +16,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 336 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 337 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/canon-research.map.json` | The `--map` for the NT-canon workbook: works ANF/NPNF print under another name or inside another work (the Muratorian Fragment as Caius fragment 3; Hippo c. 36 as Carthage 419 c. 24), and a title the database must not match (the sayings Gospel of Thomas). |
@@ -42,7 +42,7 @@ To build it yourself from a fresh clone:
 for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf1$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf2$v.xml --db fathers.sqlite; done
-for v in pearse01 pearse02 pearse03 pearse04 pearse05 pearse06 pearse07 pearse08; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in pearse01 pearse02 pearse03 pearse04 pearse05 pearse06 pearse07 pearse08 pearse09; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -379,6 +379,9 @@ Each work is one volume (`pearse01`, …), series `Pearse`, cited by its transla
 
 Both are the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jerome`), so a citation of Jerome's letters finds them where NPNF has no such letter, and where NPNF gives only a summary of one (Letter 106: the Pearse text is given, with a note). A Pearse volume is named among a passage's other translations only if it has that passage.
 - **pearse07, the "Marcionite" prologues** to Paul's letters (F. C. Burkitt, *The Gospel History and its Transmission*, 1906, pp. 355 f.) and **pearse08, the "Anti-Marcionite" prologues** to Mark, Luke and John (Pearse's own translation, 2006, from De Bruyne's Latin). Both are short and unnumbered, so `Marcionite Prologues` gives all seven, `Anti-Marcionite Prologues` all three; the headings ("To the Galatians", "Mark") are editorial.
+- **pearse09, the Doctrine of Addai**, complete, in George Phillips' translation (1876), with his notes; ANF 8's *Teaching of Addaeus* is Cureton's shorter text of the same work, so both answer `Doctrina Addai`. It is unnumbered: cite Phillips' page. Addai's last charge on the books to be read in church (the Law, the Prophets, the Gospel, the Epistles of Paul, the Acts) is `Doctrine of Addai (Phillips 1876:44)`.
+
+A Pearse volume can be cited by its label, as an NPNF volume is by series and number: `Phillips 1876:44`, `Freese 1920:126` (codex 126), or after the work to pick that translation and check the page, `Jerome, Letter 106.2 (Metlen 1937)`, `Photius, cod. 126 (Freese 1920:cod. 126)`.
 
 ## License
 

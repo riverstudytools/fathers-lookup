@@ -354,9 +354,44 @@ class Fathers {
    * @param opts.recension Ignatius: 'shorter' (default), 'longer' or 'both'
    * @param opts.ids       also give each passage's vol_id, div_id and para_id (and each chapter's div_id)
    */
+  // a Pearse volume named by its translation label: '(Phillips 1876:44)', 'Freese 1920:cod. 126', '(Metlen 1937)'
+  pearseClaim(ref) {
+    if (this._labelRe === undefined) {
+      const labels = this.q("SELECT label FROM {p}volumes WHERE series='Pearse' AND label IS NOT NULL").all().map((r) => r.label);
+      const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      this._labelRe = labels.length ? new RegExp(`[,;]?\\s*\\(?\\s*(${labels.map(esc).join('|')})` +
+        `(?:\\s*:\\s*([^–\\-)]+?)(?:\\s*[–-]\\s*([^)]+?))?)?\\s*\\)?\\s*$`, 'i') : null;
+    }
+    const m = this._labelRe && this._labelRe.exec(ref);
+    if (!m) return null;
+    const v = this.q("SELECT vol_num FROM {p}volumes WHERE series='Pearse' AND lower(label)=lower(?)").get(m[1]);
+    return { claimed: { series: 'Pearse', vol: v.vol_num, from: (m[2] || '').trim().toLowerCase() || null, to: m[3] ? m[3].trim() : null },
+             rest: ref.slice(0, m.index).trim() };
+  }
+
   resolve(ref, opts = {}) {
     const original = ref;
     let claimed = null;
+    const pc = this.pearseClaim(ref);
+    if (pc) {
+      const { claimed: c, rest } = pc;
+      // a page of the volume: 'Phillips 1876:44', or 'Doctrine of Addai (Phillips 1876:44)' when the work is not numbered
+      if (c.from && (!rest || !/\d/.test(rest))) {
+        const res = this.byPage('Pearse', c.vol, c.from, c.to, opts);
+        if (!res.error && rest) {
+          const w = this.byWork(rest, { ...opts, claimedVol: c });
+          if (w.error || w.vol_id !== res.vol_id) {
+            res.notes = (res.notes || []).concat([`'${rest}' is not the work in ${this.volLabel(res.vol_id)}; this is its page ${c.from}.`]);
+          }
+        }
+        res.query = original;
+        return res;
+      }
+      const res = this.byWork(rest, { ...opts, claimedVol: c });
+      res.query = original;
+      if (c.from && !res.error) res.page_check = this.checkClaim(res, c);
+      return res;
+    }
     const cm = CLAIMED_PAGE_RE.exec(ref);
     if (cm && !SERIES_RE.test(ref)) {
       claimed = { series: seriesKey(cm[1]), vol: roman(cm[2]), from: cm[3].toLowerCase(), to: cm[4] || null };
@@ -373,20 +408,26 @@ class Fathers {
 
   checkClaim(res, c) {
     const vol = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(c.series, c.vol);
+    const name = vol && c.series === 'Pearse' ? this.volLabel(vol.vol_id) : `${c.series} ${c.vol}`;
     if (!vol || vol.vol_id !== res.vol_id) {
-      return { claimed: `${c.series} ${c.vol}:${c.from}${c.to ? '–' + c.to : ''}`, agrees: false,
-               detail: `the passage is in ${this.volLabel(res.vol_id)}, not ${c.series} ${c.vol}` };
+      return { claimed: `${name}:${c.from}${c.to ? '–' + c.to : ''}`, agrees: false,
+               detail: `the passage is in ${this.volLabel(res.vol_id)}, not ${name}` };
     }
     const lo = this.pageOrd(res.vol_id, c.from);
     const hi = this.pageOrd(res.vol_id, c.to || c.from);
     const actual = res.page_list.map((p) => this.pageOrd(res.vol_id, p)).filter(Boolean).map((r) => r.ord);
     const agrees = !!lo && !!hi && actual.some((o) => o >= lo.ord && o <= hi.ord);
-    return { claimed: `${c.series} ${c.vol}:${c.from}${c.to ? '–' + c.to : ''}`, actual: res.pages, agrees };
+    return { claimed: `${name}:${c.from}${c.to ? '–' + c.to : ''}`, actual: res.pages, agrees };
   }
 
   byPage(series, volNum, page, pageTo, opts) {
     const v = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(series, volNum);
     if (!v) return { error: `${series} ${volNum} is not imported yet` };
+    if (series === 'Pearse' && !this.pageOrd(v.vol_id, page)) {
+      // 'cod. 126' may be cited as '126'; 'pref.' as 'pref'
+      const alt = [`cod. ${page}`, `${page}.`].find((x) => this.pageOrd(v.vol_id, x));
+      if (alt) page = alt;
+    }
     const vol = v.vol_id;
     const lo = this.pageOrd(vol, page);
     const hi = pageTo ? this.pageOrd(vol, pageTo) : lo;
@@ -397,7 +438,7 @@ class Fathers {
                          JOIN {p}pages po2 ON po2.vol_id=p.vol_id AND po2.page=p.page_end
                          WHERE p.vol_id=? AND p.kind IN ('text','editorial') AND po1.ord <= ? AND po2.ord >= ?
                          ORDER BY p.ord`).all(vol, hi.ord, lo.ord);
-    const label = `${series} ${volNum}:${page}${pageTo ? '–' + pageTo : ''}`;
+    const label = `${series === 'Pearse' ? this.volLabel(vol) : `${series} ${volNum}`}:${page}${pageTo ? '–' + pageTo : ''}`;
     return this.pack(vol, rows, label, opts, { only_pages: [lo.ord, hi.ord] });
   }
 

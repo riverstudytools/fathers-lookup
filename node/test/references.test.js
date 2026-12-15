@@ -580,3 +580,18 @@ test('Pearse: the Marcionite and Anti-Marcionite prologues (short, given whole)'
   const r = f.resolve('Irenaeus, Adv. Haer. III.iii-iv');   // a Roman range still is one
   assert.equal(r.passages[r.passages.length - 1].citation.replace(/ \(.*/, ''), 'Irenæus, Against Heresies 3.4.3');
 });
+test("Pearse: the Doctrine of Addai (Phillips' complete text), and citing a Pearse volume by its label", () => {
+  const v = f.verify('the Epistles of Paul, which Simon Peter sent us from the city of Rome');
+  assert.equal(v.status, 'exact');
+  assert.equal(v.matches[0].citation, 'Anonymous, The Teaching of Addæus the Apostle (Phillips 1876:44)');
+  assert.equal(v.matches[0].link, 'https://www.tertullian.org/fathers/addai_2_text.htm#p44');
+  // an unnumbered work, by the label's page; the label alone, as ANF 1:415 is cited
+  for (const ref of ['Doctrine of Addai (Phillips 1876:44)', 'Phillips 1876:44']) {
+    assert.match(f.resolve(ref).passages[0].citation, /\(Phillips 1876:43–44\)$/);
+  }
+  // the label picks the translation; a wrong page is reported
+  assert.match(f.resolve('Jerome, Letter 106.2 (Metlen 1937)').passages[0].citation, /\(Metlen 1937:online\)$/);
+  const pc = f.resolve('Photius, cod. 126 (Freese 1920:cod. 125)').page_check;
+  assert.deepEqual([pc.claimed, pc.agrees], ['Freese 1920:cod. 125', false]);
+  assert.match(f.resolve('Freese 1920:126').passages[1].text, /^Read the little book containing Clement/);
+});

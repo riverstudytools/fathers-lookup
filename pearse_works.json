@@ -142,5 +142,21 @@
     "end_startswith": "The translation was made from",
     "back": {"title": "Note on the text", "until": "1."},
     "work_note": "The so-called 'Anti-Marcionite' prologues to Mark, Luke and John (the prologue to Mark begins mid-sentence; none survives for Matthew), in Roger Pearse's translation (2006) of De Bruyne's Latin. Short and unnumbered: the whole set is given; cite a prologue by its gospel."
+  },
+  "pearse09": {
+    "pages": ["addai_2_text.htm"],
+    "notes": "addai_2_text.htm",
+    "url": "https://www.tertullian.org/fathers/addai_2_text.htm",
+    "author": "Anonymous",
+    "title": "The Teaching of Addæus the Apostle",
+    "volume_title": "The Doctrine of Addai",
+    "label": "Phillips 1876",
+    "translator": "George Phillips",
+    "published": "The Doctrine of Addai, the Apostle, now first edited in a complete form in the original Syriac, with an English translation and notes (London: Trübner, 1876)",
+    "licence": "Transcribed by Roger Pearse, 2003: \"All material on this page is in the public domain - copy freely.\"",
+    "text_block": {"starts": "THE", "heading": true},
+    "first_page": "1",
+    "end_startswith": "THE END OF THE DOCTRINE OF ADDAI",
+    "work_note": "The complete Doctrine of Addai, from the St Petersburg manuscript, in George Phillips' translation (1876); ANF 8's 'Teaching of Addaeus' is Cureton's shorter, fragmentary text of the same work. Unnumbered: cite by Phillips' page (Addai's last charge on the scriptures to be read, the Law, the Prophets, the Gospel, the Epistles of Paul and the Acts, is on p. 44)."
   }
 }
