@@ -47,10 +47,13 @@ Order:
 2. Canon-relevant, to close gaps the canon workbook reports:
    - ~~Photius, *Bibliotheca* codd. 1–165 (cod. 126), and Harnack on Stephen Gobar (cod. 232)~~ (done: pearse02, 03);
    - ~~Chronography of 354, part 13 (Liberian Catalogue)~~ (done: pearse04);
-   - Jerome: ~~Letters 106 and 120 (to Hedibia)~~ (done: pearse05, 06), the Biblical Prefaces;
+   - Jerome: ~~Letters 106 and 120 (to Hedibia)~~ (done: pearse05, 06); the Biblical Prefaces wait: NPNF2 6 has most
+     of them and no workbook row cites one;
    - ~~the "Marcionite" and "Anti-Marcionite" prologues~~ (done: pearse07, 08);
    - ~~Doctrine of Addai (Phillips, the full text; ANF 8 has Cureton's shorter one)~~ (done: pearse09);
-   - the Apocryphal Acts.
+   - ~~the Apocryphal Acts~~: not on Pearse's site (only the Acts of Linus); ANF 8 has Thecla, unnumbered.
+   - Not on Pearse's site either, and the most-cited gaps left in the workbook: the *Decretum Gelasianum*
+     (7 rows) and Nicephorus' *Stichometry* (3 rows). They need another public-domain source.
 3. Major works:
    - Eusebius: *Demonstratio Evangelica*, *Praeparatio Evangelica*, *Theophania*, *Onomasticon*;
    - Origen: *Philocalia*, *On Prayer*; Irenaeus, *Proof of the Apostolic Preaching*;
