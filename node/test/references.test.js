@@ -527,3 +527,21 @@ test('Pearse: SPIonic Greek is converted to Unicode', () => {
   assert.ok(n > 0);
   assert.equal(db.prepare("SELECT count(*) AS n FROM paragraphs WHERE vol_id='pearse01' AND text GLOB '*[a-z]0[a-z]*'").get().n, 0);
 });
+test('Pearse: Photius, Bibliotheca, by codex (Freese 1920, unpaged)', () => {
+  const r = f.resolve('Photius, cod. 126');
+  assert.equal(r.passages[0].citation, 'Photius, Bibliotheca 126 (Freese 1920:cod. 126)');
+  assert.equal(r.passages[0].link, 'https://www.tertullian.org/fathers/photius_03bibliotheca.htm#126');
+  assert.match(r.passages[0].text, /^Read the little book containing Clement's two Epistles/);
+  assert.equal(f.resolve('Photius 56').passages[0].citation.replace(/ \(.*/, ''), 'Photius, Bibliotheca 56');   // no anchor on the page
+  assert.match(f.resolve('Photius, Bibliotheca 0').passages[0].text, /^Photius, to his beloved brother Tarasius/);
+});
+test("Pearse: Photius cod. 232 is in the other volume (Harnack's translation)", () => {
+  const r = f.resolve('Phot. Bibl. cod. 232');
+  assert.equal(r.passages[0].citation, 'Photius, Bibliotheca 232 (Harnack 1923:206)');
+  const v = f.verify('Hippolytus and Irenaeus say that the Epistle of Paul to the Hebrews is not by him');
+  assert.equal(v.status, 'exact');
+  assert.equal(v.matches[0].citation, 'Photius, Bibliotheca 232 (Harnack 1923:212)');
+  assert.equal(v.matches[0].link, 'https://www.tertullian.org/fathers/harnack_stephen_gobar.htm#p212');
+  // Harnack's own discussion is editorial
+  assert.ok(!(f.verify('Gobarus is thus independent of Eusebius').matches || []).some((m) => /^Photius/.test(m.citation)));
+});

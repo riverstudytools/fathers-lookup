@@ -1,5 +1,5 @@
 {
-  "_comment": "Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins).",
+  "_comment": "Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter, and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1).",
   "pearse01": {
     "pages": ["macarius_apocriticus.htm"],
     "notes": "macarius_apocriticus_fn.htm",
@@ -21,5 +21,40 @@
     "bracketed": "editorial",
     "heading_splits": {"2_9": "Come now, let us also make clear"},
     "work_note": "Crafer translates the heathen objections in full but gives most of Macarius' answers as his own summary, in square brackets; those summaries are marked as the translator's, so only the objections and the answers he translated count as the text. He prints each objection with its answer, so the chapters run out of order (II.12, then II.17). Chapters are cited as book.chapter (Apocriticus 4.6)."
+  },
+  "pearse02": {
+    "pages": ["photius_03bibliotheca.htm"],
+    "url": "https://www.tertullian.org/fathers/photius_03bibliotheca.htm",
+    "author": "Photius",
+    "title": "Bibliotheca",
+    "label": "Freese 1920",
+    "translator": "J. H. Freese",
+    "published": "The Library of Photius, vol. 1, Translations of Christian Literature, Series 1: Greek Texts (SPCK, London, 1920): codices 1-165; no further volumes appeared",
+    "licence": "Transcribed by Roger Pearse, 2002: \"All material on this page is in the public domain - copy freely.\" (Pearse's own translations of later codices from Henry's French are Les Belles Lettres' copyright and are not imported.)",
+    "text_block": {"starts": "Photius, to his beloved brother Tarasius", "chapter": 0, "heading": false, "title": "Letter to Tarasius"},
+    "chapter_anchor": "^(\\d+)$",
+    "chapter_heading": "^(\\d+)\\.\\s*\\[",
+    "end_startswith": "This text was transcribed",
+    "inline_notes": true,
+    "unpaged": "cod. {n}",
+    "unpaged_start": "pref.",
+    "work_note": "Freese's translation (1920) covers codices 1-165 only. Pearse's page does not mark Freese's printed pages, so passages are cited by codex ('Freese 1920:cod. 126'); the link goes to the codex on Pearse's page. Each codex's heading in square brackets is Pearse's, not Photius'. Codex 232 (Stephen Gobarus) is in Harnack's translation (Harnack 1923)."
+  },
+  "pearse03": {
+    "pages": ["harnack_stephen_gobar.htm"],
+    "notes": "harnack_stephen_gobar.htm",
+    "url": "https://www.tertullian.org/fathers/harnack_stephen_gobar.htm",
+    "author": "Photius",
+    "title": "Bibliotheca",
+    "label": "Harnack 1923",
+    "translator": "Adolf von Harnack",
+    "published": "The \"Sic et Non\" of Stephanus Gobarus, Harvard Theological Review 16 (1923), pp. 205-234: Photius' codex 232 in full, with Harnack's discussion",
+    "licence": "Transcribed by Roger Pearse, 2005: \"All material on this page is in the public domain - copy freely.\"",
+    "front_starts": "In the older, as well as in the current",
+    "first_page": "205",
+    "text_block": {"starts": "Codex CCXXXII", "chapter": 232, "heading": true},
+    "end_startswith": "§ 1.",
+    "back": {"title": "Harnack's discussion", "until": "[Footnotes moved to the end]"},
+    "work_note": "Codex 232 in Harnack's English translation (1923), the only one in English; he condensed a few verbose passages. Square brackets mark Photius' own remarks, not Harnack's. Gobarus' theses and antitheses are numbered (1), (2)... in two parts; Harnack cites them as I, 15 or II, 15. His introduction and discussion are editorial."
   }
 }

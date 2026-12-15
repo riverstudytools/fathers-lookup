@@ -103,6 +103,7 @@ KNOWN_AUTHORS = {
     "polycarp": "Polycarp", "clement of rome": "Clement of Rome", "clement": "Clement of Rome",
     "barnabas": "Barnabas", "papias": "Papias", "mathetes": "Mathetes",
     "macarius magnes": "Macarius Magnes", "macarius of magnesia": "Macarius Magnes",
+    "photius": "Photius",
 }
 
 
@@ -158,7 +159,10 @@ class Fathers:
         fields.update({k: v for k, v in extra.items() if v is not None})
         target = self.links.get("series", {}).get(r["series"]) or self.target   # Pearse: tertullian.org pages
         tpl = target["citation"] if note_id else target["passage"]
-        return tpl.format(**fields)
+        if "{page_anchor}" in tpl:
+            a = self.con.execute("SELECT anchor_id FROM pages WHERE vol_id=? AND page=?", (vol, fields["page"])).fetchone()
+            fields["page_anchor"] = (a[0] if a else None) or ""
+        return tpl.format(**fields).rstrip("#")
 
     def vol_label(self, vol):
         """'ANF 1'; a Pearse volume by its translation: 'Crafer 1919'."""

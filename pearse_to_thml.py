@@ -112,16 +112,24 @@ EMPTY_PB_RE = re.compile(r'<span\s+class="?pb"?\s*>\s*</span>', re.I)
 FNREF_RE = re.compile(
     r'(?:<sup>\s*)?<a\s+href="[^"#]*_fn\.html?#(\w+)"[^>]*>\s*(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?\s*</a>'
     r'(?:(?:&nbsp;|\s)*</sup>)?', re.I)
+SAME_PAGE_FNREF_RE = re.compile(
+    r'(?:<sup>\s*)?<a\s+href="#(\d+)"[^>]*>\s*(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?\s*</a>(?:(?:&nbsp;|\s)*</sup>)?', re.I)
+# an unlinked marker: '<SUP>2</SUP>', '<sup>a</sup>', '<SUP><br>2</SUP>' (Photius: notes after each codex)
+INLINE_FNREF_RE = re.compile(r'<sup>\s*(?:<br\s*/?>\s*)?([0-9]{1,3}[a-z]?|[a-z])\s*</sup>', re.I)
 BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "pre"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
-def load(path):
+def load(path, same_page_notes=False, inline_notes=False):
     with open(path, encoding="utf-8", errors="replace") as f:
         s = f.read()
     s = PB_RE.sub(r'<pbmark n="\1"></pbmark>', s)
     s = EMPTY_PB_RE.sub("", s)
     s = FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
+    if same_page_notes:
+        s = SAME_PAGE_FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
+    if inline_notes:
+        s = INLINE_FNREF_RE.sub(r'<fnref n="\1" inline="1"></fnref>', s)
     root = lxml.html.fromstring(s)
     greek_fonts(root)
     return root
@@ -139,6 +147,8 @@ def events(el):
             yield "block", ch
         elif ch.tag == "pbmark":
             yield "pb", ch.get("n")
+        elif ch.tag == "hr":
+            yield "hr", None
         else:
             if ch.tag == "a" and ch.get("name"):
                 yield "anchor", ch.get("name").strip().lstrip("#")
@@ -176,6 +186,8 @@ class Inline:
                 n = ch.get("n")
                 self.counts["pb"] += 1
                 self.thml.append(f"<pb n={quoteattr(n)} id={quoteattr('p' + n)}/>")
+            elif tag == "fnref" and ch.get("inline"):
+                self.thml.append(f"\x00{ch.get('n')}\x00")   # its note follows the chapter: resolved later
             elif tag == "fnref":
                 n = ch.get("n")
                 body = self.notes.get(n)
@@ -197,7 +209,8 @@ class Inline:
 
 
 def read_notes(path, counts):
-    """{'76': '<p>…</p>'} from the notes page: '<p><a name="76"></a>76. <sup>p.vi 1</sup> text</p>'."""
+    """{'76': '<p>…</p>'} from the notes page: '<p><a name="76"></a>76. <sup>p.vi 1</sup> text</p>'. A rule ends
+    the last note (the page's footer follows)."""
     root = load(path)
     body = root.find("body") if root.find("body") is not None else root
     notes, cur = {}, None
@@ -219,7 +232,41 @@ def read_notes(path, counts):
                 notes[cur].append(f"<p>{thml}</p>")
         elif kind == "anchor":
             cur = None if not x.isdigit() else cur
+        elif kind == "hr":
+            cur = None
     return {k: "".join(v) for k, v in notes.items() if v}
+
+
+def note_block(el, counts):
+    """{'1': thml, 'a': thml} from a block of notes: '<SUP>1</SUP> text<br><SUP>2</SUP> text'."""
+    html_s = etree.tostring(el, encoding="unicode", method="html")
+    html_s = re.sub(r"^<[^>]+>|</\w+>\s*$", "", html_s.strip())   # the block's own tags
+    parts = re.split(r'<fnref n="([^"]+)" inline="1"></fnref>', html_s)
+    out = {}
+    for label, seg in zip(parts[1::2], parts[2::2]):
+        frag = lxml.html.fragment_fromstring(f"<div>{seg}</div>")
+        thml, plain, _ = Inline({}, counts, set()).render(frag)
+        thml = re.sub(r"^[\s.]+", "", thml)
+        if plain.strip(" .[]"):
+            out[label] = thml
+    return out
+
+
+def resolve_notes(div, counts, missing):
+    """Put each chapter's notes where their markers are."""
+    def sub(m):
+        label = m.group(1)
+        body = div.notes.get(label)
+        if body is None:
+            missing.append(f"{div.id}:{label}")
+            return ""
+        counts["note"] += 1
+        return f'<note place="end" n={quoteattr(label)} id={quoteattr(f"{div.id}-n{label}")}><p>{body}</p></note>'
+    for i, x in enumerate(div.items):
+        if isinstance(x, Div):
+            resolve_notes(x, counts, missing)
+        else:
+            div.items[i] = re.sub(r"\x00([^\x00]+)\x00", sub, x)
 
 
 # ---------------------------------------------------------------- building the divisions
@@ -252,6 +299,7 @@ class Div:
         self.id, self.level, self.title, self.typ, self.n = div_id, level, title, typ, n
         self.editorial = editorial
         self.items = []      # ThML strings and child Divs
+        self.notes = {}      # a chapter's own notes (inline_notes), by label
         self.np = 0
 
     def para(self, thml, kind):
@@ -273,10 +321,17 @@ class Div:
 def convert(vol, cfg, src):
     counts = {"pb": 0, "note": 0, "note_missing": 0, "text": 0, "editorial": 0, "books": 0, "chapters": 0}
     notes = read_notes(os.path.join(src, cfg["notes"]), counts) if cfg.get("notes") else {}
+    same_page = cfg.get("notes") in cfg["pages"]
+    inline_notes = bool(cfg.get("inline_notes"))
+    unpaged = cfg.get("unpaged")          # 'cod. {n}': no printed pages; each chapter is cited by its number
+    text_block = cfg.get("text_block")    # {starts, chapter, heading, title}: the paragraph where the text starts
+    back = cfg.get("back")                # {title, until}: what follows the text, kept as editorial
     used = set()
     inline = Inline(notes, counts, used)
     book_re = re.compile(cfg["book_anchor"]) if cfg.get("book_anchor") else None
     chap_re = re.compile(cfg["chapter_anchor"]) if cfg.get("chapter_anchor") else None
+    # a heading line that starts a chapter where the page has no anchor for it ('56. [Theodoret…]')
+    chap_head_re = re.compile(cfg["chapter_heading"]) if cfg.get("chapter_heading") else None
     drop = set(cfg.get("drop", []))
     openings = tuple(cfg.get("editorial_openings", []))
     splits = cfg.get("heading_splits", {})
@@ -284,10 +339,26 @@ def convert(vol, cfg, src):
 
     front = Div("i", 1, "Introduction", editorial=True)
     work = Div("ii", 1, cfg["title"])
-    state = "pre" if cfg.get("front") or cfg.get("text") else "text"
+    back_div = Div("iii", 1, back["title"], editorial=True) if back else None
+    state = "pre" if cfg.get("front") or cfg.get("front_starts") or cfg.get("text") or text_block else "text"
+    note_missing = []
+
+    def pb_xml(n, anchor):
+        return f'<pb n={quoteattr(n)}' + (f' id={quoteattr(anchor)}' if anchor else "") + "/>"
+
+    def new_chapter(parent, c, anchor, title=""):
+        nonlocal pending_pb
+        d = parent.child(Div(f"{parent.id}.c{c}", parent.level + 1, title, "Chapter", c))
+        counts["chapters"] += 1
+        if unpaged:
+            pending_pb.append(pb_xml(unpaged.format(n=c) if c else cfg.get("unpaged_start", "pref."), anchor))
+            counts["pb"] += 1
+        return d
     target = None          # the division paragraphs go into
     book = None
     pending_pb = []        # page breaks between paragraphs
+    if cfg.get("first_page"):
+        pending_pb.append(f'<pb n={quoteattr(cfg["first_page"])}/>')   # the page before the first marker
     in_bracket = False     # inside a [ … ] run (a bracketed summary)
     heading_anchor = False # the next block holds a chapter anchor: it is the chapter's heading
     stray = []
@@ -302,7 +373,7 @@ def convert(vol, cfg, src):
         counts[kind] += 1
 
     for page in cfg["pages"]:
-        root = load(os.path.join(src, page))
+        root = load(os.path.join(src, page), same_page, inline_notes)
         body = root.find("body") if root.find("body") is not None else root
         for kind, x in events(body):
             if state == "post":
@@ -325,7 +396,7 @@ def convert(vol, cfg, src):
                                                 "Chapter", c))
                         counts["chapters"] += 1
                 elif chap_re and (m := chap_re.match(x)):
-                    c = num(m.group(2))
+                    c = num(m.group(m.lastindex))
                     parent = book or work
                     heading_anchor = x
                     if in_bracket:
@@ -333,33 +404,53 @@ def convert(vol, cfg, src):
                     in_bracket = False
                     if target is not None and target.typ == "Chapter" and target.n == c and target in parent.items:
                         continue   # '3_intro' inside the book's proem (book_chapters: 0)
-                    target = parent.child(Div(f"{parent.id}.c{c}", parent.level + 1, "", "Chapter", c))
-                    counts["chapters"] += 1
+                    target = new_chapter(parent, c, x)
+                continue
+            if kind == "hr":
                 continue
             if kind == "pb":
                 pb = f'<pb n={quoteattr(x)} id={quoteattr("p" + x)}/>'
-                if state in ("front", "text"):
+                if state in ("front", "text", "back"):
                     pending_pb.append(pb)
                     counts["pb"] += 1
                 elif state == "pre":
                     pending_pb = [pb]   # the page the introduction starts on
                 continue
             if kind == "stray":
-                if state in ("front", "text"):
+                if state in ("front", "text", "back"):
                     stray.append(x.strip()[:60])
                 continue
-            if state not in ("front", "text"):
+            if state == "pre" and cfg.get("front_starts") and x.tag not in HEADINGS:
+                if re.sub(r"\s+", " ", x.text_content()).strip().startswith(cfg["front_starts"]):
+                    state, target = "front", front
+            if state in ("pre", "front") and text_block:
+                if re.sub(r"\s+", " ", x.text_content()).strip().startswith(text_block["starts"]):
+                    state = "text"
+                    target = new_chapter(work, text_block["chapter"], "", text_block.get("title", ""))
+                    heading_anchor = "text_block" if text_block.get("heading") else False
+            if state not in ("front", "text", "back"):
                 if state == "pre" and "<pbmark" in etree.tostring(x, encoding="unicode"):
                     n = x.find(".//pbmark").get("n")
                     pending_pb = [f'<pb n={quoteattr(n)} id={quoteattr("p" + n)}/>']
+                continue
+            if inline_notes and x.tag == "p" and "small" in (x.get("class") or "").split() and state == "text":
+                (target or work).notes.update(note_block(x, counts))   # the notes of the chapter just read
                 continue
             thml, plain, roman_text = inline.render(x)
             if not plain:
                 if thml:   # only page breaks
                     pending_pb.append(thml)
                 continue
-            if state == "text" and cfg.get("end") and plain == cfg["end"]:
-                state = "post"
+            if state == "text" and (cfg.get("end") and plain == cfg["end"]
+                                    or cfg.get("end_startswith") and plain.startswith(cfg["end_startswith"])):
+                state = "back" if back else "post"
+                if state == "post":
+                    continue
+            if state == "back":
+                if plain == back["until"]:
+                    state = "post"
+                    continue
+                put(back_div, thml, "editorial")
                 continue
             if plain in drop:
                 continue
@@ -368,6 +459,12 @@ def convert(vol, cfg, src):
                 continue
             if target is None:
                 target = work
+            if chap_head_re and not heading_anchor and (mh := chap_head_re.match(plain)):
+                c = num(mh.group(1))
+                if not (target.typ == "Chapter" and target.n == c):
+                    in_bracket = False
+                    target = new_chapter(book or work, c, "")
+                    heading_anchor = f"heading:{c}"
             is_heading = x.tag in HEADINGS
             if is_heading and book is not None and target in (book,) + tuple(i for i in book.items if isinstance(i, Div)):
                 continue   # 'BOOK II': the division's title
@@ -403,7 +500,12 @@ def convert(vol, cfg, src):
                 kind_ = "editorial"
             put(target, thml, kind_)
 
-    work.items.extend(pending_pb)
+    (back_div if back_div and back_div.items else work).items.extend(pending_pb)
+    if inline_notes:
+        resolve_notes(work, counts, note_missing)
+        if note_missing:
+            print(f"  warning: {len(note_missing)} note markers with no note after their chapter: {note_missing[:10]}",
+                  file=sys.stderr)
     if inline.missing:
         print(f"  warning: {len(inline.missing)} footnote markers with no note on the notes page: {inline.missing[:10]}",
               file=sys.stderr)
@@ -419,7 +521,7 @@ def convert(vol, cfg, src):
         for c in (x for x in d.items if isinstance(x, Div)):
             if not c.title:
                 c.title = f"Chapter {roman(c.n).upper()}"
-    return front, work, counts
+    return front, work, back_div, counts
 
 
 def main():
@@ -435,7 +537,7 @@ def main():
     if args.fetch:
         fetch(["index.htm"] + cfg["pages"] + ([cfg["notes"]] if cfg.get("notes") else []), args.src)
     out = args.out or os.path.join(HERE, "texts", f"{args.vol}.xml")
-    front, work, counts = convert(args.vol, cfg, args.src)
+    front, work, back_div, counts = convert(args.vol, cfg, args.src)
     comments = (f"Converted from {cfg['url']} by pearse_to_thml.py. Translated by {cfg.get('translator', '?')}: "
                 f"{cfg.get('published', '')}. {cfg.get('licence', '')}")
     head = (f"<ThML.head><electronicEdInfo><authorID>pearse</authorID><bookID>{escape(args.vol)}</bookID>"
@@ -443,7 +545,7 @@ def main():
             f"<DC.Identifier>{escape(cfg['url'])}</DC.Identifier></DC>"
             f"<shortTitle>{escape(cfg.get('label', args.vol))}</shortTitle>"
             f"<comments>{escape(comments)}</comments></electronicEdInfo></ThML.head>")
-    parts = [d.xml() for d in (front, work) if d.items]
+    parts = [d.xml() for d in (front, work, back_div) if d is not None and d.items]
     xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<ThML>\n{head}\n<ThML.body>\n' + "\n".join(parts) + "\n</ThML.body>\n</ThML>\n"
     etree.fromstring(xml.encode("utf-8"), etree.XMLParser(huge_tree=True))   # it must parse
     with open(out, "w", encoding="utf-8") as f:

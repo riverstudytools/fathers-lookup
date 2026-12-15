@@ -219,7 +219,7 @@ class Fathers {
   pageOrd(vol, page) {
     if (!this._pageOrd.has(vol)) {
       const m = new Map();
-      for (const r of this.q('SELECT page, ord, scan_url FROM {p}pages WHERE vol_id=?').all(vol)) m.set(r.page, r);
+      for (const r of this.q('SELECT page, ord, scan_url, anchor_id FROM {p}pages WHERE vol_id=?').all(vol)) m.set(r.page, r);
       this._pageOrd.set(vol, m);
     }
     return this._pageOrd.get(vol).get(String(page));
@@ -238,7 +238,8 @@ class Fathers {
     const own = (this.links.series || {})[v.series];
     const target = own || this.target;
     const tpl = f.note_id ? target.citation : target.passage;
-    return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k])));
+    if (tpl.includes('{page_anchor}')) f.page_anchor = ((f.page && this.pageOrd(vol, f.page)) || {}).anchor_id || '';
+    return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k]))).replace(/#$/, '');
   }
 
   volLabel(vol) {

@@ -1,6 +1,8 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "pearse02": {"author": "Photius", "typed": true},
+    "pearse03": {"author": "Photius", "typed": true, "_comment": "codex 232 only, in Harnack's translation; the same work as pearse02"},
     "pearse01": {"author": "Macarius Magnes", "typed": true, "_comment": "Pearse volumes: pearse_to_thml.py marks every paragraph text or editorial"},
     "anf03": { "author": "Tertullian", "_comment": "div1s are Parts (Apologetic, Anti-Marcion, Ethical), not authors",
                "work_authors": { "appendix-against-all-heresies": "Pseudo-Tertullian",
@@ -147,6 +149,7 @@
                                   "xvii.xxxi": "Cyril of Alexandria", "xvii.xxxii": "Gennadius of Constantinople" } }
   },
   "authors": {
+    "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
     "Justin Martyr": { "aliases": ["Justin", "Just", "St Justin", "Justin the Martyr"] },
@@ -280,6 +283,8 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "pearse02": {"bibliotheca": ["Bibliotheca", "Bibl", "Biblioth", "Myriobiblon", "Myriobiblos", "Library", "Cod", "Codex", "Bibl cod", "Bibliotheca cod"]},
+    "pearse03": {"bibliotheca": ["Bibliotheca", "Bibl", "Biblioth", "Myriobiblon", "Myriobiblos", "Library", "Cod", "Codex", "Bibl cod", "Bibliotheca cod"]},
     "pearse01": {"apocriticus": ["Apocriticus", "Apocr", "Apocrit", "Apokritikos", "Monogenes", "Apocriticus ad Graecos", "Answer to the Greeks"]},
     "anf01": {
       "first-epistle-to-the-corinthians": ["1 Clement", "1 Clem", "I Clement", "I Clem", "First Clement", "Clement to the Corinthians", "1 Cor", "Corinthians", "Ad Corinthios", "Epistle of Clement", "First Epistle of Clement"],
@@ -1060,6 +1065,8 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "pearse02": {"bibliotheca": "Freese's translation (1920) covers codices 1-165 only. Pearse's page does not mark Freese's printed pages, so passages are cited by codex ('Freese 1920:cod. 126'); the link goes to the codex on Pearse's page. Each codex's heading in square brackets is Pearse's, not Photius'. Codex 232 (Stephen Gobarus) is in Harnack's translation (Harnack 1923)."},
+    "pearse03": {"bibliotheca": "Codex 232 in Harnack's English translation (1923), the only one in English; he condensed a few verbose passages. Square brackets mark Photius' own remarks, not Harnack's. Gobarus' theses and antitheses are numbered (1), (2)... in two parts; Harnack cites them as I, 15 or II, 15. His introduction and discussion are editorial."},
     "pearse01": {"apocriticus": "Crafer translates the heathen objections in full but gives most of Macarius' answers as his own summary, in square brackets; those summaries are marked as the translator's, so only the objections and the answers he translated count as the text. He prints each objection with its answer, so the chapters run out of order (II.12, then II.17). Chapters are cited as book.chapter (Apocriticus 4.6)."},
     "anf08": {"prophetic-eclogues-eclogae-propheticae": "ANF 8 prints this work under the title 'Excerpts of Theodotus; or, Selections from the Prophetic Scriptures', but the text is Clement's Eclogae propheticae (Prophetic Eclogues), in their usual numbering. Clement's Excerpts from Theodotus (Excerpta ex Theodoto) are a different work, not in ANF: a modern 'Exc. Theod.' citation does not refer to this text."},
     "npnf106": {

@@ -1122,9 +1122,10 @@ class Importer:
         if buf["in_note"]:
             kind = "note"
         elif buf.get("cls") and work is not None and div is not None:
-            kind = buf["cls"]   # the converter has decided (Pearse volumes)
-            if kind == "text":
+            # the converter has decided (Pearse volumes); their paragraphs are not numbered as sections
+            if buf["cls"] == "text":
                 div["heading_done"] = True
+            return work, book, chapter, None, buf["cls"]
         elif editorial or div is None or work is None:
             kind = "editorial"
         elif div["has_children"]:
