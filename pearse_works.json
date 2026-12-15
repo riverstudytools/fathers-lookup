@@ -1,5 +1,5 @@
 {
-  "_comment": "Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1).",
+  "_comment": "Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1).",
   "pearse01": {
     "pages": ["macarius_apocriticus.htm"],
     "notes": "macarius_apocriticus_fn.htm",
@@ -73,5 +73,42 @@
     "back": {"title": "Notes to the online edition", "until": "This text was scanned"},
     "inline_notes": true,
     "work_note": "The Liberian Catalogue, the list of the bishops of Rome from Peter to Liberius in the Chronography of 354, in an English translation Pearse scanned (2006; the page does not name it) beside the Latin of MGH Chronica Minora I, pp. 73-76. It has no chapters or printed pages in English: cite it by the bishop's entry (Pius), and find the words with a search. Years in square brackets are Pearse's dates for the consulates."
+  },
+  "pearse05": {
+    "pages": ["jerome_hedibia_2_trans.htm"],
+    "url": "https://www.tertullian.org/fathers/jerome_hedibia_2_trans.htm",
+    "author": "Jerome",
+    "title": "The Letters of St. Jerome",
+    "volume_title": "Letter 120 (To Hedibia)",
+    "label": "Snapp 2009",
+    "translator": "James Snapp, Jr., from the French beside the Latin on remacle.org, checked against Pearse's partial translation",
+    "published": "Letter 120, To Hedibia, complete: online, 20 July 2009",
+    "licence": "\"This English translation is hereby released into the public domain.\" (James Snapp, 2009)",
+    "front_starts": "Having found, side-by-side",
+    "first_page": "online",
+    "text_block": {"starts": "PREFACE", "chapter": 120, "heading": true, "title": "Letter 120. To Hedibia"},
+    "section_heading": "^QUESTION #(\\d+)",
+    "editorial_classes": ["smallish"],
+    "end_startswith": "(1)",
+    "back": {"title": "Notes", "until": "This text was translated"},
+    "work_note": "Letter 120 (To Hedibia) is not in NPNF. This is James Snapp's English (2009), made from a French translation with the Latin beside it; he warns that details are not fully reliable. Its twelve questions are its sections (Letter 120.11 is Question 11); the preface has no number. Bracketed remarks are Snapp's and Hort's, not Jerome's."
+  },
+  "pearse06": {
+    "pages": ["jerome_letter_106_to_sunnia_and_frithila_02_trans.htm"],
+    "url": "https://www.tertullian.org/fathers/jerome_letter_106_to_sunnia_and_frithila_02_trans.htm",
+    "author": "Jerome",
+    "title": "The Letters of St. Jerome",
+    "volume_title": "Letter 106 (To Sunnia and Fretela)",
+    "label": "Metlen 1937",
+    "translator": "Michael Metlen",
+    "published": "\"Letter of St. Jerome to the Gothic Clergymen Sunnia and Fripila concerning Places in their Copy of the Psalter which had been Corrupted from the Septuagint\", Journal of English and Germanic Philology 36 (1937), pp. 515-542",
+    "licence": "Copied by Roger Pearse, 2017: \"This file and all material on this page is in the public domain - copy freely.\" (A US journal article of 1937; Pearse treats its copyright as not renewed.)",
+    "text_block": {"starts": "To My Beloved Brethren", "chapter": 106, "heading": false, "title": "Letter 106. To Sunnia and Fretela"},
+    "first_page": "online",
+    "numbered_sections": true,
+    "drop_note_markers": true,
+    "italic_editorial": false,
+    "end_startswith": "This text was copied",
+    "work_note": "Letter 106 (To Sunnia and Fretela, on the Psalter) is not in NPNF. This is Michael Metlen's translation (1937), cited by his section numbers (106.12); Pearse did not transcribe Metlen's footnotes, so their markers are removed. Words in square brackets are Metlen's."
   }
 }

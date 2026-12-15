@@ -10,7 +10,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 334 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 335 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -29,7 +29,8 @@ work (`--fetch` downloads it politely into `texts/pearse/`); the importer reads 
 label = the translation, links to tertullian.org, `class="text|editorial"` on each paragraph decides its kind).
 Imported: pearse01 Macarius Magnes, *Apocriticus* (Crafer 1919); pearse02 Photius, *Bibliotheca* codd. 1–165
 (Freese 1920, cited by codex); pearse03 Photius cod. 232 (Harnack 1923);
-pearse04 the Liberian Catalogue (a Latin/English table). README's *Pearse results* has the details.
+pearse04 the Liberian Catalogue (a Latin/English table); pearse05, 06 Jerome's Letters 120 (Snapp 2009) and
+106 (Metlen 1937), the same work as NPNF2 6's Letters. README's *Pearse results* has the details.
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
@@ -45,7 +46,7 @@ Order:
 2. Canon-relevant, to close gaps the canon workbook reports:
    - ~~Photius, *Bibliotheca* codd. 1–165 (cod. 126), and Harnack on Stephen Gobar (cod. 232)~~ (done: pearse02, 03);
    - ~~Chronography of 354, part 13 (Liberian Catalogue)~~ (done: pearse04);
-   - Jerome: Letters 106 and 120 (to Hedibia), the Biblical Prefaces;
+   - Jerome: ~~Letters 106 and 120 (to Hedibia)~~ (done: pearse05, 06), the Biblical Prefaces;
    - the "Marcionite" and "Anti-Marcionite" prologues;
    - Doctrine of Addai (Phillips, the full text; ANF 8 has Cureton's shorter one);
    - the Apocryphal Acts.

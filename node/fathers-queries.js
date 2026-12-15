@@ -545,26 +545,49 @@ class Fathers {
     }
     const vol = (w) => this.volLabel(w.vol_id);
     // one work printed across two volumes (Gregory the Great's Register: books I–VIII in NPNF² 12, IX–XIV in 13)
-    const continued = (a) => a.slug === parsed.work.slug && a.author === parsed.work.author;
-    const other = (res) => {   // on success: name the other translation(s)
-      if (!res.error && alternates.length && !alternates.every(continued)) {
-        res.notes = (res.notes || []).concat([`Also in ${alternates.map((a) => `${vol(a)} (${a.title})`).join(', ')}, ` +
-                                              `a different translation; add its volume, e.g. (${vol(alternates[0])}:…), to use it.`]);
+    const continued = (a) => a.slug === parsed.work.slug && a.author === parsed.work.author
+      && this.volume(a.vol_id).series === this.volume(parsed.work.vol_id).series;   // not a Pearse translation of it
+    const other = (res) => {   // on success: name the other translation(s) that have the passage
+      // a Pearse volume often holds one piece of a work (one letter): name it only if it has this passage
+      const has = (a) => this.volume(a.vol_id).series !== 'Pearse'
+        || !this.byWork(ref, { ...opts, _parsed: { ...parsed, work: a, alternates: [] } }).error;
+      const others = res.error ? [] : alternates.filter((a) => !continued(a) && has(a));
+      if (others.length) {
+        res.notes = (res.notes || []).concat([`Also in ${others.map((a) => `${vol(a)} (${a.title})`).join(', ')}, ` +
+                                              `a different translation; add its volume, e.g. (${vol(others[0])}:…), to use it.`]);
       }
       return res;
     };
-    const fallBack = (res) => {   // not in this volume's text: try the other translation
+    const fallBack = (res) => {   // not in this volume's text: try the other translations, in turn
       if (!res.error || !alternates.length) return res;
-      const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: alternates[0], alternates: [] } });
-      if (r.error) return res;
-      if (continued(alternates[0])) return r;   // the same work, continued in the next volume
-      r.notes = (r.notes || []).concat([`${parsed.work.title} in ${vol(parsed.work)} does not have this passage; ` +
-                                        `it is given from the translation in ${vol(alternates[0])}.`]);
-      return r;
+      for (const a of alternates) {
+        const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: a, alternates: [] } });
+        if (r.error) continue;
+        if (continued(a)) return r;   // the same work, continued in the next volume
+        r.notes = (r.notes || []).concat([`${parsed.work.title} in ${vol(parsed.work)} does not have this passage; ` +
+                                          `it is given from the translation in ${vol(a)}.`]);
+        return r;
+      }
+      return res;
     };
     if (alternates.length) {
       const first = this.byWork(ref, { ...opts, _parsed: { ...parsed, alternates: [] } });
-      return first.error ? fallBack(first) : other(first);
+      if (first.error) return fallBack(first);
+      // NPNF gives some letters only as a summary of a few lines (Jerome, Letter 106): where a Pearse volume
+      // has the whole text of the passage, give that
+      const len = (x) => (x.passages || []).reduce((n, p) => n + (p.text || '').length, 0);
+      const pearse = this.volume(parsed.work.vol_id).series === 'Pearse' || opts.claimedVol ? []
+        : alternates.filter((a) => !continued(a) && this.volume(a.vol_id).series === 'Pearse');
+      for (const alt of pearse) {
+        const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: alt, alternates: [] } });
+        const whole = (x) => (x.notes || []).some((n) => /so the whole chapter is given/.test(n));
+        if (!r.error && (len(r) > 3 * len(first) || (whole(first) && !whole(r)))) {
+          r.notes = (r.notes || []).concat([`${vol(parsed.work)} gives only a summary of this (` +
+            `${first.passages.map((p) => p.citation).join('; ')}); it is given from the translation in ${vol(alt)}.`]);
+          return r;
+        }
+      }
+      return other(first);
     }
     const { work: w } = parsed;
     let { start, end } = parsed;

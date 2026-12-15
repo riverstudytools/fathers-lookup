@@ -120,7 +120,7 @@ BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "pre"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
-def load(path, same_page_notes=False, inline_notes=False):
+def load(path, same_page_notes=False, inline_notes=False, drop_markers=False):
     with open(path, encoding="utf-8", errors="replace") as f:
         s = f.read()
     s = PB_RE.sub(r'<pbmark n="\1"></pbmark>', s)
@@ -130,6 +130,8 @@ def load(path, same_page_notes=False, inline_notes=False):
         s = SAME_PAGE_FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
     if inline_notes:
         s = INLINE_FNREF_RE.sub(r'<fnref n="\1" inline="1"></fnref>', s)
+    elif drop_markers:
+        s = INLINE_FNREF_RE.sub("", s)   # markers of notes the page does not have
     root = lxml.html.fromstring(s)
     greek_fonts(root)
     return root
@@ -313,9 +315,10 @@ class Div:
         self.notes = {}      # a chapter's own notes (inline_notes), by label
         self.np = 0
 
-    def para(self, thml, kind):
+    def para(self, thml, kind, section=None):
         self.np += 1
-        self.items.append(f'<p id={quoteattr(f"{self.id}-p{self.np}")} class="{kind}">{thml}</p>')
+        sec = f' section="{section}"' if section is not None else ""
+        self.items.append(f'<p id={quoteattr(f"{self.id}-p{self.np}")} class="{kind}"{sec}>{thml}</p>')
 
     def child(self, d):
         self.items.append(d)
@@ -353,12 +356,16 @@ def convert(vol, cfg, src):
     back_div = Div("iii", 1, back["title"], editorial=True) if back else None
     state = "pre" if cfg.get("front") or cfg.get("front_starts") or cfg.get("text") or text_block else "text"
     note_missing = []
+    # 'QUESTION #11': a numbered section of the chapter, cited as chapter.section (Jerome, Letter 120.11)
+    sec_re = re.compile(cfg["section_heading"]) if cfg.get("section_heading") else None
+    section = None
 
     def pb_xml(n, anchor):
         return f'<pb n={quoteattr(n)}' + (f' id={quoteattr(anchor)}' if anchor else "") + "/>"
 
     def new_chapter(parent, c, anchor, title=""):
-        nonlocal pending_pb
+        nonlocal pending_pb, section
+        section = None
         d = parent.child(Div(f"{parent.id}.c{c}", parent.level + 1, title, "Chapter", c))
         counts["chapters"] += 1
         if unpaged:
@@ -380,11 +387,11 @@ def convert(vol, cfg, src):
         if pending_pb:
             d.items.extend(pending_pb)
             pending_pb = []
-        d.para(thml, kind)
+        d.para(thml, kind, section if d is target and state == "text" else None)
         counts[kind] += 1
 
     for page in cfg["pages"]:
-        root = load(os.path.join(src, page), same_page, inline_notes)
+        root = load(os.path.join(src, page), same_page, inline_notes, cfg.get("drop_note_markers"))
         body = root.find("body") if root.find("body") is not None else root
         for kind, x in events(body, cfg.get("table")):
             if state == "post":
@@ -494,7 +501,25 @@ def convert(vol, cfg, src):
                 if rest:
                     put(target, rest, "text")   # the chapter's text, run on in its heading's paragraph
                 continue
+            if sec_re and state == "text" and (ms := sec_re.match(plain)):
+                section = num(ms.group(1))
+                rest_plain = plain[ms.end():].strip(" .:—-")
+                # where the question starts in the ThML: its first words, with any line breaks or tags between them
+                words = rest_plain.split()[:5]
+                mk = re.search(r"(?:\s|<[^>]+>)+".join(re.escape(escape(w)) for w in words), thml) if words else None
+                if mk:
+                    i = mk.start()
+                    put(target, thml[:i].rstrip(), "editorial")
+                    put(target, thml[i:], "text")   # the question, run on in its heading's paragraph
+                else:
+                    put(target, thml, "editorial")
+                continue
+            if cfg.get("numbered_sections") and state == "text" and (mn := re.match(r"^(\d{1,3})\.\s", plain)):
+                section = int(mn.group(1))   # '12. Psalm 26: …': the translator's section numbers
             kind_ = "text"
+            if set((x.get("class") or "").split()) & set(cfg.get("editorial_classes", [])):
+                put(target, thml, "editorial")   # <p class="smallish">: the transcriber's remarks
+                continue
             if cfg.get("bracketed") == "editorial":
                 # a summary runs from a paragraph opening '[' to the first that closes ']' (counting brackets fails:
                 # the transcriptions drop some), and never past the chapter
@@ -506,7 +531,8 @@ def convert(vol, cfg, src):
                         in_bracket = False
             if re.fullmatch(r"\(.*\)\.?", plain):
                 kind_ = "editorial"   # '(Here the Athens MS. ends.)': the translator's remark
-            if is_heading or not re.search(r"\w", re.sub(r"[\[\]().,;:—\-]", "", roman_text)):
+            if is_heading or (cfg.get("italic_editorial", True)
+                              and not re.search(r"\w", re.sub(r"[\[\]().,;:—\-]", "", roman_text))):
                 kind_ = "editorial"   # a heading, or the translator's note in italics
             if openings and plain.startswith(openings):
                 kind_ = "editorial"
@@ -553,7 +579,7 @@ def main():
     comments = (f"Converted from {cfg['url']} by pearse_to_thml.py. Translated by {cfg.get('translator', '?')}: "
                 f"{cfg.get('published', '')}. {cfg.get('licence', '')}")
     head = (f"<ThML.head><electronicEdInfo><authorID>pearse</authorID><bookID>{escape(args.vol)}</bookID>"
-            f"<DC><DC.Title>{escape(cfg['author'] + ', ' + cfg['title'])}</DC.Title>"
+            f"<DC><DC.Title>{escape(cfg['author'] + ', ' + cfg.get('volume_title', cfg['title']))}</DC.Title>"
             f"<DC.Identifier>{escape(cfg['url'])}</DC.Identifier></DC>"
             f"<shortTitle>{escape(cfg.get('label', args.vol))}</shortTitle>"
             f"<comments>{escape(comments)}</comments></electronicEdInfo></ThML.head>")

@@ -553,3 +553,18 @@ test('Pearse: the Liberian Catalogue (a table, no chapters or pages)', () => {
   assert.equal(v.status, 'exact');
   assert.match(v.matches[0].context, /in the time of Antoninus Pius/);
 });
+test("Pearse: Jerome's Letters 120 and 106, which NPNF lacks or only summarizes", () => {
+  const r = f.resolve('Jerome, Letter 120 11');
+  assert.equal(r.passages[0].citation, 'Jerome, The Letters of St. Jerome 120.11 (Snapp 2009:online)');
+  assert.match(r.passages[0].text, /^What is the meaning of these words of the Apostle Paul/);
+  // NPNF2 6 has only a summary of Letter 106: Metlen's whole text is given instead
+  const s = f.resolve('Jerome, Ep. 106.2');
+  assert.equal(s.passages[0].citation, 'Jerome, The Letters of St. Jerome 106.2 (Metlen 1937:online)');
+  assert.ok(s.notes.some((n) => /NPNF2 6 gives only a summary/.test(n)));
+  // the NPNF letters are untouched, and not said to be in the Pearse volumes
+  const t = f.resolve('Jerome, Ep. 22.30');
+  assert.equal(t.passages[0].citation, 'Jerome, The Letters of St. Jerome 22.30 (NPNF2 6:35–36)');
+  assert.ok(!(t.notes || []).some((n) => /Also in/.test(n)));
+  // the Virgil Jerome quotes is his text, not the translator's note
+  assert.equal(f.verify('Monstrum horrendum, ingens').matches[0].kind, 'text');
+});

@@ -16,7 +16,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 334 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 335 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/canon-research.map.json` | The `--map` for the NT-canon workbook: works ANF/NPNF print under another name or inside another work (the Muratorian Fragment as Caius fragment 3; Hippo c. 36 as Carthage 419 c. 24), and a title the database must not match (the sayings Gospel of Thomas). |
@@ -42,7 +42,7 @@ To build it yourself from a fresh clone:
 for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf1$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf2$v.xml --db fathers.sqlite; done
-for v in pearse01 pearse02 pearse03 pearse04; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in pearse01 pearse02 pearse03 pearse04 pearse05 pearse06; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -374,6 +374,10 @@ Each work is one volume (`pearse01`, …), series `Pearse`, cited by its transla
 - **pearse02, Photius, *Bibliotheca*, codices 1–165** (J. H. Freese, SPCK 1920; no later volumes appeared). Pearse's page does not mark Freese's pages, so each codex is cited by its number (`Photius, Bibliotheca 126 (Freese 1920:cod. 126)`) and links to Pearse's anchor for it (seven codices, 56, 58, 75, 76, 78, 82 and 92, have no anchor and link to the page). The letter to Tarasius is chapter 0. Each codex's heading in square brackets is Pearse's (editorial); Freese's notes follow each codex and are numbered from 1 again, 710 in all. Pearse's own translations of later codices from Henry's French are Les Belles Lettres' copyright and are not imported.
 - **pearse03, Photius, *Bibliotheca*, codex 232** (Stephen Gobarus), in Adolf von Harnack's translation, *Harvard Theological Review* 16 (1923), pp. 205–234: the only English translation of the codex. The same work as pearse02, so `Photius, cod. 232` finds it here. Square brackets in it are Photius' own remarks (Harnack's convention), so they are text; Harnack's introduction and discussion are editorial divisions. Theses are numbered (1), (2)… in two parts, not imported as sections: cite the codex.
 - **pearse04, the Liberian Catalogue** (Chronography of 354, part 13: the bishops of Rome from Peter to Liberius). Pearse's page sets the Latin (MGH *Chronica Minora* I, pp. 73–76) beside an English translation he scanned in 2006 (it names no translator), in a table; the English column is imported, one paragraph per bishop. There are no chapters or printed pages (cited as `tertullian.org 2006:online`): find an entry by its words (`verify_quote "his brother Hermes wrote the book"`). Pearse's notes to the online edition are editorial.
+- **pearse05, Jerome, Letter 120 (To Hedibia)**, complete, in James Snapp's English (2009, public domain), made from the French beside the Latin on remacle.org; he warns that details are not fully reliable. Its twelve questions are its sections: `Jerome, Letter 120 11` is Question 11.
+- **pearse06, Jerome, Letter 106 (To Sunnia and Fretela)**, on the Psalter and the Septuagint, in Michael Metlen's translation (*JEGP* 36, 1937), by his section numbers (`Ep. 106.12`). Pearse did not transcribe Metlen's footnotes; their markers are removed.
+
+Both are the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jerome`), so a citation of Jerome's letters finds them where NPNF has no such letter, and where NPNF gives only a summary of one (Letter 106: the Pearse text is given, with a note). A Pearse volume is named among a passage's other translations only if it has that passage.
 
 ## License
 

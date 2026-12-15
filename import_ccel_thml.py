@@ -586,6 +586,7 @@ class Importer:
         buf = {
             "el_id": el.get("id") or "",
             "cls": el.get("class") if el.get("class") in ("text", "editorial") else None,   # pearse_to_thml.py marks every paragraph
+            "sec": int(el.get("section")) if (el.get("section") or "").isdigit() else None,   # and its section, if any
             "parts": [],
             "page_start": self.page,
             "breaks": [],
@@ -1122,10 +1123,10 @@ class Importer:
         if buf["in_note"]:
             kind = "note"
         elif buf.get("cls") and work is not None and div is not None:
-            # the converter has decided (Pearse volumes); their paragraphs are not numbered as sections
+            # the converter has decided (Pearse volumes), and numbered the sections it found
             if buf["cls"] == "text":
                 div["heading_done"] = True
-            return work, book, chapter, None, buf["cls"]
+            return work, book, chapter, buf.get("sec"), buf["cls"]
         elif editorial or div is None or work is None:
             kind = "editorial"
         elif div["has_children"]:
