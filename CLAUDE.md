@@ -10,7 +10,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 337 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 338 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -74,10 +74,15 @@ Order:
 
 ## Works that are really several pieces
 
-`python3 tools/numbering_restarts.py` lists works whose chapter numbers start again (26 in December 2026). Where a
+`python3 tools/numbering_restarts.py` lists works whose chapter numbers start again (26 in December 2026, 12 after
+the fixes below; all but Gregory Nazianzen's Letters, a selection in NPNF's order, are "out of order"). Where a
 work restarts at 1 it is usually a group ANF/NPNF prints together, each piece numbered from I: then `<work> 3`
 matches the third of every piece and the link goes to the wrong page. Fixed so far: the Fragments of Caius (ANF 5
-`v.iii`), now three works, the third the anonymous *Muratorian Fragment*. Fix one with `collections` (the group's
-children are works), `div_authors`, `work_titles` in `work_aliases.json`, re-import the volume, and update any
+`v.iii`), now three works, the third the anonymous *Muratorian Fragment*; Pseudo-Isidore's Epistles and Sulpitius'
+Dialogues and Doubtful Letters (`book_divs`: the pieces are books), Peter of Alexandria's fragment 5 (`div_chapters`),
+Cyprian's heads and Anatolius' Easter table (`unnumbered_divs`), and pieces made works of their own (`collections`,
+`work_divs`, `work_titles`: Methodius' fragments and Synopsis, the letters before the Clementine Homilies,
+Augustine's letters to Valentinus, Theodoret's Demonstrations, Hippolytus' second Psalms). Fix one with these
+settings in `work_aliases.json`, re-import the volume, and update any
 citation that used the old numbering (the canon page's `rv` references). Drops not to 1 (37 -> 33) are usually
 chapters printed out of order: look before changing anything.

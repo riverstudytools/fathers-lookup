@@ -887,7 +887,7 @@ class Importer:
             if div_id in self.div1_works:
                 d["author"] = self.div1_works[div_id]   # the div1 is one work, not an author (Apostolic Constitutions)
         nested_work = level >= 3 and parent and not d["editorial"] and (
-            parent["div_id"] in self.collections
+            parent["div_id"] in self.collections or div_id in self.work_divs
             or (level == 3 and parent["level"] == 2 and (NESTED_WORK_RE.match(title) or APPENDIX_GROUP_RE.match(parent["title"]))))
         in_div1_work = level == 2 and parent and parent.get("_work") and not d["editorial"]
         if (level == 2 and not in_div1_work) or nested_work or (level == 1 and div_id in self.div1_works):
@@ -1346,6 +1346,52 @@ def authorship_for(imp, authorship):
     return out
 
 
+def renumber_divs(imp, book_divs, div_chapters, unnumbered_divs):
+    """Settings for groups ANF/NPNF print as one work, each piece numbered from 1 (see tools/numbering_restarts.py).
+    book_divs: the division's child divisions are the work's books, numbered in order (editorial ones skipped):
+    the Epistles of Pope Callistus, the three Dialogues of Sulpitius Severus. div_chapters: every paragraph of the
+    division is that chapter, and its own numbers become sections (Peter of Alexandria's fragment 5).
+    unnumbered_divs: the division's numbers are not chapters (a list of headings, a table's rows)."""
+    if not (book_divs or div_chapters or unnumbered_divs):
+        return
+    by_id = {d["div_id"]: d for d in imp.divisions}
+    def chain(div_id):   # the division and its ancestors, innermost first
+        while div_id:
+            yield div_id
+            div_id = (by_id.get(div_id) or {}).get("parent_id")
+    book_of = {}
+    for bd in book_divs:
+        kids = [d for d in imp.divisions if d.get("parent_id") == bd and not d["editorial"]]
+        if not kids:
+            print(f"  warning: book_divs names {bd!r}, which has no child divisions")
+        for i, k in enumerate(kids, 1):
+            book_of[k["div_id"]] = i
+            k["book"] = i
+    for r in imp.paragraphs:
+        ids = list(chain(r["div_id"]))
+        b = next((book_of[i] for i in ids if i in book_of), None)
+        if b is not None:
+            r["book"] = b
+        c = next((div_chapters[i] for i in ids if i in div_chapters), None)
+        if c is not None:
+            if r["chapter"] is not None and r["chapter"] != c:
+                r["section"] = r["chapter"]
+            r["chapter"] = c
+        if any(i in unnumbered_divs for i in ids):
+            r["chapter"] = r["section"] = None
+    for d in imp.divisions:
+        ids = list(chain(d["div_id"]))
+        if d["div_id"] not in book_of:
+            b = next((book_of[i] for i in ids if i in book_of), None)
+            if b is not None:
+                d["book"] = b
+        c = next((div_chapters[i] for i in ids if i in div_chapters), None)
+        if c is not None:
+            d["chapter"] = c
+        if any(i in unnumbered_divs for i in ids):
+            d["chapter"] = None
+
+
 def delete_volume(con, v, rebuild=True):
     """Remove volume v and everything that belongs to it (write_db rebuilds the search index itself)."""
     old_rows = [r[0] for r in con.execute("SELECT para_rowid FROM paragraphs WHERE vol_id=?", (v,))]
@@ -1628,9 +1674,15 @@ def main():
     imp.text_divs = set(volume.get("text_divs", []))
     imp.benedictine = volume.get("benedictine", False)
     imp.work_divs = set(volume.get("work_divs", []))
+    # numbering fixes for groups printed as one work (tools/numbering_restarts.py finds them)
+    book_divs = [d for d in volume.get("book_divs", []) if not d.startswith("_")]
+    div_chapters = {k: v for k, v in volume.get("div_chapters", {}).items() if not k.startswith("_")}
+    unnumbered_divs = set(volume.get("unnumbered_divs", []))
     body = root.find("ThML.body")
     for ch in body:
         imp.walk(ch)
+
+    renumber_divs(imp, book_divs, div_chapters, unnumbered_divs)
 
     # '5. But…' opening chapter 5 (Arnobius, Archelaus) repeats the chapter's number: when every section of a
     # work equals its chapter, the work has no sections

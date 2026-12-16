@@ -590,3 +590,17 @@ test('the Muratorian Fragment is its own work, not the third of the Fragments of
   assert.match(f.resolve('Canon Muratorianus 3').passages[0].text, /^3\. As to the epistles of Paul/);
   assert.match(f.resolve('Caius, Fragments of Caius 3').passages[0].citation, /Against Proclus 3/);
 });
+test('groups printed as one work are numbered piece by piece (tools/numbering_restarts.py)', () => {
+  const c = (ref) => f.resolve(ref).passages[0].citation.replace(/ \(.*/, '');
+  // each of Pseudo-Isidore's 'Epistles of X' holds several letters: they are its books
+  assert.equal(c('Pseudo-Isidore, Epistles of Callistus 2.3'), 'Pseudo-Isidore, The Epistles of Pope Callistus 2.3');
+  assert.match(f.resolve('Sulpitius Severus, Dialogues 2.3').passages[0].citation, /Dialogues of Sulpitius Severus 2\.3/);
+  // Peter of Alexandria's fragment 5 numbers its own paragraphs: they are its sections
+  assert.equal(c('Peter of Alexandria, Fragments 5.2'), 'Peter of Alexandria, Fragments from the Writings of Peter 5.2');
+  // Cyprian's list of heads does not take the chapters' numbers
+  assert.equal(f.resolve('Cyprian, Exhortation to Martyrdom 3').passages.length, 1);
+  // pieces that are works of their own
+  assert.equal(c('Theodoret, Demonstrations by Syllogisms 1'), 'Theodoret, Demonstrations by Syllogisms 1.1');
+  assert.equal(c('Augustine, Two Letters to Valentinus 1'), 'Augustine, Two Letters to Valentinus 1');
+  assert.match(f.resolve('Pseudo-Clement, Clementine Homilies 1.1').passages[0].text, /^I Clement, being a Roman citizen/);
+});
