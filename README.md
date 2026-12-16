@@ -16,7 +16,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 340 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 341 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
@@ -44,6 +44,7 @@ for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf1$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf2$v.xml --db fathers.sqlite; done
 for v in pearse01 pearse02 pearse03 pearse05 pearse07 pearse08 pearse09 pearse10 pearse11 pearse12; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in archive01; do python3 archive_to_thml.py archive/$v.txt && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -389,6 +390,25 @@ Letter 120 is the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jero
 Origen's *On Prayer* (William A. Curtis) is left out: its date is unknown.
 
 A Pearse volume can be cited by its label, as an NPNF volume is by series and number: `Phillips 1876:44`, `Freese 1920:126` (codex 126), or after the work to pick that translation and check the page, `Jerome, Letter 120.11 (Snapp 2009)`, `Photius, cod. 126 (Freese 1920:cod. 126)`.
+
+## Archive results (public-domain books scanned at archive.org)
+
+Texts Pearse does not have, transcribed by hand from a scan's OCR and checked against the page images, in
+`archive/archiveNN.txt` (kept in git; the format is in `archive_to_thml.py`), converted with
+`python3 archive_to_thml.py archive/archive01.txt` and imported like any volume. Series *Archive*: cited by the
+volume's label like a Pearse volume (`James 1924:23`), and each page links to the scan of that page, which is also its
+scan link. The same US-date rule applies: published 1930 or earlier.
+
+- **archive01, the lists of apocryphal books in M. R. James, *The Apocryphal New Testament*** (Oxford, 1924),
+  pp. 21–24, each a work: `Decretum Gelasianum 5` (Pseudo-Gelasius: only the New Testament apocrypha of chapter 5,
+  as James selects them), `Nicephorus, Stichometria` (the New Testament antilegomena and apocrypha), `List of the Sixty
+  Books`, `Pseudo-Athanasius, Synopsis`. Each carries its authorship caution and a note on what James leaves out.
+  James's own remarks are editorial; words he gives by ditto marks are written out in [square brackets].
+
+Not found in a US-public-domain English translation (searched: Goodspeed 1926, Gregory 1907, Charteris 1880,
+Westcott's *Bible in the Church*, Souter 1913, Thatcher & McNeal 1905): the Cheltenham (Mommsen) list, the
+Claromontanus list, Innocent I's letter to Exsuperius, and the Gelasian Decree's canon list (ch. 2). Goodspeed's
+appendix gives only the books each list names; Souter's appendix prints the lists in their Latin and Greek.
 
 ## License
 

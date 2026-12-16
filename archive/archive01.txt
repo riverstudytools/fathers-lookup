@@ -1,0 +1,83 @@
+vol: archive01
+title: M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books
+label: James 1924
+translator: Montague Rhodes James
+published: Oxford: Clarendon Press, 1924, pp. 21-24
+licence: Published 1924: in the public domain in the US.
+scan: https://archive.org/details/apocryphalnewtes0000mont
+# Transcribed from the scan's OCR, checked against a second scan (archive.org JAMESApocryphalNewTestament1924) and
+# against figures James gives elsewhere in the book (the Stichometry's 1,300 lines for the Gospel of Thomas, p. 14).
+# Words in [square brackets] write out James's ditto marks. James's own remarks in round brackets are [ed].
+
+@page 21
+=== w1 | Decretum Gelasianum
+[ed] In the Gelasian Decree ‘Of Books to be received and not to be received’ are the titles of many Apocryphal books. The date and source of this Decree are matters of dispute, but it cannot be later than the sixth century. Many of the titles that occur in it are derived from the works of Church writers, especially Jerome: the books had not been seen by the author of the Decree. {p.22}Its list of New Testament Apocrypha is remarkable alike for omissions and insertions. It runs thus:
+== 5 | Books not to be received: the New Testament Apocrypha
+The Itinerary under the name of the apostle Peter which is called of Saint Clement, nine books.
+[ed] (= the Clementine Recognitions: in ten books.)
+Acts under the name of Andrew the apostle.
+[Acts under the name of] Thomas [the apostle].
+[Acts under the name of] Peter [the apostle].
+[Acts under the name of] Philip [the apostle].
+[ed] (These will be found in their place in this collection.)
+Gospel under the name of Matthias (see p. 12).
+[Gospel under the name of] Barnabas.
+[ed] (Both the above occur in the Greek list of the Sixty Books, but the existence of a Gospel of Barnabas is most doubtful. The extant book under that name (ed. Ragg, 1907) is in Italian, a forgery of the late fifteenth or sixteenth century, by a renegade from Christianity to Islam.)
+Gospel under the name of James the Less.
+[ed] (Probably the Protevangelium: but a lesson on the Circumcision of Christ (printed by Bannister in Journal of Theol. Studies, 1908, p. 417), in a fragment of a tenth-century service book in an Irish hand, is headed: Lesson of the Gospel according to James son of Alphaeus. It is hardly worth translating.)
+Gospel under the name of Peter the Apostle (fragments exist).
+Gospel under the name of Thomas which the Manichaeans use (extant).
+Gospel under the name of Bartholomew (extant).
+Gospels under the name of Andrew (non-existent: a confusion with the Acts).
+Gospels which Lucianus falsified.
+[Gospels which] Hesychius [falsified].
+[ed] (These are recensions of the text of the canonical gospels, of which we know little.)
+Book concerning the Infancy of the Saviour (Pseudo-Matthew’s Gospel).
+Book concerning the birth of the Saviour, and Mary, or the midwife (the same as the last, or the Protevangelium).
+The book called of the Shepherd (of Hermas).
+All the books which Leucius the disciple of the devil made.
+[ed] (Leucius is really the name attached to the Acts of John only: the entry is quite a vague one).
+The book called the Foundation.
+[The book called the] Treasure.
+[ed] (Writings attributed to Manes, founder of the Manichaean sect.)
+[ed] I omit, in what follows, the titles of Old Testament Apocrypha and patristic writings.
+@page 23
+The book called the Acts of Thecla and Paul (an episode from the Acts of Paul, current separately).
+The Revelation called of Paul (extant).
+[The Revelation called of] Thomas (extant).
+[The Revelation called of] Stephen (see under Apocalypses).
+The book called the Passing of Saint Mary (probably Pseudo-Melito’s narrative).
+The book called the Lots of the Apostles (a system of divination).
+The book called Lusa apostolorum (an unexplained title).
+The book called Canons of the Apostles (extant, but not given in this collection).
+Epistle of Jesus to Abgarus. Epistle of Abgarus to Jesus (extant).
+
+=== w2 | The List of the Sixty Books
+[ed] I may append to this the portions of the leading Greek lists of biblical books which mention New Testament Apocrypha.
+[ed] a. The List of the Sixty Books
+[ed] It is as old as the seventh century. The Sixty Books are those of the Bible. Then follow lists of those ‘outside the sixty’ (nine) and of ‘such as are Apocryphal’.
+[ed] Nos. 1-14 of these are Old Testament.
+15. History of James (= Protevangelium).
+16. Apocalypse of Peter.
+17. Travels and Teachings of the Apostles (the Apocryphal Acts in general).
+18. Epistle of Barnabas.
+19. Acts of Paul.
+20. Apocalypse of Paul.
+21. Teaching (Didascalia) of Clement (Apostolic Constitutions).
+22. Teaching of Ignatius (= his letters).
+23. Teaching of Polycarp (= his letter).
+24. Gospel according to Barnabas (see p. 22).
+25. Gospel according to Matthias (see p. 12).
+
+=== w3 | Stichometry
+[ed] b. Stichometry of Nicephorus
+[ed] Thought to have been drawn up in Jerusalem: possibly as old as the fourth century: appended ultimately to the ninth-century Chronography of Nicephorus.
+Such of the New Testament books as are disputed.
+1. Apocalypse of John, lines 1,400. 2. Apocalypse of Peter, [lines] 300. 3. Epistle of Barnabas, [lines] 1,360. 4. Gospel according to the Hebrews, [lines] 2,200.
+Such of the New Testament as are Apocryphal.
+1. Travels of Paul (= Acts), lines 3,600. 2. Travels of Peter, [lines] 2,750. {p.24}3. Travels of John (= Acts), lines 2,600. 4. Travels of Thomas, [lines] 1,600. 5. Gospel according to Thomas, [lines] 1,300. 6. Teaching (Didache) of the Apostles, [lines] 200. 7. Of Clement (two Epistles), [lines] 2,600. 8. Of Ignatius, Polycarp, and Hermas.
+
+=== w4 | Synopsis of Scripture
+[ed] c. The Synopsis of Scripture ‘of Athanasius’.
+[ed] Extant in but one manuscript, at Eton. In the list of Old Testament Apocrypha it is identical with the last, only it does not give the number of lines. In the New Testament list it is confused, calling the obviously apocryphal books ‘disputed’ only, and omitting the real ‘antilegomena’. Thus:
+Of the New Testament again these are disputed. Travels of Peter, Travels of John, Travels of Thomas, Gospel according to Thomas, Teaching of the Apostles, Clementine writings: out of which the truer and inspired portions have been selected and paraphrased.

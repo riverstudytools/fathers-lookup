@@ -372,7 +372,7 @@ def note_relation(note_text, ref_offset, ref_texts):
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS volumes (
     vol_id      TEXT PRIMARY KEY,      -- 'anf01'
-    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2', 'Pearse' (Roger Pearse's Additional Texts)
+    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2', 'Pearse' (Roger Pearse's Additional Texts), 'Archive' (books scanned at archive.org)
     vol_num     INTEGER NOT NULL,
     title       TEXT,
     ccel_base   TEXT NOT NULL,         -- 'https://ccel.org/ccel/schaff/anf01'; for a Pearse volume, its page on tertullian.org
@@ -846,7 +846,7 @@ class Importer:
         href = el.get("href")
         # a Pearse page mark may carry its own page's URL (a volume of works on separate pages): kept as the anchor
         self.pages.append((self.page, self.page_ord, div["div_id"] if div else None,
-                           el.get("link") or el.get("id"), CCEL + href if href else None))
+                           el.get("link") or el.get("id"), el.get("scan") or (CCEL + href if href else None)))
         # record the break in every open paragraph (a note may be open inside a paragraph)
         for buf in self.buffers:
             buf["breaks"].append((self.buf_len(buf), self.page))
@@ -1622,10 +1622,10 @@ def main():
     book_id = root.findtext(".//electronicEdInfo/bookID").strip()
     author_id = root.findtext(".//electronicEdInfo/authorID").strip()
     title = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Title") or book_id)
-    m = re.match(r"(anf|npnf1|npnf2|pearse)(\d+)$", book_id)
+    m = re.match(r"(anf|npnf1|npnf2|pearse|archive)(\d+)$", book_id)
     if not m:
-        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN, npnf2NN or pearseNN")
-    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2", "pearse": "Pearse"}[m.group(1)]
+        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN, npnf2NN, pearseNN or archiveNN")
+    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2", "pearse": "Pearse", "archive": "Archive"}[m.group(1)]
     vol_num = int(m.group(2))
 
     aliases, authors, volume, authorship, notes, numbering, chapter_notes = {}, {}, {}, {}, {}, {}, {}
@@ -1640,8 +1640,8 @@ def main():
         authors = data.get("authors", {})
         volume = data.get("volumes", {}).get(book_id, {})
 
-    if series == "Pearse":
-        # pearse_to_thml.py: one work per volume, its page on tertullian.org, every paragraph's kind marked
+    if series in ("Pearse", "Archive"):
+        # pearse_to_thml.py / archive_to_thml.py: the volume's own page, its page on tertullian.org, every paragraph's kind marked
         base = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Identifier") or "")
         imp = Importer(book_id, series, vol_num, base)
         imp.label = clean_ws(root.findtext(".//electronicEdInfo/shortTitle") or "") or None

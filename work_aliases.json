@@ -1,6 +1,7 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "pearse11": {"author": "Irenæus", "typed": true},
     "pearse12": {"author": "Origen", "typed": true},
     "pearse10": {"author": "Jerome", "typed": true, "_comment": "Jerome's Vulgate prefaces, one work to a page"},
@@ -168,6 +169,8 @@
                                   "xvii.xxxi": "Cyril of Alexandria", "xvii.xxxii": "Gennadius of Constantinople" } }
   },
   "authors": {
+    "Gelasius": { "aliases": ["Pseudo-Gelasius", "Ps-Gelasius", "Gelasius I", "Pope Gelasius", "Gelas"], "default_work": "decretum-gelasianum" },
+    "Nicephorus": { "aliases": ["Nicephorus of Constantinople", "Nicephorus I", "Nikephoros", "Niceph"], "default_work": "stichometry" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
@@ -254,7 +257,7 @@
     "Jerome": {"aliases": ["Jer", "Hier", "Hieron", "Hieronymus", "Eusebius Hieronymus", "St Jerome", "Saint Jerome", "Jerome of Stridon"]},
     "Gennadius": {"aliases": ["Gennadius of Marseilles", "Gennadius of Massilia"], "default_work": "lives-of-illustrious-men-gennadius"},
     "Anastasius of Rome": {"aliases": ["Anastasius", "Pope Anastasius", "Anastasius I"]},
-    "Athanasius": {"aliases": ["Ath", "Athan", "Athanas", "Athanasius of Alexandria", "St Athanasius", "Saint Athanasius"]},
+    "Athanasius": {"aliases": ["Ath", "Athan", "Athanas", "Athanasius of Alexandria", "St Athanasius", "Saint Athanasius", "Pseudo-Athanasius", "Ps-Athanasius"]},
     "Gregory of Nyssa": {"aliases": ["Greg Nyss", "Gr Nyss", "Gregory Nyssen", "Gregorius Nyssenus", "Nyssa", "Nyssen", "St Gregory of Nyssa"]},
     "Peter of Sebaste": {"aliases": ["Peter of Sebasteia"], "default_work": "letter-of-peter-to-gregory"},
     "Cyril of Jerusalem": {"aliases": ["Cyr Hier", "Cyr Jer", "Cyril Jer", "Cyril of Jer", "Cyrillus Hierosolymitanus", "St Cyril of Jerusalem"], "default_work": "catechetical-lectures"},
@@ -302,6 +305,12 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "archive01": {
+      "decretum-gelasianum": ["Decretum Gelasianum", "Gelasian Decree", "Decretum Gelasianum de libris recipiendis et non recipiendis", "De libris recipiendis et non recipiendis", "Decree of Gelasius", "Decretum", "Decr Gel"],
+      "the-list-of-the-sixty-books": ["List of the Sixty Books", "Sixty Books", "Catalogue of the Sixty Books", "Catalogue of the Sixty Canonical Books"],
+      "stichometry": ["Stichometria", "Stichometry of Nicephorus", "Stichometry", "Stichom"],
+      "synopsis-of-scripture": ["Synopsis Scripturae Sacrae", "Synopsis of Scripture", "Synopsis", "Synopsis of Pseudo-Athanasius"]
+    },
     "pearse11": {
       "the-demonstration-of-the-apostolic-preaching": ["Demonstration of the Apostolic Preaching", "Proof of the Apostolic Preaching", "Demonstration", "Epideixis", "Epid", "Dem", "Dem Apost", "Demonstratio praedicationis apostolicae", "Apostolic Preaching", "Proof"]
     },
@@ -935,6 +944,7 @@
   },
   "authorship": {
     "_comment": "per volume, work slug -> [status, note]. Status: spurious (not by the named author), pseudepigraphal (written in another's name), misattributed (wrong author), disputed (debated), anonymous, mixed (genuine and spurious parts), revised. Works under a Pseudo- author get a default note.",
+    "archive01": {"decretum-gelasianum": ["pseudepigraphal", "Issued in the name of Pope Gelasius I (492-96), and in some copies of Damasus or Hormisdas; a compilation of the sixth century or earlier, its date and origin disputed."], "stichometry": ["misattributed", "Appended to the Chronography of Nicephorus of Constantinople (9th century); the list itself is older, perhaps of 4th-century Jerusalem."], "synopsis-of-scripture": ["pseudepigraphal", "The Synopsis of Scripture is not by Athanasius (Pseudo-Athanasius, probably 6th century)."]},
     "pearse10": {"prologue-to-the-letters-of-paul": ["disputed", "The Vulgate prologue to Paul's letters (Primum quaeritur) is printed with Jerome's prefaces but is probably not his: Pelagius and an unknown author have been proposed."]},
     "anf01": {
       "epistle-to-the-ephesians-shorter-and-longer-versions": ["mixed", "The longer recension printed here (paragraphs tagged 'longer') is a 4th-century expansion, not by Ignatius (Pseudo-Ignatius). The middle (shorter) recension is the one generally accepted as his."],
@@ -1119,6 +1129,7 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "archive01": {"decretum-gelasianum": "Only chapter 5's New Testament apocrypha, in M. R. James's selection (1924): he leaves out its Old Testament apocrypha and patristic writings. Chapters 1-4, with the canon list (ch. 2), are not here.", "stichometry": "Only the New Testament books 'disputed' and 'apocryphal', as M. R. James gives them (1924); the canon lists and the Old Testament are not here.", "the-list-of-the-sixty-books": "Only the New Testament apocrypha (nos. 15-25 of the books 'such as are Apocryphal'), as M. R. James gives them (1924)."},
     "pearse10": {"prologue-to-kings-prologus-galeatus": "The 'helmeted' prologue: Jerome's account of the Hebrew canon (22 books, in three orders) and of the books outside it. Jerome's prefaces to the books of his Latin Bible, in Kevin Edgecomb's translation (2006). Each is a work of its own, unnumbered and short: cite it by its title (Jerome, Prologus Galeatus). NPNF2 6 translates most of them as well; the Preface to the Gospels (to Damasus) and the Prologue to Paul's Letters are not there.", "preface-to-the-gospels": "Jerome's letter to Pope Damasus presenting his revised Gospels (383), in Kevin Edgecomb's translation (1999). Not in NPNF."},
     "pearse09": {"the-teaching-of-addaeus-the-apostle": "The complete Doctrine of Addai, from the St Petersburg manuscript, in George Phillips' translation (1876); ANF 8's 'Teaching of Addaeus' is Cureton's shorter, fragmentary text of the same work. Unnumbered: cite by Phillips' page (Addai's last charge on the scriptures to be read, the Law, the Prophets, the Gospel, the Epistles of Paul and the Acts, is on p. 44)."},
     "pearse07": {"marcionite-prologues": "The 'Marcionite' prologues to Paul's letters, found in Latin Bibles (Galatians, Corinthians, Romans, Thessalonians, Colossians, Philippians, Philemon, in the order of Marcion's Apostolikon), in Burkitt's translation (1906). They are short and unnumbered: the whole set is given; cite a prologue by its letter."},

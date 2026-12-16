@@ -10,7 +10,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 340 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 341 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -57,11 +57,14 @@ Order:
    - ~~the "Marcionite" and "Anti-Marcionite" prologues~~ (done: pearse07, 08);
    - ~~Doctrine of Addai (Phillips, the full text; ANF 8 has Cureton's shorter one)~~ (done: pearse09);
    - ~~the Apocryphal Acts~~: not on Pearse's site (only the Acts of Linus); ANF 8 has Thecla, unnumbered.
-   - Not on Pearse's site either, and the most-cited gaps left in the workbook: the *Decretum Gelasianum*
-     (7 rows) and Nicephorus' *Stichometry* (3 rows). They need another public-domain source.
+   - Not on Pearse's site either: the *Decretum Gelasianum* ch. 5 and Nicephorus' *Stichometry* come from M. R. James
+     1924 instead (archive01, series Archive: archive.org scans, `archive_to_thml.py`). No US-public-domain English
+     found for the Cheltenham list, Claromontanus, Innocent I to Exsuperius, or the Decree's ch. 2 (README, *Archive
+     results*); Souter 1913 prints them in Latin and Greek.
 3. Major works:
    - Eusebius: *Demonstratio Evangelica*, *Praeparatio Evangelica*, *Theophania*, *Onomasticon*;
-   - Origen: *Philocalia*, *On Prayer*; Irenaeus, *Proof of the Apostolic Preaching*;
+   - ~~Origen: *Philocalia*~~ (pearse12), *On Prayer* (excluded: undated); ~~Irenaeus, *Proof*~~ (pearse11);
+   - ~~Jerome's Biblical Prefaces~~ (pearse10);
    - Ambrose, Letters; Optatus;
    - Cyril of Alexandria on Luke and John; Theodore of Mopsuestia; Nestorius, *Bazaar*;
    - Evagrius' *Ecclesiastical History*; Palladius.

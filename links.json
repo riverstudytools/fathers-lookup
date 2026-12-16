@@ -1,5 +1,5 @@
 {
-  "_comment": "Where text links point. Scan links always go to CCEL's page images, since those are the independent check against the printed book. Placeholders: {ccel_base} {vol} {div_id} {para_id} {note_id} {anchor} {page} {work_slug} {loc}. {anchor} is the footnote marker id when there is one, otherwise the paragraph id. A target with enabled=false falls back to the default. 'series' gives the links for volumes not at CCEL, whatever the target: a Pearse volume links to its page on tertullian.org at the anchor of the page or codex ({ccel_base} holds that page's URL, {page_anchor} the anchor Pearse put there), and has no scans.",
+  "_comment": "Where text links point. Scan links always go to CCEL's page images, since those are the independent check against the printed book. Placeholders: {ccel_base} {vol} {div_id} {para_id} {note_id} {anchor} {page} {work_slug} {loc}. {anchor} is the footnote marker id when there is one, otherwise the paragraph id. A target with enabled=false falls back to the default. 'series' gives the links for volumes not at CCEL, whatever the target: a Pearse volume links to its page on tertullian.org at the anchor of the page or codex ({ccel_base} holds that page's URL, {page_anchor} the anchor Pearse put there), and has no scans. An Archive volume (a book scanned at archive.org) links to the scan of the page: its {page_anchor} is that page's URL, and serves as the scan link too.",
   "default": "ccel",
   "targets": {
     "ccel": {
@@ -15,6 +15,10 @@
   },
   "series": {
     "Pearse": {
+      "passage": "{ccel_base}#{page_anchor}",
+      "citation": "{ccel_base}#{page_anchor}"
+    },
+    "Archive": {
       "passage": "{ccel_base}#{page_anchor}",
       "citation": "{ccel_base}#{page_anchor}"
     }

@@ -248,6 +248,9 @@ function checkRow(row) {
   const notes = [];
   let refText = String(row.ref || '').trim();
   if (/^Manuscript/i.test(String(row.author || ''))) return { status: 'NO_LOCATION', note: 'a manuscript or version' };
+  // a label with the chapter in brackets: 'apocrypha list (ch. 5)' is chapter 5
+  const chm = refText.match(/^[a-z][^()\d]*\((?:ch|chap|cap|c)\.?\s*(\d+(?:\.\d+)?)\)$/i);
+  if (chm) refText = chm[1];
 
   let found = [], misses = [], wholeWork = false;
   if (mapped && mapped.absent) return { status: 'NOT_IN_DATABASE', note: mapped.note || 'not in the database' };

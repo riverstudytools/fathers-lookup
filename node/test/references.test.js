@@ -625,3 +625,20 @@ test("Pearse: Irenaeus' Demonstration (Robinson 1920) and Origen's Philocalia (L
   assert.equal(p.link, 'https://www.tertullian.org/fathers/origen_philocalia_02_text.htm#p37');
   assert.match(f.resolve('Origen, Philoc. 1.1').passages[0].text, /^1\. Inasmuch as/);   // the translator's diagram before it is editorial
 });
+test('Archive: the lists of apocryphal books in M. R. James (1924), linked to the scan of the page', () => {
+  const r = f.resolve('Pseudo-Gelasius, Decretum Gelasianum 5');
+  assert.equal(r.passages[0].citation, 'Gelasius, Decretum Gelasianum 5 (James 1924:22)');
+  assert.equal(r.passages[0].link, 'https://archive.org/details/apocryphalnewtes0000mont/page/22/mode/1up');
+  assert.deepEqual(r.passages[0].scan_urls, ['https://archive.org/details/apocryphalnewtes0000mont/page/22/mode/1up']);
+  assert.equal(r.authorship.status, 'pseudepigraphal');
+  assert.ok(r.notes.some((n) => /^Only chapter 5/.test(n)));
+  // only chapter 5 is in James: say so, not 'it has 5 chapters'
+  assert.match(f.resolve('Decretum Gelasianum 2').error, /only chapter 5 is here/);
+  const s = f.resolve('Nicephorus, Stichometria');
+  assert.equal(s.passages[0].citation, 'Nicephorus, Stichometry (James 1924:23)');
+  assert.equal(s.authorship.status, 'misattributed');
+  assert.equal(f.resolve('Pseudo-Athanasius, Synopsis').passages[0].citation, 'Athanasius, Synopsis of Scripture (James 1924:24)');
+  assert.match(f.resolve('James 1924:23').passages[0].citation, /^Gelasius, Decretum Gelasianum 5 \(James 1924:23\)/);
+  assert.equal(f.verify('Gospel under the name of Thomas which the Manichaeans use').matches[0].citation,
+    'Gelasius, Decretum Gelasianum 5 (James 1924:22)');
+});

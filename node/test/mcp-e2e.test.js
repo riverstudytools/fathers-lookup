@@ -86,7 +86,8 @@ test('list_works', async () => {
                                              'Anonymous, The Doctrine of Addai (Phillips 1876)',
                                              'Jerome, Biblical Prefaces (Edgecomb 2006)',
                                              'Irenæus, The Demonstration of the Apostolic Preaching (Robinson 1920)',
-                                             'Origen, Philocalia (Lewis 1911)']);
+                                             'Origen, Philocalia (Lewis 1911)',
+                                             'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));

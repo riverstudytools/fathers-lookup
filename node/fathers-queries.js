@@ -157,7 +157,10 @@ function parseBibleRef(ref) {
 
 // ------------------------------------------------------------------ citation parsing
 
-const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2', 'Pearse'];
+const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2', 'Pearse', 'Archive'];
+// series cited by their volumes' labels ('Freese 1920:126'), not by number: Roger Pearse's Additional Texts (tertullian.org),
+// and books scanned at archive.org
+const LABELED = new Set(['Pearse', 'Archive']);
 const SERIES_RE = /^\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*$/i;
 const CLAIMED_PAGE_RE = /[([]\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*[)\]]\s*$/i;
 // words that may sit between a title and its numbers: 'ch. 3', 'book III', 'sect. 2', '§ 4'
@@ -361,15 +364,15 @@ class Fathers {
   // a Pearse volume named by its translation label: '(Phillips 1876:44)', 'Freese 1920:cod. 126', '(Metlen 1937)'
   pearseClaim(ref) {
     if (this._labelRe === undefined) {
-      const labels = this.q("SELECT label FROM {p}volumes WHERE series='Pearse' AND label IS NOT NULL").all().map((r) => r.label);
+      const labels = this.q("SELECT label FROM {p}volumes WHERE series IN ('Pearse', 'Archive') AND label IS NOT NULL").all().map((r) => r.label);
       const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       this._labelRe = labels.length ? new RegExp(`[,;]?\\s*\\(?\\s*(${labels.map(esc).join('|')})` +
         `(?:\\s*:\\s*([^–\\-)]+?)(?:\\s*[–-]\\s*([^)]+?))?)?\\s*\\)?\\s*$`, 'i') : null;
     }
     const m = this._labelRe && this._labelRe.exec(ref);
     if (!m) return null;
-    const v = this.q("SELECT vol_num FROM {p}volumes WHERE series='Pearse' AND lower(label)=lower(?)").get(m[1]);
-    return { claimed: { series: 'Pearse', vol: v.vol_num, from: (m[2] || '').trim() || null, to: m[3] ? m[3].trim() : null },
+    const v = this.q("SELECT series, vol_num FROM {p}volumes WHERE series IN ('Pearse', 'Archive') AND lower(label)=lower(?)").get(m[1]);
+    return { claimed: { series: v.series, vol: v.vol_num, from: (m[2] || '').trim() || null, to: m[3] ? m[3].trim() : null },
              rest: ref.slice(0, m.index).trim() };
   }
 
@@ -381,7 +384,7 @@ class Fathers {
       const { claimed: c, rest } = pc;
       // a page of the volume: 'Phillips 1876:44', or 'Doctrine of Addai (Phillips 1876:44)' when the work is not numbered
       if (c.from && (!rest || !/\d/.test(rest))) {
-        const res = this.byPage('Pearse', c.vol, c.from, c.to, opts);
+        const res = this.byPage(c.series, c.vol, c.from, c.to, opts);
         if (!res.error && rest) {
           const w = this.byWork(rest, { ...opts, claimedVol: c });
           if (w.error || w.vol_id !== res.vol_id) {
@@ -412,7 +415,7 @@ class Fathers {
 
   checkClaim(res, c) {
     const vol = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(c.series, c.vol);
-    const name = vol && c.series === 'Pearse' ? this.volLabel(vol.vol_id) : `${c.series} ${c.vol}`;
+    const name = vol && LABELED.has(c.series) ? this.volLabel(vol.vol_id) : `${c.series} ${c.vol}`;
     if (!vol || vol.vol_id !== res.vol_id) {
       return { claimed: `${name}:${c.from}${c.to ? '–' + c.to : ''}`, agrees: false,
                detail: `the passage is in ${this.volLabel(res.vol_id)}, not ${name}` };
@@ -427,7 +430,7 @@ class Fathers {
   byPage(series, volNum, page, pageTo, opts) {
     const v = this.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(series, volNum);
     if (!v) return { error: `${series} ${volNum} is not imported yet` };
-    if (series === 'Pearse' && !this.pageOrd(v.vol_id, page)) {
+    if (LABELED.has(series) && !this.pageOrd(v.vol_id, page)) {
       // 'cod. 126' may be cited as '126'; 'pref.' as 'pref'
       // a label in another case ('kings' for 'Kings')
       const ci = this.q('SELECT page FROM {p}pages WHERE vol_id=? AND lower(page)=lower(?)').get(v.vol_id, page);
@@ -444,7 +447,7 @@ class Fathers {
                          JOIN {p}pages po2 ON po2.vol_id=p.vol_id AND po2.page=p.page_end
                          WHERE p.vol_id=? AND p.kind IN ('text','editorial') AND po1.ord <= ? AND po2.ord >= ?
                          ORDER BY p.ord`).all(vol, hi.ord, lo.ord);
-    const label = `${series === 'Pearse' ? this.volLabel(vol) : `${series} ${volNum}`}:${page}${pageTo ? '–' + pageTo : ''}`;
+    const label = `${LABELED.has(series) ? this.volLabel(vol) : `${series} ${volNum}`}:${page}${pageTo ? '–' + pageTo : ''}`;
     return this.pack(vol, rows, label, opts, { only_pages: [lo.ord, hi.ord] });
   }
 
@@ -574,8 +577,8 @@ class Fathers {
   }
 
   importedVolumes() {
-    return this.q('SELECT series, vol_num, title, label FROM {p}volumes ORDER BY series, vol_num').all()
-      .map((v) => (v.series === 'Pearse' ? `${v.title} (${v.label})` : `${v.series} ${v.vol_num}`));
+    return this.q("SELECT series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 ELSE 5 END, vol_num").all()
+      .map((v) => (LABELED.has(v.series) ? `${v.title} (${v.label})` : `${v.series} ${v.vol_num}`));
   }
 
   byWork(ref, opts) {
@@ -598,7 +601,7 @@ class Fathers {
       && this.volume(a.vol_id).series === this.volume(parsed.work.vol_id).series;   // not a Pearse translation of it
     const other = (res) => {   // on success: name the other translation(s) that have the passage
       // a Pearse volume often holds one piece of a work (one letter): name it only if it has this passage
-      const has = (a) => this.volume(a.vol_id).series !== 'Pearse'
+      const has = (a) => !LABELED.has(this.volume(a.vol_id).series)
         || !this.byWork(ref, { ...opts, _parsed: { ...parsed, work: a, alternates: [] } }).error;
       const others = res.error ? [] : alternates.filter((a) => !continued(a) && has(a));
       if (others.length) {
@@ -625,8 +628,8 @@ class Fathers {
       // NPNF gives some letters only as a summary of a few lines (Jerome, Letter 106): where a Pearse volume
       // has the whole text of the passage, give that
       const len = (x) => (x.passages || []).reduce((n, p) => n + (p.text || '').length, 0);
-      const pearse = this.volume(parsed.work.vol_id).series === 'Pearse' || opts.claimedVol ? []
-        : alternates.filter((a) => !continued(a) && this.volume(a.vol_id).series === 'Pearse');
+      const pearse = LABELED.has(this.volume(parsed.work.vol_id).series) || opts.claimedVol ? []
+        : alternates.filter((a) => !continued(a) && LABELED.has(this.volume(a.vol_id).series));
       for (const alt of pearse) {
         const r = this.byWork(ref, { ...opts, _parsed: { ...parsed, work: alt, alternates: [] } });
         const whole = (x) => (x.notes || []).some((n) => /so the whole chapter is given/.test(n));
@@ -672,7 +675,7 @@ class Fathers {
         const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
         const res = this.pack(w.vol_id, rows, label, opts);
         res.work = { author: w.author, title: w.title, slug: w.slug };
-        res.notes = (res.notes || []).concat([series === 'Pearse'
+        res.notes = (res.notes || []).concat([LABELED.has(series)
           ? `${this.volLabel(w.vol_id)} does not number ${w.title}; the whole work is given. Cite the passage by its words (find it with verify_quote or search).`
           : `${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
         if (this.workNote(w.work_id)) res.notes.push(this.workNote(w.work_id));
@@ -684,7 +687,8 @@ class Fathers {
       }
       if (numbered) {
         const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).c;
-        return { error: `${label}: give a ${hasBooks ? 'book and chapter' : 'chapter'} (it has ${hasBooks ? 'books, and up to ' : ''}${max} chapters)` };
+        return { error: `${label}: give a ${hasBooks ? 'book and chapter' : 'chapter'} (` +
+                 (hasBooks ? `it has books, and up to ${max} chapters` : this.unitsHeld(w.work_id, 'chapter', max)) + ')' };
       }
       return { error: `${label} is not numbered in ${series} and is too long to return whole (${n} paragraphs, ` +
                `${where}): cite a page, or search within it` };
@@ -793,7 +797,7 @@ class Fathers {
                  `(${where}) or give the title alone` };
       }
       return { error: `${w.author}, ${w.title} ${what}: no such passage in this edition` +
-               (max ? ` (it has ${max} ${unit}s${hasBooks ? ' in that book' : ''})` : '') };
+               (max ? ` (${hasBooks ? `it has ${max} ${unit}s in that book` : this.unitsHeld(w.work_id, unit, max)})` : '') };
     }
     if (hi < lo) return { error: `${label}: the range runs backwards` };
     const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' AND ord BETWEEN ? AND ? ORDER BY ord`)
@@ -865,6 +869,14 @@ class Fathers {
   }
 
   /** The note every lookup of a work carries (numbering that differs from modern citations), or null. */
+  /** 'it has 12 chapters', or where the edition holds only some ('only chapter 5 is here': James's Gelasian Decree). */
+  unitsHeld(workId, unit, max) {
+    const ns = this.q(`SELECT DISTINCT ${unit} AS n FROM {p}paragraphs WHERE work_id=? AND ${unit} IS NOT NULL ORDER BY 1`)
+      .all(workId).map((r) => r.n);
+    if (ns.length >= max || ns.length > 5) return `it has ${max} ${unit}s`;
+    return `only ${unit}${ns.length > 1 ? 's' : ''} ${ns.join(', ')} ${ns.length > 1 ? 'are' : 'is'} here`;
+  }
+
   workNote(workId) {
     if (!this._workNotes) {
       this._workNotes = new Map();
