@@ -1,4 +1,4 @@
-# Fathers lookup (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14 and the first of Roger Pearse's Additional Texts imported)
+# Fathers lookup (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14, works from Roger Pearse's Additional Texts, and public-domain books from archive.org)
 
 Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.* III.iii.2 or "ANF 1:415" resolves to the exact text, the printed page(s), and links to CCEL's scan of each printed page.
 

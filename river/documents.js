@@ -528,8 +528,8 @@ class FatherDocuments {
     return {
       ref: 'anf',
       title: 'Church Fathers',
-      subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF), Nicene and Post-Nicene Fathers (NPNF), and works from '
-        + "Roger Pearse's Additional Texts (tertullian.org)",
+      subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF), Nicene and Post-Nicene Fathers (NPNF), works from '
+        + "Roger Pearse's Additional Texts (tertullian.org), and public-domain books scanned at archive.org",
       blocks: this.volumes().map((v) => ({ type: 'link', text: volName(v), detail: LABELED.has(v.series) ? `tr. ${v.label}` : v.title || '',
                                            ref: v.vol_id })),
     };
