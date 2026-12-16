@@ -104,7 +104,6 @@ KNOWN_AUTHORS = {
     "barnabas": "Barnabas", "papias": "Papias", "mathetes": "Mathetes",
     "macarius magnes": "Macarius Magnes", "macarius of magnesia": "Macarius Magnes",
     "photius": "Photius",
-    "chronographer of 354": "Chronographer of 354",
 }
 
 

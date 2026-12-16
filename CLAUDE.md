@@ -10,7 +10,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 337 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 336 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -20,8 +20,11 @@ README.md describes the files, import settings and results; read it before chang
 ## Roger Pearse's "Additional Texts" (under way: pilot imported)
 
 Source: https://www.tertullian.org/fathers/ — English translations not in ANF/NPNF. Pearse states they are out
-of copyright, places his editions in the public domain and asks people to copy them. Some are newer translations
-he commissioned (also placed in the public domain): check each work's page before importing it.
+of copyright, but he is in the UK: **do not rely on his public-domain statements.** Go by the date: a translation
+is used only if it was published early enough to be public domain in the US (1930 or earlier, in 2026; the year
+moves on each January), or its own translator released it (Pearse's own translations, Snapp's). A later or undated
+translation is left out: mark its `pearse_works.json` entry `"excluded"` with the reason, and remove it from the
+database with `import_ccel_thml.py pearseNN --remove`.
 
 Done: `tools/pearse_inventory.py` lists the index (172 works, 135 before the appendix; fixed for headings with no
 work line, the `<h3>` sections after Photius, and the appendix). `pearse_to_thml.py` + `pearse_works.json` convert a
@@ -29,9 +32,9 @@ work (`--fetch` downloads it politely into `texts/pearse/`); the importer reads 
 label = the translation, links to tertullian.org, `class="text|editorial"` on each paragraph decides its kind).
 Imported: pearse01 Macarius Magnes, *Apocriticus* (Crafer 1919); pearse02 Photius, *Bibliotheca* codd. 1–165
 (Freese 1920, cited by codex); pearse03 Photius cod. 232 (Harnack 1923);
-pearse04 the Liberian Catalogue (a Latin/English table); pearse05, 06 Jerome's Letters 120 (Snapp 2009) and
-106 (Metlen 1937), the same work as NPNF2 6's Letters; pearse07, 08 the Marcionite and Anti-Marcionite
-prologues; pearse09 the Doctrine of Addai (Phillips 1876). README's *Pearse results* has the details.
+pearse05 Jerome's Letter 120 (Snapp 2009), the same work as NPNF2 6's Letters; pearse07, 08 the Marcionite and Anti-Marcionite
+prologues; pearse09 the Doctrine of Addai (Phillips 1876). Excluded (US copyright): pearse04 the Liberian
+Catalogue (English undated, source not named), pearse06 Jerome's Letter 106 (Metlen 1937). README's *Pearse results* has the details.
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
@@ -46,8 +49,8 @@ Order:
 1. ~~Pilot: Macarius Magnes, *Apocriticus*~~ (done: pearse01).
 2. Canon-relevant, to close gaps the canon workbook reports:
    - ~~Photius, *Bibliotheca* codd. 1–165 (cod. 126), and Harnack on Stephen Gobar (cod. 232)~~ (done: pearse02, 03);
-   - ~~Chronography of 354, part 13 (Liberian Catalogue)~~ (done: pearse04);
-   - Jerome: ~~Letters 106 and 120 (to Hedibia)~~ (done: pearse05, 06); the Biblical Prefaces wait: NPNF2 6 has most
+   - Chronography of 354, part 13 (Liberian Catalogue): excluded, its English is undated (pearse04);
+   - Jerome: ~~Letter 120 (to Hedibia)~~ (done: pearse05); Letter 106 excluded (Metlen 1937, pearse06); the Biblical Prefaces wait: NPNF2 6 has most
      of them and no workbook row cites one;
    - ~~the "Marcionite" and "Anti-Marcionite" prologues~~ (done: pearse07, 08);
    - ~~Doctrine of Addai (Phillips, the full text; ANF 8 has Cureton's shorter one)~~ (done: pearse09);

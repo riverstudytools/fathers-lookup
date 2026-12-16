@@ -545,28 +545,14 @@ test("Pearse: Photius cod. 232 is in the other volume (Harnack's translation)", 
   // Harnack's own discussion is editorial
   assert.ok(!(f.verify('Gobarus is thus independent of Eusebius').matches || []).some((m) => /^Photius/.test(m.citation)));
 });
-test('Pearse: the Liberian Catalogue (a table, no chapters or pages)', () => {
-  const r = f.resolve('Chronographer of 354, Catalogus Liberianus');
-  assert.equal(r.passages[0].citation, 'Chronographer of 354, Liberian Catalogue (tertullian.org 2006:online)');
-  assert.ok(r.notes.some((n) => /Cite the passage by its words/.test(n)));
-  const v = f.verify('his brother Hermes wrote the book, in which are contained the Mandates');
-  assert.equal(v.status, 'exact');
-  assert.match(v.matches[0].context, /in the time of Antoninus Pius/);
-});
-test("Pearse: Jerome's Letters 120 and 106, which NPNF lacks or only summarizes", () => {
+test("Pearse: Jerome's Letter 120, which NPNF lacks", () => {
   const r = f.resolve('Jerome, Letter 120 11');
   assert.equal(r.passages[0].citation, 'Jerome, The Letters of St. Jerome 120.11 (Snapp 2009:online)');
   assert.match(r.passages[0].text, /^What is the meaning of these words of the Apostle Paul/);
-  // NPNF2 6 has only a summary of Letter 106: Metlen's whole text is given instead
-  const s = f.resolve('Jerome, Ep. 106.2');
-  assert.equal(s.passages[0].citation, 'Jerome, The Letters of St. Jerome 106.2 (Metlen 1937:online)');
-  assert.ok(s.notes.some((n) => /NPNF2 6 gives only a summary/.test(n)));
   // the NPNF letters are untouched, and not said to be in the Pearse volumes
   const t = f.resolve('Jerome, Ep. 22.30');
   assert.equal(t.passages[0].citation, 'Jerome, The Letters of St. Jerome 22.30 (NPNF2 6:35–36)');
   assert.ok(!(t.notes || []).some((n) => /Also in/.test(n)));
-  // the Virgil Jerome quotes is his text, not the translator's note
-  assert.equal(f.verify('Monstrum horrendum, ingens').matches[0].kind, 'text');
 });
 test('Pearse: the Marcionite and Anti-Marcionite prologues (short, given whole)', () => {
   const m = f.resolve('Marcionite Prologues');
@@ -590,7 +576,7 @@ test("Pearse: the Doctrine of Addai (Phillips' complete text), and citing a Pear
     assert.match(f.resolve(ref).passages[0].citation, /\(Phillips 1876:43–44\)$/);
   }
   // the label picks the translation; a wrong page is reported
-  assert.match(f.resolve('Jerome, Letter 106.2 (Metlen 1937)').passages[0].citation, /\(Metlen 1937:online\)$/);
+  assert.match(f.resolve('Jerome, Letter 120.11 (Snapp 2009)').passages[0].citation, /\(Snapp 2009:online\)$/);
   const pc = f.resolve('Photius, cod. 126 (Freese 1920:cod. 125)').page_check;
   assert.deepEqual([pc.claimed, pc.agrees], ['Freese 1920:cod. 125', false]);
   assert.match(f.resolve('Freese 1920:126').passages[1].text, /^Read the little book containing Clement/);

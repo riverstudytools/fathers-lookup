@@ -579,6 +579,8 @@ def main():
     if args.fetch:
         fetch(["index.htm"] + cfg["pages"] + ([cfg["notes"]] if cfg.get("notes") else []), args.src)
     out = args.out or os.path.join(HERE, "texts", f"{args.vol}.xml")
+    if cfg.get("excluded"):
+        sys.exit(f"{args.vol} is excluded: {cfg['excluded']}")
     front, work, back_div, counts = convert(args.vol, cfg, args.src)
     comments = (f"Converted from {cfg['url']} by pearse_to_thml.py. Translated by {cfg.get('translator', '?')}: "
                 f"{cfg.get('published', '')}. {cfg.get('licence', '')}")

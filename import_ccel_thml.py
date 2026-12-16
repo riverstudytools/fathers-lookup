@@ -1345,12 +1345,8 @@ def authorship_for(imp, authorship):
     return out
 
 
-def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None, chapter_notes=None):
-    con = sqlite3.connect(db_path)
-    migrate(con)
-    con.executescript(SCHEMA)
-    v = imp.vol_id
-    # replace this volume
+def delete_volume(con, v, rebuild=True):
+    """Remove volume v and everything that belongs to it (write_db rebuilds the search index itself)."""
     old_rows = [r[0] for r in con.execute("SELECT para_rowid FROM paragraphs WHERE vol_id=?", (v,))]
     if old_rows:
         con.execute("INSERT INTO paragraphs_fts(paragraphs_fts) VALUES('rebuild')")
@@ -1364,6 +1360,16 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None,
     con.execute("DELETE FROM paragraphs WHERE vol_id=?", (v,))
     con.execute("DELETE FROM works WHERE vol_id=?", (v,))
     con.execute("DELETE FROM volumes WHERE vol_id=?", (v,))
+    if rebuild:
+        con.execute("INSERT INTO paragraphs_fts(paragraphs_fts) VALUES('rebuild')")
+
+
+def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None, chapter_notes=None):
+    con = sqlite3.connect(db_path)
+    migrate(con)
+    con.executescript(SCHEMA)
+    v = imp.vol_id
+    delete_volume(con, v, rebuild=False)   # replace this volume
 
     con.execute("INSERT INTO volumes (vol_id, series, vol_num, title, ccel_base, label) VALUES (?,?,?,?,?,?)",
                 (v, imp.series, imp.vol_num, title, imp.ccel_base, getattr(imp, "label", None)))
@@ -1549,10 +1555,18 @@ def alias_norm(s):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("xml")
+    ap.add_argument("xml", help="the ThML file; with --remove, the volume id to remove (pearse06)")
     ap.add_argument("--db", default="fathers.sqlite")
     ap.add_argument("--aliases", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "work_aliases.json"))
+    ap.add_argument("--remove", action="store_true", help="remove the volume named instead of importing")
     args = ap.parse_args()
+    if args.remove:
+        con = sqlite3.connect(args.db)
+        n = con.execute("SELECT COUNT(*) FROM volumes WHERE vol_id=?", (args.xml,)).fetchone()[0]
+        delete_volume(con, args.xml)
+        con.commit()
+        print(f"{args.xml}: {'removed' if n else 'not in the database'}")
+        return
 
     parser = etree.XMLParser(resolve_entities=False, no_network=True, huge_tree=True, remove_comments=True)
     root = etree.parse(args.xml, parser).getroot()
