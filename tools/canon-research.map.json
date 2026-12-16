@@ -1,5 +1,5 @@
 {
-  "_comment": "For tools/verify_sources.js and the canon-research workbook: works ANF/NPNF print under another name or inside another work. Key: the workbook's title (standard title, English title or Text column). ref: the database reference. whole: the reference is the whole list, so the row's own section label cannot be followed inside it.",
+  "_comment": "For tools/verify_sources.js and the canon-research workbook: works ANF/NPNF print under another name or inside another work. Key: the workbook's title (standard title, English title or Text column). ref: the database reference. whole: the reference is the whole list, so the row's own section label cannot be followed inside it. refs: the row's reference -> the database reference, where one title holds several works.",
   "Fragmentum Muratorianum": {
     "ref": "Muratorian Fragment",
     "whole": true,
@@ -9,6 +9,12 @@
     "ref": "Council of Carthage (419), Canon 24",
     "whole": true,
     "note": "Hippo 393 c. 36 / Carthage 397 c. 47 survive as c. 24 of the African code re-enacted at Carthage in 419 (NPNF2 14)"
+  },
+  "Adumbrationes (Latin, via Cassiodorus)": {
+    "refs": {"on 1 Peter": "Clement of Alexandria, Adumbrations on 1 Peter", "on Jude": "Clement of Alexandria, Adumbrations on Jude",
+             "on 1 John": "Clement of Alexandria, Adumbrations on 1 John", "on 2 John": "Clement of Alexandria, Adumbrations on 2 John"},
+    "whole": true,
+    "note": "ANF 2 prints the Adumbrations under headings among Clement's Fragments; each epistle's comments are a work of their own"
   },
   "Gospel of Thomas": {
     "absent": true,

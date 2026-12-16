@@ -12,6 +12,10 @@
     "pearse02": {"author": "Photius", "typed": true},
     "pearse03": {"author": "Photius", "typed": true, "_comment": "codex 232 only, in Harnack's translation; the same work as pearse02"},
     "pearse01": {"author": "Macarius Magnes", "typed": true, "_comment": "Pearse volumes: pearse_to_thml.py marks every paragraph text or editorial"},
+    "anf02": { "heading_works": { "_comment": "Clement's Adumbrations (Comments on the Catholic Epistles, from Cassiodorus' Latin) are printed under headings among his Fragments, with no division of their own; the Fragments go on under 'II.—Nicetas'",
+                                  "vi.iv.ix": [["I.—Comments", "Comments on the First Epistle of Peter"], ["II.—Comments on the Epistle of Jude", "Comments on the Epistle of Jude"],
+                                               ["III.—Comments on the First Epistle of John", "Comments on the First Epistle of John"], ["IV.—Comments on the Second Epistle of John", "Comments on the Second Epistle of John"],
+                                               ["II.—Nicetas", "Fragments of Clemens Alexandrinus"]] } },
     "anf03": { "author": "Tertullian", "_comment": "div1s are Parts (Apologetic, Anti-Marcion, Ethical), not authors",
                "work_authors": { "appendix-against-all-heresies": "Pseudo-Tertullian",
                                  "the-passion-of-the-holy-martyrs-perpetua-and-felicitas": "Anonymous" } },
@@ -382,7 +386,11 @@
       "exhortation-to-the-heathen": ["Protr", "Prot", "Protrepticus", "Cohortatio ad Gentes", "Exhortation to the Greeks", "Exhortation to the Heathen", "Exhortation", "Exhort"],
       "the-instructor": ["Paed", "Paedag", "Paedagogus", "Paidagogos", "Instructor", "The Instructor", "Tutor", "Christ the Educator"],
       "the-stromata-or-miscellanies": ["Strom", "Str", "Stromata", "Stromateis", "Miscellanies", "Carpets"],
-      "fragments-of-clemens-alexandrinus": ["Clement Fragments", "Frag Clem", "Fragments", "Frag", "Fragmenta", "Adumbrationes", "Adumbrations", "Adumbr", "Comments on the Catholic Epistles"],
+      "fragments-of-clemens-alexandrinus": ["Clement Fragments", "Frag Clem", "Fragments", "Frag", "Fragmenta"],
+      "comments-on-the-first-epistle-of-peter": ["Adumbrations on 1 Peter", "Adumbr 1 Pet", "Adumbrationes in 1 Petri", "Comments on 1 Peter", "Adumbrations on First Peter"],
+      "comments-on-the-epistle-of-jude": ["Adumbrations on Jude", "Adumbr Jud", "Adumbrationes in Judae", "Comments on Jude"],
+      "comments-on-the-first-epistle-of-john": ["Adumbrations on 1 John", "Adumbr 1 Jn", "Adumbrationes in 1 Joannis", "Comments on 1 John", "Adumbrations on First John"],
+      "comments-on-the-second-epistle-of-john": ["Adumbrations on 2 John", "Adumbr 2 Jn", "Adumbrationes in 2 Joannis", "Comments on 2 John", "Adumbrations on Second John"],
       "who-is-the-rich-man-that-shall-be-saved": ["Quis Div", "Quis Dives", "Quis Dives Salvetur", "QDS", "Q D S", "Rich Man", "Who is the Rich Man", "Salvation of the Rich Man", "The Rich Man's Salvation"]
     },
     "anf03": {

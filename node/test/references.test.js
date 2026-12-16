@@ -654,3 +654,17 @@ test("links from River, which names a division or paragraph but not its page, go
   assert.equal(f.link('anf01', { div_id: 'ix.iv.xii' }), 'https://ccel.org/ccel/schaff/anf01/anf01.ix.iv.xii.html');
   assert.equal(f.linkSite('anf01'), 'CCEL');
 });
+
+test("Clement's Adumbrations: four works under headings inside his Fragments (ANF 2), each cited by its epistle", () => {
+  const j = f.resolve('Clement of Alexandria, Adumbrations on Jude');
+  assert.equal(j.passages[0].citation, 'Clement of Alexandria, Comments on the Epistle of Jude (ANF 2:573)');
+  assert.match(j.passages[0].text, /^Jude, who wrote the Catholic Epistle/);
+  assert.equal(j.passages[0].link, 'https://ccel.org/ccel/schaff/anf02/anf02.vi.iv.ix.html');   // the Fragments' page
+  const two = f.resolve('Clement of Alexandria, Comments on 2 John');
+  assert.equal(two.passages.length, 2);
+  assert.match(two.passages[0].text, /^The second Epistle of John, which is written to Virgins/);
+  assert.equal(f.resolve('Clement of Alexandria, Adumbrations on 1 Peter').passages[0].citation,
+    'Clement of Alexandria, Comments on the First Epistle of Peter (ANF 2:571)');
+  // the rest of the Fragments go on under 'II.—Nicetas'
+  assert.ok(!f.resolve('Clement of Alexandria, Fragments').passages.some((p) => /^Jude, who wrote/.test(p.text || '')));
+});

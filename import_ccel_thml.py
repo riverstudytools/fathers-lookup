@@ -529,6 +529,9 @@ class Importer:
         self.argument_editorial = False  # 'The Argument.' over a homily and what follows it are the editor's
         self.chapter_starts = {}    # paragraph id -> the chapter that starts there, its heading lost (settings)
         self.div_authors = {}       # div_id -> the author of the work that division is (settings: div_authors)
+        # div_id -> [[heading's opening words, work title]]: works printed under headings inside one division, with no
+        # division of their own (Clement's Adumbrations among his Fragments, ANF 2); they keep the division's page
+        self.heading_works = {}
         self.book_types = set(TYPED_BOOK_TYPES)        # settings: book_types, chapter_types
         self.chapter_types = set(TYPED_CHAPTER_TYPES)
         self._contents = {}
@@ -817,6 +820,18 @@ class Importer:
             # a chapter heading counts only inside a division that is not itself a chapter
             # (a 'Chapter IV.—…' division repeats its own title as a heading)
             div = self.cur_div()
+            for opening, wtitle in (self.heading_works.get(div["div_id"], []) if div else []):
+                if clean_ws("".join(el.itertext())).startswith(opening) and div.get("_work"):
+                    old = div["_work"]
+                    old["last_page"] = self.page
+                    slug = slugify(wtitle)
+                    div["work_slug"] = slug
+                    div["_work"] = self.works.setdefault(slug, {
+                        "slug": slug, "title": wtitle, "author": old["author"], "editorial": False,
+                        "first_page": self.page, "last_page": self.page,
+                    })
+                    self.section = None
+                    break
             m = INLINE_CHAPTER_RE.match(clean_ws("".join(el.itertext())))
             if m and div and not CHAPTER_RE.match(div["title"]):
                 self.inline_chapter = roman_to_int(m.group(1))
@@ -1660,6 +1675,7 @@ def main():
     imp.argument_editorial = bool(volume.get("argument_editorial"))
     imp.chapter_starts = {k: v for k, v in volume.get("chapter_starts", {}).items() if not k.startswith("_")}
     imp.div_authors = {k: v for k, v in volume.get("div_authors", {}).items() if not k.startswith("_")}
+    imp.heading_works = {k: v for k, v in volume.get("heading_works", {}).items() if not k.startswith("_")}
     if "book_types" in volume:
         imp.book_types = set(volume["book_types"])
     if "chapter_types" in volume:

@@ -16,7 +16,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 342 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 343 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
@@ -220,6 +220,7 @@ Hermas, Tatian, Theophilus, Athenagoras, Clement of Alexandria: 13 works, 3,332 
   - *Who is the Rich Man*: chapters given only as the paragraph's opening numeral (`XLII. And that…`);
   - the subject indexes and CCEL's generated indexes are skipped (their page breaks are kept);
   - *Fragments of Clemens Alexandrinus*, printed under the *Stromata*, is its own work.
+  - Clement's *Adumbrations* (Comments on 1 Peter, Jude, 1 John and 2 John), printed under headings among his *Fragments* with no division of their own, are four works of their own (`heading_works` in `work_aliases.json`): `Clement of Alexandria, Adumbrations on Jude`. They keep the *Fragments*' page at CCEL.
 - Unnumbered in ANF, so reachable by page (`ANF 2:575`) or search but not by a chapter citation: Tatian's *Fragments* and Clement's *Fragments*.
 - Titles two authors share need the author: `De Res. 3` is refused; `Justin, De Res. 3` and `Athenagoras, De Res. 3` resolve.
 

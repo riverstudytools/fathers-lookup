@@ -27,6 +27,7 @@
 // the reference that finds it in the database, for works ANF/NPNF print under another name or inside another
 // work: {"Fragmentum Muratorianum": {"ref": "Caius, Fragments 3", "whole": true, "note": "..."}}. The mapped
 // reference replaces the row's own, which cannot be followed inside it (the fragment's line numbers, say);
+// refs: {row reference: database reference}, where one title holds several works.
 // whole: the mapped passage is the whole list, so report WORK_ONLY. {"absent": true, "note": "..."} marks a title
 // the database would wrongly match (ANF's "Gospel of Thomas" is the Infancy Gospel).
 'use strict';
@@ -257,9 +258,11 @@ function checkRow(row) {
   if (mapped) {
     const m = typeof mapped === 'string' ? { ref: mapped } : mapped;
     if (m.note) notes.push(m.note);
-    const l = tryRefs([m.ref]);
-    if (l.ok) { found.push({ part: m.ref, ...l }); wholeWork = !!m.whole; }
-    else misses.push({ part: m.ref, ...l });
+    // refs: the row's own reference -> the database reference ('on Jude' in the Adumbrations is its own work)
+    const ref = (m.refs && m.refs[refText]) || m.ref;
+    const l = tryRefs([ref]);
+    if (l.ok) { found.push({ part: ref, ...l }); wholeWork = !!m.whole; }
+    else misses.push({ part: ref, ...l });
   } else {
     const parts = refText ? splitRefs(refText) : [];
     for (const part of parts) {
