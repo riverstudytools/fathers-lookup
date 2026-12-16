@@ -895,6 +895,7 @@ class Importer:
             for x in self.div_stack:   # a collection of works by another hand ('Treatises Attributed to Cyprian')
                 a = self.collections.get(x["div_id"])
                 author = (x["title"] if a == "=title" else a) or author   # '=title': the division is an author
+            author = self.div_authors.get(div_id) or author   # one work of a collection by another hand (Muratorian)
             wtitle = self.work_titles.get(div_id) or work_title_from_div2(title)
             slug = slugify(wtitle)
             if author and slug in self.works and self.works[slug]["author"] != pretty_author(author):

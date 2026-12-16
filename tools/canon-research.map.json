@@ -1,9 +1,9 @@
 {
   "_comment": "For tools/verify_sources.js and the canon-research workbook: works ANF/NPNF print under another name or inside another work. Key: the workbook's title (standard title, English title or Text column). ref: the database reference. whole: the reference is the whole list, so the row's own section label cannot be followed inside it.",
   "Fragmentum Muratorianum": {
-    "ref": "Caius, Fragments 3",
+    "ref": "Muratorian Fragment",
     "whole": true,
-    "note": "ANF 5 prints the Muratorian Fragment as the third of the Fragments of Caius ('Canon Muratorianus'), in its own paragraph numbering, not by lines"
+    "note": "ANF 5 prints the Muratorian Fragment among the Fragments of Caius ('Canon Muratorianus'), in its own paragraph numbering (1-4), not by lines"
   },
   "Breviarium Hipponense c. 36; Carthage 397 c. 47": {
     "ref": "Council of Carthage (419), Canon 24",

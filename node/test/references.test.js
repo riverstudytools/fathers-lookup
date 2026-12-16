@@ -172,7 +172,7 @@ const CASES = [
   ['Ps.-Cypr. De Spectaculis 1', { slug: 'on-the-public-shows', loc: '1' }],
   ['De Spectaculis 1', { error: /more than one work/ }], // Tertullian's or pseudo-Cyprian's
   ['Ps.-Hipp. De Consummatione Mundi 2', { slug: 'a-discourse-by-the-most-blessed-hippolytus-bishop-and-martyr-on-the-end-of-the-world-and-on-antichrist-and-on-the-second-coming-of-our-lord-jesus-christ', loc: '2' }],
-  ['Caius 2', { slug: 'fragments-of-caius', loc: '2' }],
+  ['Caius 2', { slug: 'from-a-dialogue-or-disputation-against-proclus', loc: '2' }],
 
   // ANF 6. Minor writers as authors, 'Argument I.' / 'Topic I.' / 'Canon I.' heads, the Banquet's discourses as books
   ['Greg. Thaum. Paneg. 6', { slug: 'the-oration-and-panegyric-addressed-to-origen', loc: '6' }],
@@ -580,4 +580,13 @@ test("Pearse: the Doctrine of Addai (Phillips' complete text), and citing a Pear
   const pc = f.resolve('Photius, cod. 126 (Freese 1920:cod. 125)').page_check;
   assert.deepEqual([pc.claimed, pc.agrees], ['Freese 1920:cod. 125', false]);
   assert.match(f.resolve('Freese 1920:126').passages[1].text, /^Read the little book containing Clement/);
+});
+test('the Muratorian Fragment is its own work, not the third of the Fragments of Caius', () => {
+  // ANF 5 prints three groups of fragments under Caius, each numbered from I; the Muratorian Fragment is the third
+  const r = f.resolve('Muratorian Fragment');
+  assert.equal(r.passages[0].citation.replace(/ \d+ \(.*/, ''), 'Anonymous, Muratorian Fragment');   // short: given whole
+  assert.ok(r.passages.some((p) => /Acts of all the Apostles/.test(p.text)));
+  assert.ok(r.passages.every((p) => p.link === 'https://ccel.org/ccel/schaff/anf05/anf05.v.iii.iii.html'));
+  assert.match(f.resolve('Canon Muratorianus 3').passages[0].text, /^3\. As to the epistles of Paul/);
+  assert.match(f.resolve('Caius, Fragments of Caius 3').passages[0].citation, /Against Proclus 3/);
 });

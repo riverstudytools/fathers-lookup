@@ -97,6 +97,7 @@ const CANON = {
 const canon = (w) => CANON[w] || w;
 
 const WHOLE_WORK_MAX = 120;
+const SHORT_NUMBERED_MAX = 8;   // paragraphs: a numbered work this short (the Muratorian Fragment, 5) is given whole when cited by title alone
 // other numberings of a work's chapters (chapter_numbers.scheme), as notes name them
 const NUMBERINGS = {
   ben: { name: 'Benedictine', unit: 'Sermon', cited: 'Serm.', edNote: '' },
@@ -651,6 +652,16 @@ class Fathers {
       const { n, numbered } = this.q(`SELECT COUNT(*) AS n, COUNT(COALESCE(chapter, section)) AS numbered FROM {p}paragraphs
                                      WHERE work_id=? AND kind='text'`).get(w.work_id);
       const label = `${w.author}, ${w.title}`;
+      // a short numbered work comes back whole too (the Muratorian Fragment: four paragraphs)
+      const shortNumbered = numbered && !hasBooks && n > 0 && n <= SHORT_NUMBERED_MAX;
+      if (shortNumbered) {
+        const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
+        const res = this.pack(w.vol_id, rows, label, opts);
+        res.work = { author: w.author, title: w.title, slug: w.slug };
+        const max = this.q(`SELECT MAX(${sectionsOnly ? 'section' : 'chapter'}) AS m FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).m;
+        res.notes = (res.notes || []).concat([`${w.title} is short: the whole work is given (${max} ${sectionsOnly ? 'sections' : 'chapters'}).`]);
+        return res;
+      }
       if (!numbered && n > 0 && n <= WHOLE_WORK_MAX) {
         const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
         const res = this.pack(w.vol_id, rows, label, opts);
