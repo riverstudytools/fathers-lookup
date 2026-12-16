@@ -175,7 +175,7 @@ test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   // A whole book is its contents; a volume and the volume list too.
   assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
   assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
-  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 45);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14, Pearse 1–3, 5, 7–10
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 47);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14, Pearse 1–3, 5, 7–12
   // A Pearse volume: named by its work, linked to tertullian.org
   const mac = ops.document({ ref: 'pearse01' });
   assert.equal(mac.title, 'Macarius Magnes, Apocriticus');

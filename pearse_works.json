@@ -1,5 +1,5 @@
 {
-  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1).",
+  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), chapter_heading_text (true: that paragraph is the chapter's text, not its heading), chapter_starts (chapter -> the words inside a paragraph where a chapter starts that the transcription ran on into the one before), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1).",
   "pearse01": {
     "pages": ["macarius_apocriticus.htm"],
     "notes": "macarius_apocriticus_fn.htm",
@@ -294,5 +294,48 @@
       },
       "end_startswith": "END OF THE",
       "work_note": "Jerome's prefaces to the books of his Latin Bible, in Kevin Edgecomb's translation (2006). Each is a work of its own, unnumbered and short: cite it by its title (Jerome, Prologus Galeatus). NPNF2 6 translates most of them as well; the Preface to the Gospels (to Damasus) and the Prologue to Paul's Letters are not there."
+  },
+  "pearse11": {
+      "pages": [
+          "irenaeus_02_proof.htm"
+      ],
+      "notes": "irenaeus_02_proof.htm",
+      "url": "https://www.tertullian.org/fathers/irenaeus_02_proof.htm",
+      "author": "Irenæus",
+      "title": "The Demonstration of the Apostolic Preaching",
+      "label": "Robinson 1920",
+      "translator": "J. Armitage Robinson",
+      "published": "London: SPCK, and New York: Macmillan, 1920 (Translations of Christian Literature, Series IV), pp. 69-151",
+      "licence": "Published 1920: in the public domain in the US.",
+      "text_block": {
+          "starts": "THE DEMONSTRATION OF THE APOSTOLIC PREACHING",
+          "heading": true
+      },
+      "chapter_heading": "^(\\d{1,3})\\.\\s",
+    "chapter_heading_text": true,
+    "chapter_starts": {"25": "25. And when famine had come"},
+      "first_page": "69",
+      "end_startswith": "[Selected footnotes moved to the end",
+      "work_note": "Irenaeus' Demonstration (Epideixis), known only in Armenian (found 1904), in J. Armitage Robinson's translation (1920), cited by its 100 chapters: Irenaeus, Epid. 43. The translator's long introduction is not included; Pearse selected and renumbered the footnotes."
+  },
+  "pearse12": {
+      "pages": [
+          "origen_philocalia_02_text.htm"
+      ],
+      "notes": "origen_philocalia_02_text_fn.htm",
+      "url": "https://www.tertullian.org/fathers/origen_philocalia_02_text.htm",
+      "author": "Origen",
+      "title": "Philocalia",
+      "label": "Lewis 1911",
+      "translator": "George Lewis",
+      "published": "Edinburgh: T. & T. Clark, 1911",
+      "licence": "Published 1911: in the public domain in the US.",
+      "text": "C1",
+      "chapter_anchor": "^C(\\d+)$",
+      "numbered_sections": true,
+      "first_page": "1",
+      "editorial_openings": ["The following analysis of Origen's scheme", "Interpretation |"],
+      "end_startswith": "This text was transcribed by Roger Pearse",
+      "work_note": "The Philocalia, an anthology of Origen compiled by Basil and Gregory Nazianzen, in George Lewis's translation (1911): 27 chapters, cited by chapter and section (Philocalia 5.3). Chapters 1-15 are on Scripture: its inspiration, its interpretation, and the books of the canon (ch. 5 gives Origen's remarks on the Gospels and on Paul from the Commentary on John and Commentary on Matthew)."
   }
 }

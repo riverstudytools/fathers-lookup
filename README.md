@@ -16,7 +16,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 339 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 340 tests). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
@@ -43,7 +43,7 @@ To build it yourself from a fresh clone:
 for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf1$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf2$v.xml --db fathers.sqlite; done
-for v in pearse01 pearse02 pearse03 pearse05 pearse07 pearse08 pearse09 pearse10; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in pearse01 pearse02 pearse03 pearse05 pearse07 pearse08 pearse09 pearse10 pearse11 pearse12; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -383,6 +383,10 @@ Letter 120 is the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jero
 - **pearse09, the Doctrine of Addai**, complete, in George Phillips' translation (1876), with his notes; ANF 8's *Teaching of Addaeus* is Cureton's shorter text of the same work, so both answer `Doctrina Addai`. It is unnumbered: cite Phillips' page. Addai's last charge on the books to be read in church (the Law, the Prophets, the Gospel, the Epistles of Paul, the Acts) is `Doctrine of Addai (Phillips 1876:44)`.
 
 - **pearse10, Jerome's Biblical Prefaces**, in Kevin Edgecomb's translation (2006; the Preface to the Gospels 1999), which he released into the public domain. Each preface is a work of its own on its own page, linked there and cited by title: `Prologus Galeatus` (Jerome's account of the Hebrew canon), `Jerome, Praef. in Evangelia` (to Damasus; not in NPNF), `Jerome, Prologue to Daniel`. The prologue to Paul's letters is marked disputed. Edgecomb's own notes on the additions to Esther, and the other translators' pages for Ezra and Judith, are not imported.
+- **pearse11, Irenæus' Demonstration of the Apostolic Preaching**, J. Armitage Robinson's translation (1920), in its 100 chapters, under ANF's Irenæus: `Irenaeus, Epid. 43`, `Irenaeus, Proof of the Apostolic Preaching 99`. Robinson's introduction is left out (Pearse omits it).
+- **pearse12, Origen's Philocalia**, George Lewis's translation (1911), by chapter and section: `Origen, Philocalia 5.3`.
+
+Origen's *On Prayer* (William A. Curtis) is left out: its date is unknown.
 
 A Pearse volume can be cited by its label, as an NPNF volume is by series and number: `Phillips 1876:44`, `Freese 1920:126` (codex 126), or after the work to pick that translation and check the page, `Jerome, Letter 120.11 (Snapp 2009)`, `Photius, cod. 126 (Freese 1920:cod. 126)`.
 

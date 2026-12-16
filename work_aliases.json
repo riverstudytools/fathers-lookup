@@ -1,6 +1,8 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "pearse11": {"author": "Irenæus", "typed": true},
+    "pearse12": {"author": "Origen", "typed": true},
     "pearse10": {"author": "Jerome", "typed": true, "_comment": "Jerome's Vulgate prefaces, one work to a page"},
     "pearse09": {"author": "Anonymous", "typed": true, "_comment": "Phillips' complete text; the same work as ANF 8's Teaching of Addaeus (Cureton)"},
     "pearse07": {"author": "Anonymous", "typed": true},
@@ -300,6 +302,12 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "pearse11": {
+      "the-demonstration-of-the-apostolic-preaching": ["Demonstration of the Apostolic Preaching", "Proof of the Apostolic Preaching", "Demonstration", "Epideixis", "Epid", "Dem", "Dem Apost", "Demonstratio praedicationis apostolicae", "Apostolic Preaching", "Proof"]
+    },
+    "pearse12": {
+      "philocalia": ["Philocalia", "Philoc", "Philocalia of Origen", "Philokalia"]
+    },
     "pearse10": {
       "prologue-to-genesis": ["Preface to Genesis", "Prologue to the Pentateuch", "Preface to the Pentateuch", "Praef in Pentateuchum", "Prol Gen", "Desiderii mei"],
       "prologue-to-joshua": ["Preface to Joshua", "Praef in Iosue", "Prol Jos"],

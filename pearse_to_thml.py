@@ -485,7 +485,10 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 if not (target.typ == "Chapter" and target.n == c):
                     in_bracket = False
                     target = new_chapter(book or work, c, "")
-                    heading_anchor = f"heading:{c}"
+                    if not cfg.get("chapter_heading_text"):
+                        heading_anchor = f"heading:{c}"   # else the paragraph is the chapter's text: '43. And that ...'
+                    elif not target.title:
+                        target.title = f"Chapter {c}"
             is_heading = x.tag in HEADINGS
             if is_heading and book is not None and target in (book,) + tuple(i for i in book.items if isinstance(i, Div)):
                 continue   # 'BOOK II': the division's title
@@ -542,6 +545,16 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     "".join(b.itertext()) for b in x.iter("b", "strong") if b.getparent().tag not in ("b", "strong")
             ).split() == plain.split():
                 kind_ = "editorial"   # '<p><b><u>To the Galatians</u></b></p>': a heading
+            for cn, opening in cfg.get("chapter_starts", {}).items():
+                # a chapter whose number the transcription lost: it starts at these words, inside a paragraph
+                words = opening.split()
+                if kind_ == "text" and opening in " ".join(plain.split()) and (mk := re.search(
+                        r"(?:\s|<[^>]+>)+".join(re.escape(escape(w)) for w in words), thml)):
+                    if thml[:mk.start()].strip():
+                        put(target, thml[:mk.start()].rstrip(), kind_)
+                    target = new_chapter(book or work, num(cn), f"Chapter {cn}")
+                    thml = thml[mk.start():]
+                    break
             put(target, thml, kind_)
 
     (back_div if back_div and back_div.items else work).items.extend(pending_pb)

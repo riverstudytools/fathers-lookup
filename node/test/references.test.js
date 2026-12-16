@@ -614,3 +614,14 @@ test("Pearse: Jerome's Biblical Prefaces, each a work of its own on its own page
   assert.match(f.resolve('Edgecomb 2006:kings').passages[0].citation, /Prologus Galeatus/);   // a label in any case
   assert.equal(f.verify('twenty-two books in the Old').matches[0].citation, 'Jerome, Prologue to Kings (Prologus Galeatus) (Edgecomb 2006:Kings)');
 });
+test("Pearse: Irenaeus' Demonstration (Robinson 1920) and Origen's Philocalia (Lewis 1911)", () => {
+  // the Demonstration goes under ANF's Irenæus; chapter 25 runs on into 24 in the transcription and is split off
+  assert.equal(f.resolve('Irenaeus, Epid. 25').passages[0].citation, 'Irenæus, The Demonstration of the Apostolic Preaching 25 (Robinson 1920:92–93)');
+  assert.match(f.resolve('Irenaeus, Epid. 25').passages[0].text, /^25\. And when famine/);
+  assert.equal(f.resolve('Irenaeus, Proof of the Apostolic Preaching 100').passages.length, 1);
+  assert.equal(f.resolve('Irenaeus, Haer. 3.11.8').passages[0].citation, 'Irenæus, Against Heresies 3.11.8 (ANF 1:428–429)');
+  const p = f.resolve('Origen, Philocalia 5.3').passages[0];
+  assert.equal(p.citation, 'Origen, Philocalia 5.3 (Lewis 1911:37–38)');
+  assert.equal(p.link, 'https://www.tertullian.org/fathers/origen_philocalia_02_text.htm#p37');
+  assert.match(f.resolve('Origen, Philoc. 1.1').passages[0].text, /^1\. Inasmuch as/);   // the translator's diagram before it is editorial
+});
