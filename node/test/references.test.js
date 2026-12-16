@@ -642,3 +642,15 @@ test('Archive: the lists of apocryphal books in M. R. James (1924), linked to th
   assert.equal(f.verify('Gospel under the name of Thomas which the Manichaeans use').matches[0].citation,
     'Gelasius, Decretum Gelasianum 5 (James 1924:22)');
 });
+
+test("links from River, which names a division or paragraph but not its page, go to that page on the volume's own site", () => {
+  const vol = (series, n) => f.q('SELECT vol_id FROM {p}volumes WHERE series=? AND vol_num=?').get(series, n).vol_id;
+  assert.equal(f.link('archive01', { div_id: 'w1.c5' }), 'https://archive.org/details/apocryphalnewtes0000mont/page/22/mode/1up');
+  assert.equal(f.linkSite('archive01'), 'archive.org');
+  // a division's first_page is the page before where Pearse's codex mark follows the heading: use its first paragraph's
+  assert.equal(f.link(vol('Pearse', 2), { div_id: 'ii.c126' }), 'https://www.tertullian.org/fathers/photius_03bibliotheca.htm#126');
+  assert.equal(f.link(vol('Pearse', 11), { div_id: 'ii.c25' }), 'https://www.tertullian.org/fathers/irenaeus_02_proof.htm#p92');
+  assert.equal(f.linkSite(vol('Pearse', 11)), 'tertullian.org');
+  assert.equal(f.link('anf01', { div_id: 'ix.iv.xii' }), 'https://ccel.org/ccel/schaff/anf01/anf01.ix.iv.xii.html');
+  assert.equal(f.linkSite('anf01'), 'CCEL');
+});

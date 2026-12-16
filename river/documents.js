@@ -412,7 +412,7 @@ class FatherDocuments {
       focus: [],
       blocks,
       up, prev, next,
-      links: [{ label: 'Read at CCEL', url: this.f.link(vol, { div_id: d1.div_id, para_id: sel[0].para_id }) }],
+      links: [{ label: `Read at ${this.f.linkSite(vol)}`, url: this.f.link(vol, { div_id: d1.div_id, para_id: sel[0].para_id }) }],
     };
     this.addNotices(out, w, text);
     const scan = pages[0] ? this.f.scanUrl(vol, pages[0]) : null;
@@ -622,7 +622,7 @@ class FatherDocuments {
       up: parent ? this.link(vol, parent) : { ref: vol, title: `${this.volTitle(vol)} contents` },
       prev: prev ? this.link(vol, prev) : null,
       next: next ? this.link(vol, next) : null,
-      links: [{ label: 'Read at CCEL', url: this.f.link(vol, { div_id: divId }) }],
+      links: [{ label: `Read at ${this.f.linkSite(vol)}`, url: this.f.link(vol, { div_id: divId }) }],
     };
     this.addNotices(out, w, rows);
     const scan = d.first_page ? this.f.scanUrl(vol, d.first_page) : null;

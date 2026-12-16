@@ -243,10 +243,27 @@ class Fathers {
     const target = own || this.target;
     const tpl = f.note_id ? target.citation : target.passage;
     if (tpl.includes('{page_anchor}')) {
+      if (!f.page && f.para_id) {   // River names the paragraph, not its page
+        f.page = (this.q('SELECT page_start FROM {p}paragraphs WHERE vol_id=? AND para_id=?').get(vol, f.para_id) || {}).page_start || '';
+      }
+      if (!f.page && f.div_id) {
+        // the page its first paragraph is on: a division's own first_page is the page before, where the page mark
+        // follows the heading (Photius' 'cod. 126')
+        const r = this.q("SELECT page_start FROM {p}paragraphs WHERE vol_id=? AND (div_id=? OR div_id LIKE ?) AND kind IN ('text', 'editorial') AND page_start IS NOT NULL ORDER BY ord LIMIT 1")
+          .get(vol, f.div_id, `${f.div_id}.%`)
+          || this.q('SELECT first_page AS page_start FROM {p}divisions WHERE vol_id=? AND div_id=?').get(vol, f.div_id) || {};
+        f.page = r.page_start || '';
+      }
       f.page_anchor = ((f.page && this.pageOrd(vol, f.page)) || {}).anchor_id || '';
       if (/^https?:/.test(f.page_anchor)) return f.page_anchor;   // a work on a page of its own (Jerome's prefaces)
     }
     return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k]))).replace(/#$/, '');
+  }
+
+  /** Where link() goes, for a link's label: 'CCEL', 'tertullian.org', 'archive.org'. */
+  linkSite(vol) {
+    const s = this.volume(vol).series;
+    return s === 'Pearse' ? 'tertullian.org' : s === 'Archive' ? 'archive.org' : 'CCEL';
   }
 
   volLabel(vol) {
