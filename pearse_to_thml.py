@@ -332,7 +332,7 @@ class Div:
         return f"<div{self.level}{attrs}>\n{inner}\n</div{self.level}>"
 
 
-def convert(vol, cfg, src):
+def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     counts = {"pb": 0, "note": 0, "note_missing": 0, "text": 0, "editorial": 0, "books": 0, "chapters": 0}
     notes = read_notes(os.path.join(src, cfg["notes"]), counts) if cfg.get("notes") else {}
     same_page = cfg.get("notes") in cfg["pages"]
@@ -351,9 +351,9 @@ def convert(vol, cfg, src):
     splits = cfg.get("heading_splits", {})
     book_chapters = {int(k): v for k, v in cfg.get("book_chapters", {}).items()}
 
-    front = Div("i", 1, "Introduction", editorial=True)
-    work = Div("ii", 1, cfg["title"])
-    back_div = Div("iii", 1, back["title"], editorial=True) if back else None
+    front = Div(ids[0], 1, "Introduction", editorial=True)
+    work = Div(ids[1], 1, cfg["title"])
+    back_div = Div(ids[2], 1, back["title"], editorial=True) if back else None
     state = "pre" if cfg.get("front") or cfg.get("front_starts") or cfg.get("text") or text_block else "text"
     note_missing = []
     # 'QUESTION #11': a numbered section of the chapter, cited as chapter.section (Jerome, Letter 120.11)
@@ -375,6 +375,8 @@ def convert(vol, cfg, src):
     target = None          # the division paragraphs go into
     book = None
     pending_pb = []        # page breaks between paragraphs
+    if cfg.get("_start_pb"):
+        pending_pb.append(cfg["_start_pb"])   # page_works: the work's own page, cited by its label
     if cfg.get("first_page"):
         pending_pb.append(f'<pb n={quoteattr(cfg["first_page"])}/>')   # the page before the first marker
     in_bracket = False     # inside a [ … ] run (a bracketed summary)
@@ -581,7 +583,28 @@ def main():
     out = args.out or os.path.join(HERE, "texts", f"{args.vol}.xml")
     if cfg.get("excluded"):
         sys.exit(f"{args.vol} is excluded: {cfg['excluded']}")
+    if cfg.get("page_works"):
+        # a volume of short works, one to a page (Jerome's prefaces): each is a work of its own, cited by its
+        # label and linked to its own page
+        base = cfg["url"].rsplit("/", 1)[0] + "/"
+        parts, counts = [], {}
+        for i, pw in enumerate(cfg["page_works"], 1):
+            sub = {**cfg, **{k: v for k, v in pw.items() if k not in ("page", "label")}, "pages": [pw["page"]]}
+            sub.pop("page_works")
+            sub["_start_pb"] = f'<pb n={quoteattr(pw["label"])} link={quoteattr(base + pw["page"])}/>'
+            f_, w_, b_, c_ = convert(args.vol, sub, args.src, ids=(f"f{i:02d}", f"w{i:02d}", f"b{i:02d}"))
+            parts += [d.xml() for d in (f_, w_, b_) if d is not None and d.items]
+            for k, v in c_.items():
+                counts[k] = counts.get(k, 0) + v
+            counts["pb"] = counts.get("pb", 0) + 1
+        write(args, cfg, parts, counts, out)
+        return
     front, work, back_div, counts = convert(args.vol, cfg, args.src)
+    parts = [d.xml() for d in (front, work, back_div) if d is not None and d.items]
+    write(args, cfg, parts, counts, out)
+
+
+def write(args, cfg, parts, counts, out):
     comments = (f"Converted from {cfg['url']} by pearse_to_thml.py. Translated by {cfg.get('translator', '?')}: "
                 f"{cfg.get('published', '')}. {cfg.get('licence', '')}")
     head = (f"<ThML.head><electronicEdInfo><authorID>pearse</authorID><bookID>{escape(args.vol)}</bookID>"
@@ -589,7 +612,6 @@ def main():
             f"<DC.Identifier>{escape(cfg['url'])}</DC.Identifier></DC>"
             f"<shortTitle>{escape(cfg.get('label', args.vol))}</shortTitle>"
             f"<comments>{escape(comments)}</comments></electronicEdInfo></ThML.head>")
-    parts = [d.xml() for d in (front, work, back_div) if d is not None and d.items]
     xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<ThML>\n{head}\n<ThML.body>\n' + "\n".join(parts) + "\n</ThML.body>\n</ThML>\n"
     etree.fromstring(xml.encode("utf-8"), etree.XMLParser(huge_tree=True))   # it must parse
     with open(out, "w", encoding="utf-8") as f:

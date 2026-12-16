@@ -162,6 +162,8 @@ class Fathers:
         if "{page_anchor}" in tpl:
             a = self.con.execute("SELECT anchor_id FROM pages WHERE vol_id=? AND page=?", (vol, fields["page"])).fetchone()
             fields["page_anchor"] = (a[0] if a else None) or ""
+            if fields["page_anchor"].startswith("http"):
+                return fields["page_anchor"]   # a work on a page of its own
         return tpl.format(**fields).rstrip("#")
 
     def vol_label(self, vol):

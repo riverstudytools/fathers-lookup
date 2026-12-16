@@ -1,6 +1,7 @@
 {
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
+    "pearse10": {"author": "Jerome", "typed": true, "_comment": "Jerome's Vulgate prefaces, one work to a page"},
     "pearse09": {"author": "Anonymous", "typed": true, "_comment": "Phillips' complete text; the same work as ANF 8's Teaching of Addaeus (Cureton)"},
     "pearse07": {"author": "Anonymous", "typed": true},
     "pearse08": {"author": "Anonymous", "typed": true},
@@ -299,6 +300,27 @@
     "Gennadius of Constantinople": {"aliases": ["Gennadius I", "Gennadius of CP"]}
   },
   "works": {
+    "pearse10": {
+      "prologue-to-genesis": ["Preface to Genesis", "Prologue to the Pentateuch", "Preface to the Pentateuch", "Praef in Pentateuchum", "Prol Gen", "Desiderii mei"],
+      "prologue-to-joshua": ["Preface to Joshua", "Praef in Iosue", "Prol Jos"],
+      "prologue-to-kings-prologus-galeatus": ["Prologus Galeatus", "Helmeted Prologue", "Helmeted Preface", "Prologue to Kings", "Preface to Kings", "Preface to Samuel and Kings", "Praef in libros Samuel et Malachim", "Prol Gal"],
+      "prologue-to-chronicles": ["Preface to Chronicles", "Prologue to Paralipomenon", "Praef in Paralipomenon"],
+      "prologue-to-ezra": ["Preface to Ezra", "Praef in Ezram"],
+      "prologue-to-tobit": ["Preface to Tobit", "Praef in Tobiam", "Prologue to Tobias"],
+      "prologue-to-judith": ["Preface to Judith", "Praef in Iudith"],
+      "prologue-to-esther": ["Preface to Esther", "Praef in Esther"],
+      "prologue-to-job": ["Preface to Job", "Praef in Iob"],
+      "prologue-to-the-psalms-from-the-septuagint": ["Preface to the Gallican Psalter", "Praef in Psalterium Gallicanum", "Preface to the Psalms LXX"],
+      "prologue-to-the-psalms-from-the-hebrew": ["Preface to the Psalter from the Hebrew", "Praef in Psalterium iuxta Hebraeos", "Preface to the Psalms Hebrew", "Prologue to the Psalms"],
+      "prologue-to-the-books-of-solomon": ["Preface to the Books of Solomon", "Praef in libros Salomonis", "Prologue to Proverbs"],
+      "prologue-to-isaiah": ["Preface to Isaiah", "Praef in Isaiam"],
+      "prologue-to-jeremiah": ["Preface to Jeremiah", "Praef in Hieremiam"],
+      "prologue-to-ezekiel": ["Preface to Ezekiel", "Praef in Hiezechiel"],
+      "prologue-to-daniel": ["Preface to Daniel", "Praef in Danihel"],
+      "prologue-to-the-twelve-prophets": ["Preface to the Twelve Prophets", "Preface to the Minor Prophets", "Praef in duodecim prophetas"],
+      "preface-to-the-gospels": ["Prologue to the Gospels", "Preface to the Four Gospels", "Praef in Evangelia", "Novum opus", "Letter to Damasus on the Gospels", "Ad Damasum"],
+      "prologue-to-the-letters-of-paul": ["Preface to the Letters of Paul", "Prologue to the Pauline Epistles", "Primum quaeritur", "Vulgate Prologue to Paul", "Prologue to Paul", "Preface to Paul"]
+    },
     "pearse09": {"the-teaching-of-addaeus-the-apostle": ["Doctrine of Addai", "Teaching of Addaeus", "Doct Add", "Doctrina Addai", "Teaching of Addai", "Doctrine of Addaeus"]},
     "pearse07": {"marcionite-prologues": ["Marcionite Prologues", "Marcionite Prologue", "Marcionite Prologues to Paul", "Marcionite Prologues to the Pauline Epistles", "Prologues to the Pauline Epistles", "Argumenta Marcionitica"]},
     "pearse08": {"anti-marcionite-prologues": ["Anti-Marcionite Prologues", "Anti-Marcionite Prologue", "Antimarcionite Prologues", "Anti-Marcionite Gospel Prologues", "Anti-Marcionite Prologues to the Gospels", "Old Gospel Prologues", "Monarchian Prologues (anti-Marcionite)"]},
@@ -905,6 +927,7 @@
   },
   "authorship": {
     "_comment": "per volume, work slug -> [status, note]. Status: spurious (not by the named author), pseudepigraphal (written in another's name), misattributed (wrong author), disputed (debated), anonymous, mixed (genuine and spurious parts), revised. Works under a Pseudo- author get a default note.",
+    "pearse10": {"prologue-to-the-letters-of-paul": ["disputed", "The Vulgate prologue to Paul's letters (Primum quaeritur) is printed with Jerome's prefaces but is probably not his: Pelagius and an unknown author have been proposed."]},
     "anf01": {
       "epistle-to-the-ephesians-shorter-and-longer-versions": ["mixed", "The longer recension printed here (paragraphs tagged 'longer') is a 4th-century expansion, not by Ignatius (Pseudo-Ignatius). The middle (shorter) recension is the one generally accepted as his."],
       "epistle-to-the-magnesians-shorter-and-longer-versions": ["mixed", "The longer recension printed here (paragraphs tagged 'longer') is a 4th-century expansion, not by Ignatius (Pseudo-Ignatius). The middle (shorter) recension is the one generally accepted as his."],
@@ -1088,6 +1111,7 @@
   },
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
+    "pearse10": {"prologue-to-kings-prologus-galeatus": "The 'helmeted' prologue: Jerome's account of the Hebrew canon (22 books, in three orders) and of the books outside it. Jerome's prefaces to the books of his Latin Bible, in Kevin Edgecomb's translation (2006). Each is a work of its own, unnumbered and short: cite it by its title (Jerome, Prologus Galeatus). NPNF2 6 translates most of them as well; the Preface to the Gospels (to Damasus) and the Prologue to Paul's Letters are not there.", "preface-to-the-gospels": "Jerome's letter to Pope Damasus presenting his revised Gospels (383), in Kevin Edgecomb's translation (1999). Not in NPNF."},
     "pearse09": {"the-teaching-of-addaeus-the-apostle": "The complete Doctrine of Addai, from the St Petersburg manuscript, in George Phillips' translation (1876); ANF 8's 'Teaching of Addaeus' is Cureton's shorter, fragmentary text of the same work. Unnumbered: cite by Phillips' page (Addai's last charge on the scriptures to be read, the Law, the Prophets, the Gospel, the Epistles of Paul and the Acts, is on p. 44)."},
     "pearse07": {"marcionite-prologues": "The 'Marcionite' prologues to Paul's letters, found in Latin Bibles (Galatians, Corinthians, Romans, Thessalonians, Colossians, Philippians, Philemon, in the order of Marcion's Apostolikon), in Burkitt's translation (1906). They are short and unnumbered: the whole set is given; cite a prologue by its letter."},
     "pearse08": {"anti-marcionite-prologues": "The so-called 'Anti-Marcionite' prologues to Mark, Luke and John (the prologue to Mark begins mid-sentence; none survives for Matthew), in Roger Pearse's translation (2006) of De Bruyne's Latin. Short and unnumbered: the whole set is given; cite a prologue by its gospel."},

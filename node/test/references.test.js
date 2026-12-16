@@ -604,3 +604,13 @@ test('groups printed as one work are numbered piece by piece (tools/numbering_re
   assert.equal(c('Augustine, Two Letters to Valentinus 1'), 'Augustine, Two Letters to Valentinus 1');
   assert.match(f.resolve('Pseudo-Clement, Clementine Homilies 1.1').passages[0].text, /^I Clement, being a Roman citizen/);
 });
+test("Pearse: Jerome's Biblical Prefaces, each a work of its own on its own page (Edgecomb 2006)", () => {
+  const r = f.resolve('Prologus Galeatus');
+  assert.equal(r.passages[0].citation, 'Jerome, Prologue to Kings (Prologus Galeatus) (Edgecomb 2006:Kings)');
+  assert.equal(r.passages[0].link, 'https://www.tertullian.org/fathers/jerome_preface_kings.htm');
+  assert.ok(r.notes.some((n) => /^The 'helmeted' prologue/.test(n)));   // a whole work carries its work note
+  assert.equal(f.resolve('Jerome, Praef. in Evangelia').passages[0].link, 'https://www.tertullian.org/fathers/jerome_preface_gospels.htm');
+  assert.equal(f.resolve('Jerome, Prologue to Paul').authorship.status, 'disputed');
+  assert.match(f.resolve('Edgecomb 2006:kings').passages[0].citation, /Prologus Galeatus/);   // a label in any case
+  assert.equal(f.verify('twenty-two books in the Old').matches[0].citation, 'Jerome, Prologue to Kings (Prologus Galeatus) (Edgecomb 2006:Kings)');
+});

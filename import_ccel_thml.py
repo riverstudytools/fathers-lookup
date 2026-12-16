@@ -844,8 +844,9 @@ class Importer:
         self.page_ord += 1
         div = self.cur_div()
         href = el.get("href")
+        # a Pearse page mark may carry its own page's URL (a volume of works on separate pages): kept as the anchor
         self.pages.append((self.page, self.page_ord, div["div_id"] if div else None,
-                           el.get("id"), CCEL + href if href else None))
+                           el.get("link") or el.get("id"), CCEL + href if href else None))
         # record the break in every open paragraph (a note may be open inside a paragraph)
         for buf in self.buffers:
             buf["breaks"].append((self.buf_len(buf), self.page))

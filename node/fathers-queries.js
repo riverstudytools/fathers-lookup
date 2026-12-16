@@ -239,7 +239,10 @@ class Fathers {
     const own = (this.links.series || {})[v.series];
     const target = own || this.target;
     const tpl = f.note_id ? target.citation : target.passage;
-    if (tpl.includes('{page_anchor}')) f.page_anchor = ((f.page && this.pageOrd(vol, f.page)) || {}).anchor_id || '';
+    if (tpl.includes('{page_anchor}')) {
+      f.page_anchor = ((f.page && this.pageOrd(vol, f.page)) || {}).anchor_id || '';
+      if (/^https?:/.test(f.page_anchor)) return f.page_anchor;   // a work on a page of its own (Jerome's prefaces)
+    }
     return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k]))).replace(/#$/, '');
   }
 
@@ -366,7 +369,7 @@ class Fathers {
     const m = this._labelRe && this._labelRe.exec(ref);
     if (!m) return null;
     const v = this.q("SELECT vol_num FROM {p}volumes WHERE series='Pearse' AND lower(label)=lower(?)").get(m[1]);
-    return { claimed: { series: 'Pearse', vol: v.vol_num, from: (m[2] || '').trim().toLowerCase() || null, to: m[3] ? m[3].trim() : null },
+    return { claimed: { series: 'Pearse', vol: v.vol_num, from: (m[2] || '').trim() || null, to: m[3] ? m[3].trim() : null },
              rest: ref.slice(0, m.index).trim() };
   }
 
@@ -426,7 +429,9 @@ class Fathers {
     if (!v) return { error: `${series} ${volNum} is not imported yet` };
     if (series === 'Pearse' && !this.pageOrd(v.vol_id, page)) {
       // 'cod. 126' may be cited as '126'; 'pref.' as 'pref'
-      const alt = [`cod. ${page}`, `${page}.`].find((x) => this.pageOrd(v.vol_id, x));
+      // a label in another case ('kings' for 'Kings')
+      const ci = this.q('SELECT page FROM {p}pages WHERE vol_id=? AND lower(page)=lower(?)').get(v.vol_id, page);
+      const alt = [`cod. ${page}`, `${page}.`, ci && ci.page].find((x) => x && this.pageOrd(v.vol_id, x));
       if (alt) page = alt;
     }
     const vol = v.vol_id;
@@ -660,6 +665,7 @@ class Fathers {
         res.work = { author: w.author, title: w.title, slug: w.slug };
         const max = this.q(`SELECT MAX(${sectionsOnly ? 'section' : 'chapter'}) AS m FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).m;
         res.notes = (res.notes || []).concat([`${w.title} is short: the whole work is given (${max} ${sectionsOnly ? 'sections' : 'chapters'}).`]);
+        if (this.workNote(w.work_id)) res.notes.push(this.workNote(w.work_id));
         return res;
       }
       if (!numbered && n > 0 && n <= WHOLE_WORK_MAX) {
@@ -669,6 +675,7 @@ class Fathers {
         res.notes = (res.notes || []).concat([series === 'Pearse'
           ? `${this.volLabel(w.vol_id)} does not number ${w.title}; the whole work is given. Cite the passage by its words (find it with verify_quote or search).`
           : `${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
+        if (this.workNote(w.work_id)) res.notes.push(this.workNote(w.work_id));
         return res;
       }
       if (numbered && sectionsOnly) {
