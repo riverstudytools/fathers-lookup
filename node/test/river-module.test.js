@@ -194,7 +194,27 @@ test('documents: NPNF (Augustine), whose CCEL ids keep capitals and underscores'
   assert.ok(ops.document({ ref: 'npnf101' }).blocks.length > 2);
 });
 
-test('documents: typed text that is not a citation is left to River', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+test('documents: several citations, separated by ;, open as one list', { skip: !haveDb && 'no fathers.sqlite' }, () => {
+  const ops = loadLikeRiver();
+  // A part that is only numbers continues the work before it.
+  const d = ops.document({ ref: 'Clement of Alexandria, The Instructor 2.7; 3.11; Stromata 6.14', typed: true });
+  assert.equal(d.title, 'Clement of Alexandria: 3 passages');
+  assert.equal(JSON.stringify(d.blocks.filter((b) => b.type === 'heading').map((b) => b.text).slice(0, 2)),
+    '["Clement of Alexandria, The Instructor 2.7","Clement of Alexandria, The Instructor 3.11"]');
+  assert.equal(d.up, null);
+  // Reopening by the returned reference gives the same list.
+  assert.equal(ops.document({ ref: d.ref }).title, d.title);
+  // A passage given twice is shown once; one that can't be found is a notice.
+  assert.equal(ops.document({ ref: 'AH 3.3.2; AH 3.3.2' }).ref, 'anf01/ix.iv.iv-p2');
+  const bad = ops.document({ ref: 'AH 3.3.2; AH 3.99.1' });
+  assert.equal(bad.title, 'Irenæus: 1 passage');
+  assert.match(bad.notices[0], /^AH 3\.99\.1: .*no such passage/);
+  assert.throws(() => ops.document({ ref: 'AH 3.98.1; AH 3.99.1' }), /no such passage/);
+  // Typed words that aren't citations are still left to River.
+  assert.equal(ops.document({ ref: 'love; grace', typed: true }), null);
+});
+
+test('documents: typed text that is not a citation is left to River',{ skip: !haveDb && 'no fathers.sqlite' }, () => {
   const ops = loadLikeRiver();
   for (const ref of ['love 1', 'Apology', 'faith hope', 'grace 3']) assert.equal(ops.document({ ref, typed: true }), null, ref);
   // Recognized, but no such passage: an error to show, not a silent fallback.

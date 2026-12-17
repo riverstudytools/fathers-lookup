@@ -19,6 +19,10 @@
 // Anything else is read as a citation ('AH 3.3.2', 'AH 3.23-3.24', 'Irenaeus, Adv. Haer.
 // III.iii.2', 'ANF 1:415'), optionally with sentences ('AH 3.3.2[1]', 'AH 3.24.1[1-2]'), and
 // opens just the passage cited.
+//
+// Several references separated by ';' open as one list, each passage under its own heading, the way
+// River opens '1 Pet 1:2; Jas 5:4'. A part that is only numbers continues the work before it:
+// 'AH 3.3.2; 3.4.1', 'Clement of Alexandria, The Instructor 2.7; 3.11; Stromata 6.14'.
 
 const { words } = require('./fathers-queries');
 
@@ -111,6 +115,25 @@ function sentences(text) {
   }
   const tail = text.slice(start).trimEnd();
   if (tail) out.push([start, start + tail.length]);
+  return out;
+}
+
+/**
+ * 'AH 3.3.2; 3.4.1; Justin, Apology 3' -> ['AH 3.3.2', 'AH 3.4.1', 'Justin, Apology 3']: the citations
+ * of a list, each whole. A part with no letters in it continues the work of the part before.
+ */
+const LIST_MAX = 100;
+function listParts(ref) {
+  const out = [];
+  let work = '';
+  for (const raw of ref.split(';')) {
+    const p = raw.trim();
+    if (!p) continue;
+    const full = !/\p{L}/u.test(p) && work ? `${work} ${p}` : p;
+    out.push(full);
+    const m = /^(.*\p{L}.*?)\s+[\d.–—-]+(?:\s*\[[^\]]*\])?$/u.exec(full);
+    work = m ? m[1] : '';
+  }
   return out;
 }
 
@@ -213,6 +236,11 @@ class FatherDocuments {
   /** A document from a reference River sent. typed: the reader typed it; null if it isn't ours. */
   open(ref, typed) {
     ref = String(ref).trim();
+    if (ref.includes(';')) {
+      const parts = listParts(ref);
+      if (parts.length > LIST_MAX) fail(`a list can have at most ${LIST_MAX} references`, 400);
+      return this.list(parts, typed);
+    }
     if (ref.toLowerCase() === 'anf') return this.volumeList();
     const m = DOC_REF_RE.exec(ref);
     if (m) {
@@ -261,6 +289,54 @@ class FatherDocuments {
     }
     const i = Math.min(...at), j = Math.max(...at);
     return this.passage(vol, P.list[i].para_id, P.list[j].para_id, sent, notices);
+  }
+
+  /**
+   * Several citations as one document: each passage under a heading with its title, in the order
+   * given (a passage given twice is shown once). A part that can't be found is a notice, not a
+   * failure, unless none can. typed: the reader typed it; null if the first part isn't a citation.
+   */
+  list(parts, typed) {
+    const docs = [], notices = [], seen = new Set();
+    let firstError = null;
+    for (const p of parts) {
+      let d;
+      try { d = this.open(p, typed); } catch (e) { firstError = firstError || e; notices.push(`${p}: ${e.message}`); continue; }
+      if (d == null) {
+        if (!docs.length && !notices.length) return null;
+        notices.push(`${p}: not a citation`);
+        continue;
+      }
+      if (seen.has(d.ref)) continue;
+      seen.add(d.ref);
+      docs.push(d);
+    }
+    if (!docs.length) throw firstError || fail(`nothing to show for ${parts.join('; ')}`);
+    if (docs.length === 1 && !notices.length) return docs[0];
+    const blocks = [], focus = [];
+    for (const d of docs) {
+      blocks.push({ type: 'heading', text: d.title });
+      for (const b of d.blocks) blocks.push(b);
+      for (const f of d.focus || []) focus.push(f);
+      for (const n of d.notices || []) {
+        const t = `${d.title}: ${n}`;
+        if (!notices.includes(t)) notices.push(t);
+      }
+    }
+    const who = new Set(docs.map((d) => (/^([^,]+), /.exec(d.title) || [])[1] || ''));
+    const author = who.size === 1 ? [...who][0] : '';
+    const title = `${author ? author + ': ' : ''}${docs.length} passage${docs.length === 1 ? '' : 's'}`;
+    return {
+      ref: docs.map((d) => d.ref).join('; '),
+      title,
+      heading: title,
+      subtitle: docs.map((d) => d.title.replace(author ? author + ', ' : '', '')).join(' · ').slice(0, 480),
+      notices: notices.slice(0, 20),
+      focus,
+      blocks,
+      up: null, prev: null, next: null,
+      links: [],
+    };
   }
 
   /** The reference of a passage: 'anf01/ix.iv.iv-p2', 'anf01/a~b', with '[1]' or '[1-2]' for sentences. */

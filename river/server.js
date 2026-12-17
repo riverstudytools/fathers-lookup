@@ -113,7 +113,7 @@ exports.ops = {
    */
   document(a) {
     a = a || {};
-    const ref = text(a.ref, 'reference', 300);
+    const ref = text(a.ref, 'reference', 4000);   // long enough for a list: 'AH 3.3.2; 3.4.1; …'
     return documents.open(ref, !!a.typed);
   },
 
