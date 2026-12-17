@@ -319,13 +319,15 @@ function checkRow(row) {
 // ---------------------------------------------------------------- main
 const rows = readSheet(xlsxPath, sheetName);
 const header = rows[0].map((h) => String(h || '').trim());
-const col = (name, optional) => {
-  const i = header.findIndex((h) => h.toLowerCase() === name.toLowerCase());
-  if (i < 0 && !optional) throw new Error(`no column '${name}' in sheet '${sheetName}'`);
+// a column by its name, or by the first of several names (the OT workbook says 'Book' and 'What it says')
+const col = (names, optional) => {
+  names = [].concat(names);
+  const i = header.findIndex((h) => names.some((n) => h.toLowerCase() === n.toLowerCase()));
+  if (i < 0 && !optional) throw new Error(`no column '${names.join("' or '")}' in sheet '${sheetName}'`);
   return i;
 };
-const C = { id: col('Source ID'), text: col('Text', true), author: col('Author / source'), work: col('Work (English)'),
-            std: col('Work (standard title)'), ref: col('Reference'), says: col('What it says / significance') };
+const C = { id: col('Source ID'), text: col(['Text', 'Book'], true), author: col('Author / source'), work: col('Work (English)'),
+            std: col('Work (standard title)'), ref: col('Reference'), says: col(['What it says / significance', 'What it says']) };
 
 const out = [['Source ID', 'Status', 'Reference', 'Looked up as', 'Database citation', 'Pages', 'Scan', 'Quotes', 'Note']];
 const counts = {};
