@@ -10,7 +10,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 343 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 344 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
