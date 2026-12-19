@@ -2,6 +2,18 @@
   "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
+    "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse23": {"author": "Severus of Antioch", "typed": true},
+    "pearse22": {"author": "Severus of Antioch", "typed": true},
+    "pearse21": {"author": "Philoxenus", "typed": true},
+    "pearse20": {"author": "Optatus", "typed": true},
+    "pearse19": {"author": "Ambrose of Milan", "typed": true, "_comment": "all 91 letters (LF 1881); NPNF2 10 has a selection"},
+    "pearse18": {"author": "Ephraim the Syrian", "typed": true, "_comment": "the Prose Refutations (Mitchell 1912-21), one discourse to a page"},
+    "pearse17": {"author": "Cyril of Alexandria", "typed": true},
+    "pearse16": {"author": "Cyril of Alexandria", "typed": true},
+    "pearse15": {"author": "Eusebius of Caesarea", "typed": true},
+    "pearse14": {"author": "Eusebius of Caesarea", "typed": true},
+    "pearse13": {"author": "Eusebius of Caesarea", "typed": true},
     "pearse11": {"author": "Irenæus", "typed": true},
     "pearse12": {"author": "Origen", "typed": true},
     "pearse10": {"author": "Jerome", "typed": true, "_comment": "Jerome's Vulgate prefaces, one work to a page"},
@@ -31,7 +43,8 @@
                "work_titles": { "v.iii.iii": "Muratorian Fragment", "v.iii": "Fragments of Caius: Elucidations", "iii.iv.i.xiv": "Exposition of the Psalms" },
                "unnumbered_divs": ["iv.v.xi.ii"], "_unnumbered": "Cyprian's list of the heads of the Exhortation to Martyrdom: its numbers are the chapters'",
                "editorial_divs": ["vi.iii.i", "v.iii.iv"],
-               "work_authors": { "the-life-and-passion-of-cyprian-bishop-and-martyr-by-pontius-the-deacon": "Pontius the Deacon" } },
+               "work_authors": { "the-life-and-passion-of-cyprian-bishop-and-martyr-by-pontius-the-deacon": "Pontius the Deacon" },
+               "scripture_labels": { "Esdras iv. 38-40": "1 Esdras iv. 38-40" }, "_scripture_labels": "Cyprian, Ep. 73.9 quotes the guards' contest, 1 Esdras 4" },
     "anf06": { "div1_authors": { "Dionysius.": "Dionysius of Alexandria" },
                "collections": { "iii.iii": null, "iii.iv": "Pseudo-Gregory Thaumaturgus", "iv.iii.i": null, "iv.iii.ii": null, "iv.iv": null,
                                 "vi.iii": "=title", "vi.iv": "=title", "vi.v": "=title", "vi.vi": "=title",
@@ -127,7 +140,8 @@
                  "pieces": { "xiii": "Letter" }, "work_divs": ["viii.i.i", "viii.i.ii"],
                  "div_authors": { "viii.i.ii": "Peter of Sebaste" },
                  "work_titles": { "viii.i.i": "Letter to Peter on Against Eunomius", "viii.i.ii": "Letter of Peter to Gregory" } },
-    "npnf206": { "author": "Jerome", "collections": { "vi": null, "vii": null }, "text_divs": ["vii"] },
+    "npnf206": { "author": "Jerome", "collections": { "vi": null, "vii": null }, "text_divs": ["vii"],
+                 "scripture_labels": { "Esdras 7.35": "4 Esdras 7.35" }, "_scripture_labels": "Against Vigilantius 6: the apocryphal Esdras, 4 Ezra (2 Esdras) 7" },
     "npnf207": { "author": "Cyril of Jerusalem", "_comment2": "para_heads false: '§3. To Eusebius' heads a group of Gregory's letters, not a section",
                  "para_heads": false, "roman_sections": true, "work_divs": ["ii.iv"], "div_authors": { "iii": "Gregory Nazianzen", "iv": "Gregory Nazianzen" },
                  "work_titles": { "ii": "Catechetical Lectures", "ii.iv": "Procatechesis", "iii": "Orations", "iv": "Letters of Gregory Nazianzen" } },
@@ -175,6 +189,9 @@
   "authors": {
     "Gelasius": { "aliases": ["Pseudo-Gelasius", "Ps-Gelasius", "Gelasius I", "Pope Gelasius", "Gelas"], "default_work": "decretum-gelasianum" },
     "Nicephorus": { "aliases": ["Nicephorus of Constantinople", "Nicephorus I", "Nikephoros", "Niceph"], "default_work": "stichometry" },
+    "Philoxenus": { "aliases": ["Philoxenus of Mabbogh", "Philoxenus of Mabbug", "Philoxenus of Hierapolis", "Philoxenos", "Xenaias", "Philox"], "default_work": "discourses" },
+    "Severus of Antioch": { "aliases": ["Sev Ant", "Severus Antiochenus", "Severus of Antioch"] },
+    "Optatus": { "aliases": ["Optatus of Milevis", "Optatus Milevitanus", "Opt", "St Optatus"], "default_work": "against-the-donatists" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
     "Irenæus": { "aliases": ["Irenaeus", "Iren", "Irenaeus of Lyons", "Irenaeus of Lyon", "St Irenaeus", "Saint Irenaeus"], "default_work": "against-heresies" },
@@ -320,6 +337,54 @@
     },
     "pearse12": {
       "philocalia": ["Philocalia", "Philoc", "Philocalia of Origen", "Philokalia"]
+    },
+    "pearse13": {
+      "demonstratio-evangelica": ["Demonstratio Evangelica", "Dem Ev", "Dem Evang", "DE", "Proof of the Gospel", "Demonstration of the Gospel", "Demonstratio"]
+    },
+    "pearse14": {
+      "praeparatio-evangelica": ["Praeparatio Evangelica", "Praep Ev", "Praep Evang", "PE", "Preparation for the Gospel", "Preparation of the Gospel", "Evangelical Preparation", "Praeparatio"]
+    },
+    "pearse15": {
+      "theophania": ["Theophania", "Theoph", "Theophany", "Divine Manifestation", "On the Theophania"]
+    },
+    "pearse16": {
+      "commentary-on-luke": ["Commentary on Luke", "Comm Luc", "Comm Luke", "Commentary on the Gospel of Luke", "On Luke", "Hom Luc", "Homilies on Luke", "Sermons on Luke", "In Lucam", "Commentarii in Lucam", "Luke"]
+    },
+    "pearse17": {
+      "commentary-on-john": ["Commentary on John", "Comm Jo", "Comm Joh", "Comm John", "Commentary on the Gospel of John", "On John", "In Joannem", "In Ioannem", "Commentarii in Joannem", "In Jo", "John"]
+    },
+    "pearse18": {
+      "first-discourse-to-hypatius": ["First Discourse to Hypatius", "First Letter to Hypatius", "Ad Hypatium I", "Prose Refutations I"],
+      "second-discourse-to-hypatius": ["Second Discourse to Hypatius", "Ad Hypatium II"],
+      "third-discourse-to-hypatius": ["Third Discourse to Hypatius", "Ad Hypatium III"],
+      "fourth-discourse-to-hypatius": ["Fourth Discourse to Hypatius", "Ad Hypatium IV"],
+      "fifth-discourse-to-hypatius": ["Fifth Discourse to Hypatius", "Ad Hypatium V"],
+      "against-bardaisan-s-domnus": ["Against Bardaisan's Domnus", "Domnus", "Against the Domnus"],
+      "against-marcion-i": ["Against Marcion I", "Adv Marc I", "First Discourse against Marcion"],
+      "against-marcion-ii": ["Against Marcion II", "Adv Marc II", "Second Discourse against Marcion"],
+      "against-marcion-iii": ["Against Marcion III", "Adv Marc III", "Third Discourse against Marcion"],
+      "against-bardaisan": ["Against Bardaisan", "Discourse against Bardaisan"],
+      "on-virginity": ["On Virginity", "Discourse on Virginity"],
+      "against-mani": ["Against Mani", "Discourse against Mani"]
+    },
+    "pearse19": {
+      "letters": ["Letters", "Letter", "Ep", "Epp", "Epist", "Epistles", "Epistulae", "Letters of Ambrose"]
+    },
+    "pearse20": {
+      "against-the-donatists": ["Against the Donatists", "Contra Donatistas", "Against Parmenian", "Contra Parmenianum", "Contra Parmenianum Donatistam", "De Schismate Donatistarum", "On the Schism of the Donatists", "C Parm", "Contra Parm", "Adv Donat"]
+    },
+    "pearse21": {
+      "discourses": ["Discourses", "Discourse", "Ascetic Discourses", "Discourses on the Christian Life", "Homilies", "Hom"]
+    },
+    "pearse22": {
+      "a-collection-of-letters": ["Letters", "Letter", "Ep", "Epp", "Epistles", "Collection of Letters", "A Collection of Letters"]
+    },
+    "web01": {
+      "morals-on-the-book-of-job": ["Moralia", "Moralia in Iob", "Moralia in Job", "Mor", "Mor in Iob", "Mor in Job", "Morals", "Morals on Job", "Expositio in Job", "Expositio in librum Iob", "Magna moralia"],
+      "epistle-to-leander": ["Ad Leandrum", "Letter to Leander", "Epistle to Leander", "Moralia, Epistle to Leander", "Epistola ad Leandrum"]
+    },
+    "pearse23": {
+      "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
     },
     "pearse10": {
       "prologue-to-genesis": ["Preface to Genesis", "Prologue to the Pentateuch", "Preface to the Pentateuch", "Praef in Pentateuchum", "Prol Gen", "Desiderii mei"],

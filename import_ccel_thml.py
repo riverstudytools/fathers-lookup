@@ -284,9 +284,14 @@ OSIS_TO_USFM = {
     "1Tim": "1TI", "2Tim": "2TI", "Titus": "TIT", "Phlm": "PHM", "Heb": "HEB", "Jas": "JAS", "1Pet": "1PE",
     "2Pet": "2PE", "1John": "1JN", "2John": "2JN", "3John": "3JN", "Jude": "JUD", "Rev": "REV",
 }
-# for the few <scripRef> elements CCEL left unparsed, e.g. passage="Ps. 139. 7-10"
+# for the few <scripRef> elements CCEL left unparsed, e.g. passage="Ps. 139. 7-10". The Esdras books are named
+# as in English Bibles or by the Vulgate's numbers: 3 Esdras is 1 Esdras (Greek Esdras A), 4 Esdras is 2 Esdras.
+# A bare 'Esdras' could be either: a volume's scripture_labels setting (work_aliases.json) names the book.
 LABEL_BOOKS = {"ps": "Ps", "psa": "Ps", "psalm": "Ps", "psalms": "Ps", "gen": "Gen", "isa": "Isa",
-               "matt": "Matt", "john": "John", "rom": "Rom", "susanna": "Sus"}
+               "matt": "Matt", "john": "John", "rom": "Rom", "susanna": "Sus",
+               "1esd": "1Esd", "1esdr": "1Esd", "1esdras": "1Esd", "3esd": "1Esd", "3esdr": "1Esd", "3esdras": "1Esd",
+               "2esd": "2Esd", "2esdr": "2Esd", "2esdras": "2Esd", "4esd": "2Esd", "4esdr": "2Esd", "4esdras": "2Esd"}
+EZRA_CHAPTERS = 10   # CCEL parses 'Ezra xiv. 44' (the fourth book of Ezra) as Ezra: past chapter 10 it is 2 Esdras
 
 
 def verse_key(ch, v):
@@ -314,18 +319,25 @@ def parse_scripref(parsed, label):
             end = verse_key(c1, c2) if c2 >= v1 else verse_key(c2, 999)  # same-chapter shorthand
         else:
             end = start
+        if book == "Ezra" and c1 > EZRA_CHAPTERS:
+            book = "2Esd"
         out.append((book, start, max(start, end)))
     if out or not label:
         return out
-    m = re.match(r"^\s*([1-3]?\s?[A-Za-z]+)\.?\s+(\d+|[ivxlc]+)[.:,]?\s*(\d+)?(?:\s*[-–]\s*(\d+))?", label, re.I)
+    m = re.match(r"^\s*([1-4]?\s?[A-Za-z]+)\.?\s+(\d+|[ivxlc]+)[.:,]?\s*(\d+)?((?:\s*[-–,]\s*\d+)*)", label, re.I)
     if m and m.group(1).lower().replace(" ", "") in LABEL_BOOKS:
         book = LABEL_BOOKS[m.group(1).lower().replace(" ", "")]
         ch = roman_to_int(m.group(2)) if not m.group(2).isdigit() else int(m.group(2))
-        v1 = int(m.group(3) or 0)
-        v2 = int(m.group(4) or v1)
-        out.append((book, verse_key(ch, v1), verse_key(ch, v2 if v1 else 999)))
-    elif label.strip().lower() in LABEL_BOOKS:
-        out.append((LABEL_BOOKS[label.strip().lower()], 0, 999999))
+        if not m.group(3):
+            out.append((book, verse_key(ch, 0), verse_key(ch, 999)))
+            return out
+        # 'iv. 38-40', 'iv. 37, 41, 47': one passage for each verse or range
+        for rng in (m.group(3) + m.group(4)).split(","):
+            v = [int(x) for x in re.findall(r"\d+", rng)]
+            if v:
+                out.append((book, verse_key(ch, v[0]), verse_key(ch, max(v))))
+    elif re.sub(r"\s+", "", label.lower()) in LABEL_BOOKS:   # 'Susanna', '1 Esdr'; not 'Rom.', a fragment of 'Rom. xiii. 1'
+        out.append((LABEL_BOOKS[re.sub(r"\s+", "", label.lower())], 0, 999999))
     return out
 
 
@@ -372,7 +384,7 @@ def note_relation(note_text, ref_offset, ref_texts):
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS volumes (
     vol_id      TEXT PRIMARY KEY,      -- 'anf01'
-    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2', 'Pearse' (Roger Pearse's Additional Texts), 'Archive' (books scanned at archive.org)
+    series      TEXT NOT NULL,         -- 'ANF', 'NPNF1', 'NPNF2', 'Pearse' (Roger Pearse's Additional Texts), 'Archive' (books scanned at archive.org), 'Web' (transcribed on other websites)
     vol_num     INTEGER NOT NULL,
     title       TEXT,
     ccel_base   TEXT NOT NULL,         -- 'https://ccel.org/ccel/schaff/anf01'; for a Pearse volume, its page on tertullian.org
@@ -529,6 +541,7 @@ class Importer:
         self.argument_editorial = False  # 'The Argument.' over a homily and what follows it are the editor's
         self.chapter_starts = {}    # paragraph id -> the chapter that starts there, its heading lost (settings)
         self.div_authors = {}       # div_id -> the author of the work that division is (settings: div_authors)
+        self.scripture_labels = {}  # a <scripRef> label as printed -> the label to read it as (settings)
         # div_id -> [[heading's opening words, work title]]: works printed under headings inside one division, with no
         # division of their own (Clement's Adumbrations among his Fragments, ANF 2); they keep the division's page
         self.heading_works = {}
@@ -1249,7 +1262,8 @@ class Importer:
     def handle_scripref(self, el):
         if not self.buffers:
             return  # a reference inside a heading; nothing to anchor it to
-        passages = parse_scripref(el.get("parsed"), el.get("passage") or "".join(el.itertext()))
+        label = el.get("passage") or "".join(el.itertext())
+        passages = parse_scripref(el.get("parsed"), self.scripture_labels.get(clean_ws(label), label))
         self.buffers[-1]["scrip"].append({
             "scrip_id": el.get("id"), "osis": el.get("osisRef"), "label": clean_ws(el.get("passage") or ""),
             "passages": passages, "in_note": 1 if self.note_depth else 0,
@@ -1637,10 +1651,10 @@ def main():
     book_id = root.findtext(".//electronicEdInfo/bookID").strip()
     author_id = root.findtext(".//electronicEdInfo/authorID").strip()
     title = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Title") or book_id)
-    m = re.match(r"(anf|npnf1|npnf2|pearse|archive)(\d+)$", book_id)
+    m = re.match(r"(anf|npnf1|npnf2|pearse|archive|web)(\d+)$", book_id)
     if not m:
-        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN, npnf2NN, pearseNN or archiveNN")
-    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2", "pearse": "Pearse", "archive": "Archive"}[m.group(1)]
+        sys.exit(f"Unrecognized bookID {book_id!r}; expected anfNN, npnf1NN, npnf2NN, pearseNN, archiveNN or webNN")
+    series = {"anf": "ANF", "npnf1": "NPNF1", "npnf2": "NPNF2", "pearse": "Pearse", "archive": "Archive", "web": "Web"}[m.group(1)]
     vol_num = int(m.group(2))
 
     aliases, authors, volume, authorship, notes, numbering, chapter_notes = {}, {}, {}, {}, {}, {}, {}
@@ -1655,8 +1669,8 @@ def main():
         authors = data.get("authors", {})
         volume = data.get("volumes", {}).get(book_id, {})
 
-    if series in ("Pearse", "Archive"):
-        # pearse_to_thml.py / archive_to_thml.py: the volume's own page, its page on tertullian.org, every paragraph's kind marked
+    if series in ("Pearse", "Archive", "Web"):
+        # pearse_to_thml.py / archive_to_thml.py / web_to_thml.py: the volume's own page, its page on tertullian.org, every paragraph's kind marked
         base = clean_ws(root.findtext(".//electronicEdInfo/DC/DC.Identifier") or "")
         imp = Importer(book_id, series, vol_num, base)
         imp.label = clean_ws(root.findtext(".//electronicEdInfo/shortTitle") or "") or None
@@ -1676,6 +1690,7 @@ def main():
     imp.chapter_starts = {k: v for k, v in volume.get("chapter_starts", {}).items() if not k.startswith("_")}
     imp.div_authors = {k: v for k, v in volume.get("div_authors", {}).items() if not k.startswith("_")}
     imp.heading_works = {k: v for k, v in volume.get("heading_works", {}).items() if not k.startswith("_")}
+    imp.scripture_labels = {k: v for k, v in volume.get("scripture_labels", {}).items() if not k.startswith("_")}
     if "book_types" in volume:
         imp.book_types = set(volume["book_types"])
     if "chapter_types" in volume:

@@ -87,7 +87,19 @@ test('list_works', async () => {
                                              'Jerome, Biblical Prefaces (Edgecomb 2006)',
                                              'Irenæus, The Demonstration of the Apostolic Preaching (Robinson 1920)',
                                              'Origen, Philocalia (Lewis 1911)',
-                                             'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)']);
+                                             'Eusebius of Caesarea, Demonstratio Evangelica (Ferrar 1920)',
+                                             'Eusebius of Caesarea, Praeparatio Evangelica (Gifford 1903)',
+                                             'Eusebius of Caesarea, Theophania (Lee 1843)',
+                                             'Cyril of Alexandria, Commentary on Luke (Payne Smith 1859)',
+                                             'Cyril of Alexandria, Commentary on John (LF 1874-85)',
+                                             'Ephraim the Syrian, Prose Refutations (Mitchell 1912-21)',
+                                             'Ambrose of Milan, Letters (LF 1881)',
+                                             'Optatus, Against the Donatists (Vassall-Phillips 1917)',
+                                             'Philoxenus, Discourses (Budge 1894)',
+                                             'Severus of Antioch, A Collection of Letters (Brooks 1915-20)',
+                                             'Severus of Antioch, Homily 52, On the Maccabees (Barnes 1895)',
+                                             'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
+                                             'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));

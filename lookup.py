@@ -104,6 +104,10 @@ KNOWN_AUTHORS = {
     "barnabas": "Barnabas", "papias": "Papias", "mathetes": "Mathetes",
     "macarius magnes": "Macarius Magnes", "macarius of magnesia": "Macarius Magnes",
     "photius": "Photius",
+    "cyril of alexandria": "Cyril of Alexandria", "cyril alex": "Cyril of Alexandria",
+    "ephrem": "Ephraim the Syrian", "ephraim": "Ephraim the Syrian", "ephraem": "Ephraim the Syrian",
+    "ephrem the syrian": "Ephraim the Syrian", "ephraim the syrian": "Ephraim the Syrian",
+    "optatus": "Optatus", "philoxenus": "Philoxenus", "severus of antioch": "Severus of Antioch",
 }
 
 

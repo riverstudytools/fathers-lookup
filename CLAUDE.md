@@ -1,6 +1,7 @@
 # fathers-lookup
 
-Builds `fathers.sqlite` (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14, and works from Roger Pearse's Additional Texts) from ThML, served by a Node query module
+Builds `fathers.sqlite` (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14, works from Roger Pearse's Additional Texts, archive.org scans
+and translations transcribed elsewhere) from ThML, served by a Node query module
 (`node/fathers-queries.js`), an MCP server (`node/mcp-server.js`) and a River Bible module (`river/`).
 README.md describes the files, import settings and results; read it before changing the importer.
 
@@ -10,7 +11,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 344 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 352 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -36,7 +37,12 @@ pearse05 Jerome's Letter 120 (Snapp 2009), the same work as NPNF2 6's Letters; p
 prologues; pearse09 the Doctrine of Addai (Phillips 1876). Excluded (US copyright): pearse04 the Liberian
 Catalogue (English undated, source not named), pearse06 Jerome's Letter 106 (Metlen 1937). pearse10 Jerome's Biblical
 Prefaces (Edgecomb 2006), one work to a page (`page_works`). pearse11 Irenæus' Demonstration (Robinson 1920),
-pearse12 Origen's Philocalia (Lewis 1911). Origen On Prayer left out (undated). README's *Pearse results* has the details.
+pearse12 Origen's Philocalia (Lewis 1911). December 2026: pearse13-15 Eusebius' Demonstratio (Ferrar 1920), Praeparatio
+(Gifford 1903), Theophania (Lee 1843); pearse16-17 Cyril of Alexandria on Luke (Payne Smith 1859) and John (LF 1874-85);
+pearse18 Ephrem's Prose Refutations (Mitchell 1912-21); pearse19 Ambrose's Letters (LF 1881); pearse20 Optatus
+(Vassall-Phillips 1917); pearse21 Philoxenus' Discourses (Budge 1894); pearse22-23 Severus of Antioch's Letters (Brooks
+1915-20) and Homily 52 (Barnes 1895). Multi-file works need the newer settings (`page_notes`, `notes_pages`,
+`book_heading`, `page_starts`, `page_prefix`/`restart_prefix`, `fixes`; see the `_comment` in `pearse_works.json`). Origen On Prayer left out (undated). README's *Pearse results* has the details.
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
@@ -62,19 +68,22 @@ Order:
      found for the Cheltenham list, Claromontanus, Innocent I to Exsuperius, or the Decree's ch. 2 (README, *Archive
      results*); Souter 1913 prints them in Latin and Greek.
 3. Major works:
-   - Eusebius: *Demonstratio Evangelica*, *Praeparatio Evangelica*, *Theophania*, *Onomasticon*;
+   - Eusebius: ~~*Demonstratio Evangelica*, *Praeparatio Evangelica*, *Theophania*~~ (pearse13-15), *Onomasticon*;
    - ~~Origen: *Philocalia*~~ (pearse12), *On Prayer* (excluded: undated); ~~Irenaeus, *Proof*~~ (pearse11);
    - ~~Jerome's Biblical Prefaces~~ (pearse10);
-   - Ambrose, Letters; Optatus;
-   - Cyril of Alexandria on Luke and John; Theodore of Mopsuestia; Nestorius, *Bazaar*;
+   - ~~Ambrose, Letters; Optatus~~ (pearse19, 20); ~~Philoxenus, Discourses; Severus, Letters and Homily 52~~ (pearse21-23);
+   - ~~Cyril of Alexandria on Luke and John~~ (pearse16, 17); ~~Ephrem, Prose Refutations~~ (pearse18); Theodore of
+     Mopsuestia; Nestorius, *Bazaar*;
    - Evagrius' *Ecclesiastical History*; Palladius.
+   - Not on Pearse's site: ~~Gregory the Great's *Morals on Job*~~ (web01: Lectionary Central's transcription of LF
+     1844-50, series Web, `web_to_thml.py`, cited by book and section); Ephrem's *Select Works* (Morris 1847) has only
+     scans and needs a checked transcription (archive format).
 4. The rest of the Christian works, a few at a time.
 
 ### Still to do
 
-- Scripture index for Pearse volumes: their text has no <scripRef>, so `scripture_refs` is empty for them. The
-  references are printed in the text ("(Isa. xxxiv. 4)"); detecting them would put these works in River's
-  "Fathers on this verse".
+- Scripture index for Pearse and archive volumes: done by `printed_refs.py` (the references printed in the
+  text and notes); margin references the transcriptions left out (Pusey's Cyril on John) are not there.
 - `verify_pages.py` doesn't apply (no scans); the page check is the work's own contents page.
 
 ## Works that are really several pieces

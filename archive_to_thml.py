@@ -94,12 +94,8 @@ def main():
             f"</electronicEdInfo></ThML.head>")
     xml = (f'<?xml version="1.0" encoding="UTF-8"?>\n<ThML>\n{head}\n<ThML.body>\n' + "\n".join(body)
            + "\n</ThML.body>\n</ThML>\n")
-    try:
-        from lxml import etree
-        etree.fromstring(xml.encode("utf-8"))   # it must parse
-    except ImportError:
-        import xml.etree.ElementTree as ET
-        ET.fromstring(xml)
+    from printed_refs import mark_xml   # parses it (so it must parse) and marks the printed references
+    xml, counts["scripture"] = mark_xml(xml)
     out = args.out or os.path.join(HERE, "texts", f"{vol}.xml")
     with open(out, "w", encoding="utf-8") as f:
         f.write(xml)

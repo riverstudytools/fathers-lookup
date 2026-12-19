@@ -1,4 +1,4 @@
-# Fathers lookup (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14, works from Roger Pearse's Additional Texts, and public-domain books from archive.org)
+# Fathers lookup (ANF 1–9, NPNF¹ 1–14, NPNF² 1–14, works from Roger Pearse's Additional Texts, public-domain books from archive.org, and translations transcribed on other websites)
 
 Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.* III.iii.2 or "ANF 1:415" resolves to the exact text, the printed page(s), and links to CCEL's scan of each printed page.
 
@@ -9,14 +9,18 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `import_ccel_thml.py` | ThML XML → `fathers.sqlite`. Re-running for a volume replaces that volume. ANF volumes are read from their division titles and headings; NPNF volumes from the `type=` and `n=` CCEL puts on each division (Book, Chapter, Letter, Sermon, Tractate, Homily, Section, Part). |
 | `work_aliases.json` | Abbreviations and Latin titles per work (Adv. Haer., Dial., 1 Apol., Ign. Smyrn., …), keyed by volume; author aliases; and `volumes`, per-volume settings the XML cannot supply: `author` (a volume whose top divisions are Parts, ANF 3), `work_authors` (works printed under another author's name), `div1_authors`, `div1_works` (a top division that is one work, its divisions books: the *Apostolic Constitutions*), `collections` (divisions whose children are separate works, with their author if different, or `"=title"` when the division itself names the author), `editorial_divs` (translator's material not titled as such), `editorial_paras` (openings of unmarked editor's remarks), `bare_arabic_divs` (divisions numbered "1 But…" with no point). For NPNF volumes also `text_divs` (an author's own preface, prologue or argument whose title looks editorial), `work_titles` (a work's title where its division's is not one), `pieces` (untitled letters or homilies inside a work, numbered in the edition's order), `headed` (lines above a division's '1.' are its title), `argument_editorial` (an argument over a homily is the editor's), `chapter_starts` (a paragraph where a chapter whose heading CCEL lost begins), `work_divs` (a division inside a work that is a work of its own: the *Gift of Perseverance*, printed as Book II of the *Predestination of the Saints*), `benedictine` (NPNF¹ 5's "Chapter 5 [III.]" headings), `psalm_parts` (NPNF¹ 8: a psalm's later sermons number from 1 again), `div_authors` (a division whose work is by another author: Sozomen in NPNF² 2, the councils' letters of Cyril and Leo), `book_types` and `chapter_types` (which division types are books and chapters: Athanasius' Discourses, Cassian's Conferences), `para_heads` (a division's opening "§N." line is the editor's heading of section N; off for NPNF² 7), `roman_sections` (paragraphs numbered "II." are sections: Gregory Nazianzen), `roman_heads` (short "II. Summary." lines head sections: Leo) and `canon_notes` (NPNF² 14: in a canon, everything from "Notes." on is the editor's). NPNF² volumes also read "Section" divisions' `n=`, short unpunctuated title lines and "§N." headings (`section_divs`, `short_heads`, on by default for NPNF²). `notes`: a note a lookup of a work carries where its numbering differs from what modern citations use; `chapter_notes`: one a lookup of a single chapter carries (text CCEL lost there); `numbering`: the aliases that cite a work by another numbering of its chapters, and that numbering. The importer warns about any setting or alias that names a work it did not find. |
 | `epub_to_thml.py` | Rebuilds a volume's ThML from CCEL's ePUB when CCEL has no XML for it (NPNF² 5): divisions from `toc.ncx`, paragraph ids, page breaks with their page-image links, footnotes and Scripture references as CCEL's ThML has them. |
-| `pearse_to_thml.py` | Converts a work from Roger Pearse's [Additional Texts](https://www.tertullian.org/fathers/) (English translations not in ANF/NPNF) to the same ThML: page markers ("\|33", Pearse's `#p33` anchors), footnotes from the separate notes page, SPIonic-font Greek to Unicode, book and chapter divisions from the page's anchors, and every paragraph marked `text` or `editorial`. `--fetch` downloads the work's pages first (one at a time, with a pause). See *Pearse results*. |
+| `pearse_to_thml.py` | Converts a work from Roger Pearse's [Additional Texts](https://www.tertullian.org/fathers/) (English translations not in ANF/NPNF) to the same ThML: page markers ("\|33", Pearse's `#p33` anchors), footnotes from the separate notes page (or from each page's foot, or a notes page for each page), SPIonic-font Greek to Unicode, book and chapter divisions from the page's anchors or headings, works spread over many pages (each page mark linked to its own page; a second volume's restarted pages cited `ii.47`), and every paragraph marked `text` or `editorial`. The Scripture references printed in the text are marked with `printed_refs.py`. `--fetch` downloads the work's pages first (one at a time, with a pause). See *Pearse results*. |
 | `pearse_works.json` | What `pearse_to_thml.py` needs to know about each work (one volume each: `pearse01`…): its pages, translator and edition, the label citations use (`Crafer 1919`), the anchors that start the introduction, the text, books and chapters, and which paragraphs are the translator's. The `_comment` lists the keys. |
 | `tools/pearse_inventory.py` | Lists the works on Pearse's index page: `python3 tools/pearse_inventory.py texts/pearse/index.htm texts/pearse/inventory.json`. 172 works (135 before the appendix of pagan and later authors), 763 pages. |
+| `web_to_thml.py` | Converts a public-domain translation transcribed on another website (series *Web*, volumes `webNN`; `--fetch` downloads its pages): written for Lectionary Central's *Morals on Job*. See *Web results*. |
+| `web_works.json` | What `web_to_thml.py` needs to know about each work: its pages, books, labels, and the transcription's slips corrected (`fixes`). |
+| `printed_refs.py` | Finds the Scripture references a translation prints in its text or notes ("(Isa. xxxiv. 4)", "Ps. lxxxix. (lxxxviii.) 30") and marks them `<scripRef>`, so the Pearse and archive.org volumes, which have no CCEL index, are in the Scripture index too. Used by `pearse_to_thml.py`, `archive_to_thml.py` and `web_to_thml.py`; `python3 printed_refs.py "text"` shows what it finds. |
+| `tools/find_quotations.py` | Finds quotations of the deuterocanon (with 1–2 Esdras, 3–4 Maccabees, the Prayer of Manasseh) in the Fathers' own words, footnoted or not: runs of six or more words shared with a verse of the KJV 1611 Apocrypha, the Douay-Rheims (both from ebible.org, `--fetch`) or Brenton's Septuagint (from River's `bible.sqlite`, `--river`), leaving out phrases the canonical books share. Writes a review workbook (`--out …xlsx`) with stars, any naming formula nearby ('it is written', 'Solomon'), whether the Scripture index has it, and columns for a verdict. Needs openpyxl. |
 | `verify_pages.py` | Checks page placement against the margin page numbers in CCEL's PDF and against the printed subject index. |
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 343 tests). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 352 tests; one needs `RIVER_DIR`). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
@@ -43,8 +47,9 @@ To build it yourself from a fresh clone:
 for v in 01 02 03 04 05 06 07 08 09; do python3 import_ccel_thml.py texts/anf$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf1$v.xml --db fathers.sqlite; done
 for v in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do python3 import_ccel_thml.py texts/npnf2$v.xml --db fathers.sqlite; done
-for v in pearse01 pearse02 pearse03 pearse05 pearse07 pearse08 pearse09 pearse10 pearse11 pearse12; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in pearse01 pearse02 pearse03 pearse05 pearse07 pearse08 pearse09 pearse10 pearse11 pearse12 pearse13 pearse14 pearse15 pearse16 pearse17 pearse18 pearse19 pearse20 pearse21 pearse22 pearse23; do python3 pearse_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 for v in archive01; do python3 archive_to_thml.py archive/$v.txt && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
+for v in web01; do python3 web_to_thml.py $v --fetch && python3 import_ccel_thml.py texts/$v.xml --db fathers.sqlite; done
 (cd node && npm install && npm test)
 ```
 
@@ -192,7 +197,9 @@ A citation that names a work's traditional author still finds it when the work i
 - `usfm_book`, `start_key`, `end_key`: the passage as a range (chapter×1000+verse; a whole chapter is verse 0–999). Verse queries use overlap (`start_key <= hi AND end_key >= lo`), so ranges and whole-chapter references are found from any verse inside them. Book codes match River Bible's USFM codes.
 - `paragraphs.note_id` is CCEL's id for the footnote; CCEL's chapter pages anchor the marker as `#fna_<note_id>`, so a citation link opens at the exact spot.
 
-Limits: the index holds only what the translators and editors footnoted (Matt 16:18, for instance, is never tagged in vol. 1), and Psalm numbers are as printed in the footnotes.
+Limits: the index holds only what the translators and editors footnoted (Matt 16:18, for instance, is never tagged in vol. 1), and Psalm numbers are as printed in the footnotes. The Pearse and archive.org volumes have no CCEL index: their references are the ones printed in the text and notes, found by `printed_refs.py` (a few translations, Pusey's Cyril on John among them, printed theirs in the margin, which the transcription leaves out). For quotations no one footnoted, `tools/find_quotations.py` compares the text itself with the deuterocanon; its results go to a workbook for review, not into the index.
+
+The Esdras books are filed as in English Bibles: 1 Esdras (Greek Esdras A, the Vulgate's 3 Esdras) is `1ES`, 2 Esdras (4 Ezra, the Vulgate's 4 Esdras) is `2ES`. CCEL left most of their footnotes unparsed; the importer reads those labels itself ('3 Esdras iv. 37, 41, 47' is three passages), and files CCEL's 'Ezra' past chapter 10 (NPNF2 1's 'fourth book of Ezra xiv. 44') as 2 Esdras. A bare 'Esdras' could be either book, so a volume's `scripture_labels` setting in `work_aliases.json` gives the label to read it as (ANF 5: Cyprian's 'Esdras iv. 38-40' is 1 Esdras; NPNF2 6: Jerome's 'Esdras 7.35' is 2 Esdras). Queries take '1 Esdras', '3 Esdras', '2 Esdras', '4 Ezra' and their abbreviations.
 
 ## Link targets
 
@@ -388,6 +395,18 @@ Letter 120 is the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jero
 - **pearse11, Irenæus' Demonstration of the Apostolic Preaching**, J. Armitage Robinson's translation (1920), in its 100 chapters, under ANF's Irenæus: `Irenaeus, Epid. 43`, `Irenaeus, Proof of the Apostolic Preaching 99`. Robinson's introduction is left out (Pearse omits it).
 - **pearse12, Origen's Philocalia**, George Lewis's translation (1911), by chapter and section: `Origen, Philocalia 5.3`.
 
+- **pearse13, Eusebius' *Demonstratio Evangelica*** (W. J. Ferrar, SPCK 1920), books 1–10, 136 chapters, by book and chapter: `Eusebius, Dem. Ev. 6.13`. Each book's introduction is chapter 0. Ferrar's second volume (books 6–10) starts again at page 1: its pages are cited `ii.13`. The Greek edition's pages, printed in braces, are left out. Book 9's second "CHAPTER 11" is 14 (corrected in `fixes`).
+- **pearse14, Eusebius' *Praeparatio Evangelica*** (E. H. Gifford, 1903), 15 books, 395 chapters as in each book's contents. The transcription does not mark Gifford's pages, so the book and chapter stand in for the page: `Praeparatio Evangelica 8.2 (Gifford 1903:8.2)` (Aristeas on the Septuagint). Chapter 20 of book 13 has no heading in the transcription; it is taken to start where Eusebius turns to its subject.
+- **pearse15, Eusebius' *Theophania*** (Samuel Lee, 1843, from the Syriac), five books; Lee's numbered paragraphs are its only division, cited as chapters: `Theophania 4.12`.
+- **pearse16, Cyril of Alexandria on Luke** (R. Payne Smith, 1859, from the Syriac with the Greek catenas), by sermon: `Cyril of Alexandria, Comm. Luc. 12`. Sermons lost in the Syriac (13–20, 24, 26, 28, 30–32, 97, 98) are not there; 8–9, 113–116 and 154–156 are each printed together (as 8, 113, 154). The lemmas, the Gospel words commented on, are text.
+- **pearse17, Cyril of Alexandria on John** (Library of the Fathers 43, P. E. Pusey, 1874; 48, Thomas Randell, 1885), 12 books (7 and 8 in fragments), by book and chapter: `Commentary on John 1.1 (LF 1874-85:11)`; vol. 48's pages as `ii.264`. Pusey's Scripture references were in the margin and are not in the transcription.
+- **pearse18, Ephrem's *Prose Refutations*** of Mani, Marcion and Bardaisan (C. W. Mitchell, 1912 and 1921), from a damaged palimpsest: each of the twelve discourses is a work (`Ephrem, Against Marcion I`, `Second Discourse to Hypatius`), cited by Mitchell's English pages (vol. 2's as `ii.xxiii`). His margin summaries are left out. The transcription's xl–xlix written as lx–lxix are corrected.
+- **pearse19, Ambrose's Letters**, all 91 in the Benedictine numbering (Library of the Fathers 45, 1881), by letter and section: `Ambrose, Ep. 21.4`. Letter 0 is Gratian's letter that letter 1 answers. NPNF2 10 has twelve of them: a citation of one of those still goes to NPNF, with a pointer to this translation; the rest come from here. Each letter's summary is editorial.
+- **pearse20, Optatus, *Against the Donatists*** (O. R. Vassall-Phillips, 1917), seven books, by book and chapter: `Optatus 2.2`. Book 2 has no heading for chapter 25. The appendix of documents (the *Gesta apud Zenophilum*, Constantine's letters) is left out: not Optatus' own.
+- **pearse21, Philoxenus of Mabbogh's thirteen *Discourses*** (E. A. Wallis Budge, 1894), by discourse: `Philoxenus, Discourse 4`. "[P. 159]" in the text is the page of Budge's Syriac.
+- **pearse22, Severus of Antioch, *A Collection of Letters*** (E. W. Brooks, Patrologia Orientalis 12 and 14, 1915–20), 118 letters, many only extracts quoted by later writers, by letter: `Severus of Antioch, Letter 37`.
+- **pearse23, Severus of Antioch, Homily 52, *On the Maccabees*** (W. Emery Barnes, in Bensly's *Fourth Book of Maccabees … in Syriac*, 1895), by Barnes's sections: `Severus, Hom. 52.5`. The transcription has no page numbers: cited by the pages it fills (xvii–xxxiv).
+
 Origen's *On Prayer* (William A. Curtis) is left out: its date is unknown.
 
 A Pearse volume can be cited by its label, as an NPNF volume is by series and number: `Phillips 1876:44`, `Freese 1920:126` (codex 126), or after the work to pick that translation and check the page, `Jerome, Letter 120.11 (Snapp 2009)`, `Photius, cod. 126 (Freese 1920:cod. 126)`.
@@ -410,6 +429,30 @@ Not found in a US-public-domain English translation (searched: Goodspeed 1926, G
 Westcott's *Bible in the Church*, Souter 1913, Thatcher & McNeal 1905): the Cheltenham (Mommsen) list, the
 Claromontanus list, Innocent I's letter to Exsuperius, and the Gelasian Decree's canon list (ch. 2). Goodspeed's
 appendix gives only the books each list names; Souter's appendix prints the lists in their Latin and Greek.
+
+## Web results (translations transcribed on other websites)
+
+Public-domain translations someone has already transcribed on a site other than Pearse's, converted with
+`python3 web_to_thml.py webNN --fetch` (settings in `web_works.json`). Series *Web*: cited by the volume's label
+like a Pearse volume, linked to the page of that site the passage is on (a link's label names the site). The same
+US-date rule applies.
+
+- **web01, Gregory the Great, *Morals on the Book of Job*** (Library of the Fathers 18, 21, 23, 31, Oxford 1844–50),
+  all 35 books with the Preface (book 0) and the dedicatory *Epistle to Leander* (a work of its own, chapters I–V,
+  with its notes), from Lectionary Central's transcription (lectionarycentral.com/GregoryMoralia/). Cited by book and
+  section, which run through each book: `Gregory the Great, Moralia 12.4`; a modern book.chapter.section citation
+  (`Moralia in Iob 19.21.34`) drops the chapter, with a note. The chapters are not divisions because the transcription
+  leaves out about forty of its chapter marks and the scans do not show where all of them go; the marks it has are
+  kept as editorial lines ("[iv]"). The scans (archive.org `moralsonbookofj01greg`, `moralsonbookofj02greg`,
+  `p1moralsonbookof03greguoft`, `p2moralsonbookof03greguoft`) were used to correct mistyped section numbers and
+  chapter marks (`fixes`). Book 1's section 47 and Book 30's 82 are printed twice in the book itself; Books 6, 17, 18
+  and 35 lost the "1." of their first section, which is given back. No printed pages: each section's page mark is
+  its book and section (`LF 1844-50:12.4`; the Preface's `pref.3`, the Epistle's `ep.2`). The translator's three
+  "[Note: …]" remarks are made footnotes; the short glosses ("[E. V. …]", "[Vulg.]") stay in the text, as in CCEL's
+  volumes.
+
+Not done: Ephrem's *Select Works* (J. B. Morris, Library of the Fathers 1847: the Rhythms against the Scrutinizers,
+which NPNF² 13 lacks) exists only as scans; it needs a transcription checked against the page images, like archive01.
 
 ## License
 

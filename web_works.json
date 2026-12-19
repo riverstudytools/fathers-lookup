@@ -1,0 +1,47 @@
+{
+  "_comment": "Works transcribed on websites other than Pearse's (series Web), one volume each (web01…), converted by web_to_thml.py. A translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026). Keys: site (the site's index page), base (the URL the pages are under), dir (where --fetch saves them, under texts/web), author, title, label (the citation label), translator, published, licence; works: [{id, title, pages: [{file, book, kind}]}], where kind is 'epistle' (its paragraphs 'I.', 'II.' are chapters; notes '[a]' follow a rule at the end), 'preface' or 'book' (chapters are '[iv]' marks, sections '12.' paragraphs); book is the book's number (0 for a preface), and the page label of each section (each chapter, in the epistle; there are no printed pages) is the work's or the page's page_label with {book}, {section} and {chapter}. fixes: file -> [[old, new]], each old text occurring once in that page's paragraphs, a slip in the transcription corrected.",
+  "web01": {
+    "site": "https://www.lectionarycentral.com/gregorymoraliaindex.html",
+    "base": "https://www.lectionarycentral.com/GregoryMoralia/",
+    "dir": "moralia",
+    "author": "Gregory the Great",
+    "title": "Morals on the Book of Job",
+    "label": "LF 1844-50",
+    "translator": "anonymous (the Library of the Fathers)",
+    "published": "Morals on the Book of Job, by S. Gregory the Great, translated with notes and indices, Library of the Fathers 18, 21, 23 and 31 (Oxford: John Henry Parker; London: J. G. F. and J. Rivington, 1844-50)",
+    "licence": "Published 1844-50: in the public domain in the US. Transcribed at Lectionary Central (lectionarycentral.com).",
+    "works": [
+      {"id": "ep", "title": "Epistle to Leander", "page_label": "ep.{chapter}",
+       "pages": [{"file": "Epistle.html", "kind": "epistle"}]},
+      {"id": "mor", "title": "Morals on the Book of Job", "page_label": "{book}.{section}",
+       "pages": [{"file": "Preface.html", "book": 0, "kind": "preface", "page_label": "pref.{section}"},
+                 {"file": "Book01.html", "book": 1}, {"file": "Book02.html", "book": 2}, {"file": "Book03.html", "book": 3},
+                 {"file": "Book04.html", "book": 4}, {"file": "Book05.html", "book": 5}, {"file": "Book06.html", "book": 6},
+                 {"file": "Book07.html", "book": 7}, {"file": "Book08.html", "book": 8}, {"file": "Book09.html", "book": 9},
+                 {"file": "Book10.html", "book": 10}, {"file": "Book11.html", "book": 11}, {"file": "Book12.html", "book": 12},
+                 {"file": "Book13.html", "book": 13}, {"file": "Book14.html", "book": 14}, {"file": "Book15.html", "book": 15},
+                 {"file": "Book16.html", "book": 16}, {"file": "Book17.html", "book": 17}, {"file": "Book18.html", "book": 18},
+                 {"file": "Book19.html", "book": 19}, {"file": "Book20.html", "book": 20}, {"file": "Book21.html", "book": 21},
+                 {"file": "Book22.html", "book": 22}, {"file": "Book23.html", "book": 23}, {"file": "Book24.html", "book": 24},
+                 {"file": "Book25.html", "book": 25}, {"file": "Book26.html", "book": 26}, {"file": "Book27.html", "book": 27},
+                 {"file": "Book28.html", "book": 28}, {"file": "Book29.html", "book": 29}, {"file": "Book30.html", "book": 30},
+                 {"file": "Book31.html", "book": 31}, {"file": "Book32.html", "book": 32}, {"file": "Book33.html", "book": 33},
+                 {"file": "Book34.html", "book": 34}, {"file": "Book35.html", "book": 35}]}
+    ],
+    "fixes": {
+      "_comment": "Section numbers mistyped in the transcription, checked against the scans (archive.org: moralsonbookofj01greg, moralsonbookofj02greg, p1moralsonbookof03greguoft, p2moralsonbookof03greguoft); chapter marks mistyped, or left out where the scans show them",
+      "Book01.html": [["5. Ver. 3. His substance", "6. Ver. 3. His substance"]],
+      "Book02.html": [["45. For He, Whom he thought", "[xxvi] 45. For He, Whom he thought"]],
+      "Book03.html": [["[xvi]", "[xiv]", 1]],
+      "Book06.html": [["[xix]", "[xxix]", 2]],
+      "Book08.html": [["[xliv]", "[xlvi]", 2]],
+      "Book09.html": [["58. For there are two particulars", "53. For there are two particulars"],
+                      ["5. For if we be examined", "55. For if we be examined"],
+                      ["32. For He is not a man", "Ver. 32. For He is not a man"]],
+      "Book11.html": [["65. In Sacred Writ", "[xlix] 65. In Sacred Writ"]],
+      "Book14.html": [["18. We suppose that we hold", "78. We suppose that we hold"]],
+      "Book21.html": [["30. Now it is well added", "36. Now it is well added"]],
+      "Book23.html": [["[xvi]", "[xvii]", 2], ["[xiv]", "[xxiv]", 2], ["[xxx]", "[xxv]", 1]]
+    }
+  }
+}

@@ -468,6 +468,27 @@ test('scripture: Bible reference forms', () => {
   assert.deepEqual(parseBibleRef('Ps 22'), { book: 'PSA', lo: 22000, hi: 22999 });
   assert.deepEqual(parseBibleRef('Matt 5:3-7:27'), { book: 'MAT', lo: 5003, hi: 7027 });
   assert.deepEqual(parseBibleRef('II Tim 3:16'), { book: '2TI', lo: 3016, hi: 3016 });
+  assert.deepEqual(parseBibleRef('3 Esdras 4:37'), { book: '1ES', lo: 4037, hi: 4037 });
+  assert.deepEqual(parseBibleRef('4 Ezra 14:44'), { book: '2ES', lo: 14044, hi: 14044 });
+});
+test('scripture: references printed in Pearse texts (printed_refs.py)', () => {
+  const r = f.scripture('John 1:14', { directOnly: true, limit: 1000 });
+  const pearse = r.citations.filter((c) => /tertullian\.org/.test(c.link));
+  assert.ok(pearse.some((c) => /Demonstration of the Apostolic Preaching 31 \(Robinson 1920:98\)/.test(c.citation)), pearse.map((c) => c.citation).join('; '));
+  // 'Ps. lxxxix. (lxxxviii.) 30 ff.': the Greek Psalter's number in brackets, the verse after it
+  assert.ok(f.scripture('Ps 89:30').citations.some((c) => /Philocalia/.test(c.citation)));
+});
+test('scripture: Esdras footnotes CCEL left unparsed', () => {
+  const cites = (p) => f.scripture(p).citations.map((c) => c.citation);
+  // 'Esdras iv. 38-40' (anf05 scripture_labels), '3 Esdras iv. 37, 41, 47' (the Vulgate's number), '1 Esdr' (whole book)
+  const guards = cites('1 Esdras 4:38');
+  assert.ok(guards.some((c) => /Cyprian, The Epistles of Cyprian 73\.9 \(ANF 5:389\)/.test(c)), guards.join('; '));
+  assert.ok(cites('1 Esdras 4:47').some((c) => /Commentary on the Gospel of John 6\.1 \(ANF 9:349\)/.test(c)));
+  assert.ok(cites('1 Esdras 4:41').some((c) => /Nisibene Hymns 9\.14/.test(c)));
+  // 'Ezra xiv. 44', the fourth book of Ezra, which CCEL parsed as Ezra; 'Esdras 7.35' (npnf206 scripture_labels)
+  assert.ok(cites('2 Esdras 14:44').some((c) => /Church History 3\.10\.1/.test(c)));
+  assert.equal(f.scripture('Ezra 14:44').count, 0);
+  assert.ok(cites('2 Esdras 7:35').some((c) => /Against Vigilantius 6/.test(c)));
 });
 
 // authorship cautions: spurious, pseudepigraphal and disputed works say so wherever they are returned
@@ -553,6 +574,90 @@ test("Pearse: Jerome's Letter 120, which NPNF lacks", () => {
   const t = f.resolve('Jerome, Ep. 22.30');
   assert.equal(t.passages[0].citation, 'Jerome, The Letters of St. Jerome 22.30 (NPNF2 6:35–36)');
   assert.ok(!(t.notes || []).some((n) => /Also in/.test(n)));
+});
+test('Pearse: Eusebius, Demonstratio, Praeparatio and Theophania (one file a book; notes at the foot of each)', () => {
+  const de = f.resolve('Eus. Dem. Ev. 1.1');
+  assert.equal(de.passages[0].citation, 'Eusebius of Caesarea, Demonstratio Evangelica 1.1 (Ferrar 1920:2–3)');
+  assert.equal(de.passages[0].link, 'https://www.tertullian.org/fathers/eusebius_de_03_book1.htm#p2');
+  assert.doesNotMatch(de.passages[0].text, /\{\d+\}/);   // the Greek edition's pages are left out
+  // Ferrar's second volume starts again at page 1; book 9's second 'CHAPTER 11' is 14 (fixes)
+  assert.match(f.resolve('Eusebius, Demonstratio Evangelica 6.13').passages[0].citation, /\(Ferrar 1920:ii\.13\)$/);
+  assert.ok(f.resolve('Eusebius, DE 9.14').passages.length > 0);
+  // Gifford's pages are not marked: the book and chapter stand in for them
+  const pe = f.resolve('Eusebius, Praep. Ev. 8.2');
+  assert.equal(pe.passages[0].citation, 'Eusebius of Caesarea, Praeparatio Evangelica 8.2 (Gifford 1903:8.2)');
+  assert.equal(pe.passages[0].link, 'https://www.tertullian.org/fathers/eusebius_pe_08_book8.htm');
+  assert.match(pe.passages[0].text, /Demetrius Phalereus was appointed over the king's library/);
+  // Lee's numbered paragraphs are the only division below the book: cited as 4.12
+  const th = f.resolve('Eus. Theoph. 4.12');
+  assert.equal(th.passages[0].citation, 'Eusebius of Caesarea, Theophania 4.12 (Lee 1843:232–235)');
+  assert.equal(f.resolve('Eusebius, Church History 3.25').passages[0].citation, 'Eusebius of Caesarea, Church History 3.25.1 (NPNF2 1:155)');
+});
+test('Pearse: Cyril of Alexandria on Luke (by sermon) and on John (by book and chapter)', () => {
+  const lk = f.resolve('Cyril of Alexandria, Commentary on Luke 12');
+  assert.equal(lk.passages[0].citation, 'Cyril of Alexandria, Commentary on Luke 12 (Payne Smith 1859:49)');
+  assert.match(f.resolve('Cyr. Alex., Comm. Luc. 154').passages[0].citation, /Commentary on Luke 154 \(Payne Smith 1859:722\)$/);
+  // a lemma (centred, in italics) is the text, not a heading
+  const v = f.verify('You hypocrite! does not each one of you on the sabbath loose his ox or his ass');
+  assert.equal(v.status, 'exact');
+  assert.equal(v.matches[0].citation, 'Cyril of Alexandria, Commentary on Luke 96 (Payne Smith 1859:455)');
+  const jn = f.resolve('Cyril of Alexandria, Commentary on John 1.1');
+  assert.equal(jn.passages[0].citation, 'Cyril of Alexandria, Commentary on John 1.1 (LF 1874-85:11)');
+  assert.match(f.resolve('Cyril of Alexandria, In Jo. 9.1').passages[0].citation, /\(LF 1874-85:ii\.264\)$/);   // Randell's volume
+  // Origen's Commentary on John is still Origen's
+  assert.match(f.resolve('Origen, Commentary on John 6.1').passages[0].citation, /^Origen, /);
+});
+test("Pearse: Ephrem's Prose Refutations, a discourse to a work, by Mitchell's pages", () => {
+  const m = f.resolve('Ephrem, Against Marcion I');
+  assert.equal(m.passages[0].citation, 'Ephraim the Syrian, Against Marcion I (Mitchell 1912-21:ii.xxiii)');
+  assert.equal(m.passages[0].link, 'https://www.tertullian.org/fathers/ephraim2_2_marcion1.htm');
+  assert.match(m.passages[0].text, /^To the true Scriptures of the Church/);
+  assert.match(f.resolve("Ephraim, Against Bardaisan's Domnus").passages[0].citation, /\(Mitchell 1912-21:ii\.i\)$/);
+  assert.match(f.resolve('Ephraim, Second Discourse to Hypatius').passages[0].citation, /\(Mitchell 1912-21:xxix\)$/);
+  // the margin summaries are left out of the text
+  assert.notEqual(f.verify('The Prison for Darkness not built from Darkness').status, 'exact');
+});
+test("Pearse: Ambrose's Letters (all 91, LF 1881) beside NPNF's selection", () => {
+  const r = f.resolve('Ambrose, Ep. 21.4');
+  assert.equal(r.passages[0].citation, 'Ambrose of Milan, Letters 21.4 (LF 1881:138–139)');
+  assert.equal(r.passages[0].link, 'https://www.tertullian.org/fathers/ambrose_letters_03_letters21_30.htm#p138');
+  assert.ok(r.notes.some((n) => /NPNF2 10 gives only a summary/.test(n)));
+  // a letter NPNF has is still NPNF's, with a pointer to the other translation
+  const n = f.resolve('Ambrose, Letter 18');
+  assert.match(n.passages[0].citation, /\(NPNF2 10:/);
+  assert.ok(n.notes.some((x) => /Also in LF 1881/.test(x)));
+  assert.match(f.resolve('Ambrose, Ep. 7').passages[0].citation, /^Ambrose of Milan, Letters 7 \(LF 1881:20\)/);
+});
+test('Pearse: Optatus, Philoxenus and Severus of Antioch', () => {
+  const o = f.resolve('Optatus 2.2');
+  assert.equal(o.passages[0].citation, 'Optatus, Against the Donatists 2.2 (Vassall-Phillips 1917:64)');
+  assert.match(f.resolve('Opt. Contra Parm. 1.10').passages[0].citation, /^Optatus, Against the Donatists 1\.10 /);
+  // one discourse to a file, no anchors (page_chapters)
+  assert.match(f.resolve('Philoxenus, Discourse 4').passages[0].citation, /^Philoxenus, Discourses 4 \(Budge 1894:69/);
+  assert.match(f.resolve('Severus of Antioch, Letter 37').passages[0].citation, /A Collection of Letters 37 \(Brooks 1915-20:120/);
+  const h = f.verify('Our Law, O Antiochus, is verily The Law');
+  assert.equal(h.status, 'exact');
+  assert.equal(h.matches[0].citation, 'Severus of Antioch, Homily 52, On the Maccabees 5 (Barnes 1895:xvii-xxxiv)');
+  // Sulpitius Severus is still himself
+  assert.match(f.resolve('Sulpicius Severus, Life of St. Martin 1').passages[0].citation, /^Sulpitius Severus/);
+});
+test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
+  const m = f.resolve('Gregory the Great, Moralia 12.4');
+  assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');
+  assert.equal(m.passages[0].link, 'https://www.lectionarycentral.com/GregoryMoralia/Book12.html');
+  assert.match(m.passages[0].text, /^4\. In this place, Turn from him/);
+  // the transcription's chapter marks are incomplete: a modern book.chapter.section citation drops the chapter
+  const c = f.resolve('Greg. Magn., Mor. in Iob 10.15.29');
+  assert.equal(c.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 10.29 (LF 1844-50:10.29)');
+  assert.ok(c.notes.some((n) => /^LF 1844-50 prints only the paragraph \(section\) numbers .* chapter 15 is left out/.test(n)));
+  // section numbers mistyped in the transcription, corrected from the scans (Book 9's '58.' is 53)
+  assert.match(f.resolve('Gregory the Great, Moralia 9.53').passages[0].text, /^53\. For there are two particulars/);
+  // the preface is book 0; the dedicatory letter is a work of its own, its notes kept
+  assert.equal(f.resolve('Gregory the Great, Moralia 0.3').passages[0].citation, 'Gregory the Great, Morals on the Book of Job 0.3 (LF 1844-50:pref.3)');
+  const l = f.resolve('Gregory the Great, Ad Leandrum 3');
+  assert.match(l.passages[0].text, /^III\. But be it known/);
+  assert.equal(f.resolve('Gregory the Great, Epistle to Leander 1').passages[0].citation, 'Gregory the Great, Epistle to Leander 1 (LF 1844-50:ep.1)');
+  assert.equal(f.linkSite('web01'), 'lectionarycentral.com');
 });
 test('Pearse: the Marcionite and Anti-Marcionite prologues (short, given whole)', () => {
   const m = f.resolve('Marcionite Prologues');

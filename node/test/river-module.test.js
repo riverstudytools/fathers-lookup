@@ -71,7 +71,9 @@ test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fath
   assert.ok(verse.count > 10);
   for (const c of verse.citations) {
     assert.ok(c.start_key <= 1014 && c.end_key >= 1014, 'every citation covers John 1:14');
-    assert.match(c.scan_url, /^https:\/\/ccel\.org\//);
+    // Pearse and Web volumes have no scans: their printed references (printed_refs.py) link to the page they are on
+    if (c.scan_url === null) assert.match(c.link, /^https:\/\/www\.(tertullian\.org|lectionarycentral\.com)\//);
+    else assert.match(c.scan_url, /^https:\/\/ccel\.org\//);
   }
   const chapter = ops.forPassage({ usfm: 'jhn', chapter: 1, fromVerse: 1, toVerse: 999 });
   assert.ok(chapter.count > verse.count);
@@ -175,7 +177,7 @@ test('documents: sentences', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   // A whole book is its contents; a volume and the volume list too.
   assert.ok(ops.document({ ref: 'AH 3' }).blocks.every((b) => b.type === 'link'));
   assert.ok(ops.document({ ref: 'anf01' }).blocks.length > 5);
-  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 48);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14, Pearse 1–3, 5, 7–12, Archive 1
+  assert.equal(ops.document({ ref: 'anf' }).blocks.length, 60);   // ANF 1–9, NPNF1 1–14, NPNF2 1–14, Pearse 1–3, 5, 7–23, Archive 1, Web 1
   // A Pearse volume: named by its work, linked to tertullian.org
   const mac = ops.document({ ref: 'pearse01' });
   assert.equal(mac.title, 'Macarius Magnes, Apocriticus');
@@ -227,7 +229,7 @@ test('searchDocuments: results River can open', { skip: !haveDb && 'no fathers.s
   const { results } = ops.searchDocuments({ q: 'succession of bishops', limit: 20 });
   assert.ok(results.length > 2);
   for (const r of results) {
-    assert.match(r.ref, /^(?:anf|npnf[12])\d\d\/[A-Za-z0-9._]+#/);
+    assert.match(r.ref, /^(?:anf|npnf[12]|pearse|archive)\d\d\/[A-Za-z0-9._]+#/);
     assert.ok(r.title && r.snippet && r.detail);
     // The hit's paragraph is marked, unless it is all of its chapter.
     const doc = ops.document({ ref: r.ref });

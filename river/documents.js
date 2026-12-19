@@ -46,15 +46,15 @@ const BOOK_NAMES = {
 };
 
 // volumes are anfNN, npnf1NN, npnf2NN; CCEL's NPNF division ids have capitals and underscores ('vi.VIII.I', 'ii.I_1')
-const DOC_REF_RE = /^((?:anf|npnf[12]|pearse|archive)\d\d)(?:\/([a-z0-9._]+)(?:#([a-z0-9._\-]*)(?:~([a-z0-9._\-]+))?)?)?$/i;
-// series whose volumes are named by title and translator, not by number (Pearse's texts; archive.org scans)
-const LABELED = new Set(['Pearse', 'Archive']);
+const DOC_REF_RE = /^((?:anf|npnf[12]|pearse|archive|web)\d\d)(?:\/([a-z0-9._]+)(?:#([a-z0-9._\-]*)(?:~([a-z0-9._\-]+))?)?)?$/i;
+// series whose volumes are named by title and translator, not by number (Pearse's texts; archive.org scans; other websites)
+const LABELED = new Set(['Pearse', 'Archive', 'Web']);
 
 /** 'ANF 1'; a Pearse volume, one work, by its title: 'Macarius Magnes, Apocriticus'. */
 function volName(v) {
   return LABELED.has(v.series) ? v.title : `${v.series} ${v.vol_num}`;
 }
-const PASSAGE_RE = /^((?:anf|npnf[12]|pearse|archive)\d\d)\/([a-z0-9._]+-p\d+)(?:~([a-z0-9._]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
+const PASSAGE_RE = /^((?:anf|npnf[12]|pearse|archive|web)\d\d)\/([a-z0-9._]+-p\d+)(?:~([a-z0-9._]+-p\d+))?(?:\[(\d+)(?:-(\d+))?\])?$/i;
 // Sentences after a citation: 'AH 3.3.2[1]', 'AH 3.24.1 [1-2]'.
 const SENTENCES_RE = /\s*\[\s*(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\]\s*$/;
 
@@ -198,7 +198,7 @@ class FatherDocuments {
   q(sql) { return this.f.q(sql); }
 
   volumes() {
-    return this.q("SELECT vol_id, series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 ELSE 5 END, vol_num").all();
+    return this.q("SELECT vol_id, series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 WHEN 'Archive' THEN 5 ELSE 6 END, vol_num").all();
   }
 
   divs(vol) {
@@ -605,7 +605,7 @@ class FatherDocuments {
       ref: 'anf',
       title: 'Church Fathers',
       subtitle: 'The volumes in this module: Ante-Nicene Fathers (ANF), Nicene and Post-Nicene Fathers (NPNF), works from '
-        + "Roger Pearse's Additional Texts (tertullian.org), and public-domain books scanned at archive.org",
+        + "Roger Pearse's Additional Texts (tertullian.org), public-domain books scanned at archive.org, and public-domain translations transcribed on other websites",
       blocks: this.volumes().map((v) => ({ type: 'link', text: volName(v), detail: LABELED.has(v.series) ? `tr. ${v.label}` : v.title || '',
                                            ref: v.vol_id })),
     };
@@ -626,7 +626,8 @@ class FatherDocuments {
       up: { ref: 'anf', title: 'Church Fathers' },
       prev: nav(vols[i - 1]), next: nav(vols[i + 1]),
       links: [LABELED.has(v.series)
-        ? { label: v.series === 'Pearse' ? 'This work at tertullian.org' : 'This book at archive.org', url: v.ccel_base }
+        ? { label: v.series === 'Pearse' ? 'This work at tertullian.org' : v.series === 'Archive' ? 'This book at archive.org'
+            : `This work at ${this.f.linkSite(vol)}`, url: v.ccel_base }
         : { label: 'This volume at CCEL', url: `${v.ccel_base}.html` }],
     };
   }

@@ -2,7 +2,7 @@
 'use strict';
 /**
  * mcp-server.js — MCP server that lets an AI look up, search and verify the Church Fathers
- * (ANF/NPNF, works from Roger Pearse's Additional Texts, and public-domain books scanned at archive.org, as imported into fathers.sqlite) and hand back links you can check.
+ * (ANF/NPNF, works from Roger Pearse's Additional Texts, public-domain books scanned at archive.org, and public-domain translations transcribed on other websites (Gregory's Morals on Job), as imported into fathers.sqlite) and hand back links you can check.
  *
  *   node mcp-server.js [--db PATH] [--links PATH] [--target ccel|earlychristianbible]
  *
@@ -60,7 +60,7 @@ const reply = (obj) => ({
 
 server.registerTool('lookup_reference', {
   title: 'Look up a Church Fathers reference',
-  description: 'Resolve a citation to the exact ANF/NPNF (or Pearse, or archive.org) text, printed page(s), scan link(s) and passage link. ' +
+  description: 'Resolve a citation to the exact ANF/NPNF (or Pearse, archive.org or other online) text, printed page(s), scan link(s) and passage link. ' +
     'Accepts the usual scholarly forms: "Irenaeus, Adv. Haer. III.iii.2", "AH 3.3.1-3", "Dial. 81.4", "1 Apol. 66", ' +
     '"Ign. Smyrn. 8", "1 Clem. 42", "Mart. Pol. 9", a page ("ANF 1:415"), or a citation with the page it claims ' +
     '("Haer. 3.3.2 (ANF 1:415)"), which is then checked.',

@@ -22,6 +22,7 @@ _comment). What it does:
 Everything else on the page (navigation, the title page, contents, Pearse's own notes) is left out.
 """
 import argparse
+import codecs
 import html
 import json
 import os
@@ -34,6 +35,8 @@ from xml.sax.saxutils import escape, quoteattr
 
 import lxml.html
 from lxml import etree
+
+from printed_refs import mark_xml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = "https://www.tertullian.org/fathers/"
@@ -108,6 +111,9 @@ def greek_fonts(root):
 # ---------------------------------------------------------------- reading the pages
 
 PB_RE = re.compile(r'<a\s+name="p(\w+)"\s*>\s*<span\s+class="?pb"?\s*>\s*\|?\s*\w*\s*</span>\s*</a>', re.I)
+# Lee's Theophania: '<A HREF="#2"><SPAN CLASS=pb>|2</SPAN></A>'
+HREF_PB_RE = re.compile(r'<a\s+href="#\w+"\s*>\s*<span\s+class="?pb"?\s*>\s*\|\s*(\w+)\s*</span>\s*</a>', re.I)
+EMPTY_PB_ANCHOR_RE = re.compile(r'<a\s+name="p\w+"\s*>\s*<span\s+class="?pb"?\s*>\s*</span>\s*</a>', re.I)
 EMPTY_PB_RE = re.compile(r'<span\s+class="?pb"?\s*>\s*</span>', re.I)
 FNREF_RE = re.compile(
     r'(?:<sup>\s*)?<a\s+href="[^"#]*_fn\.html?#(\w+)"[^>]*>\s*(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?\s*</a>'
@@ -120,10 +126,26 @@ BLOCKS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "pre"}
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 
 
-def load(path, same_page_notes=False, inline_notes=False, drop_markers=False):
-    with open(path, encoding="utf-8", errors="replace") as f:
+def _cp1252_bytes(err):
+    """A byte that is not UTF-8 is read as Windows-1252: a stray 'ü' (0xfc) in a UTF-8 page."""
+    return err.object[err.start:err.end].decode("cp1252", errors="replace"), err.end
+
+
+codecs.register_error("cp1252_fallback", _cp1252_bytes)
+
+
+def load(path, same_page_notes=False, inline_notes=False, drop_markers=False, fixes=(), remove=()):
+    with open(path, encoding="utf-8", errors="cp1252_fallback") as f:
         s = f.read()
+    for pat in remove:   # remove_patterns: '[<font size="1">margin summary</font>]' run into the text
+        s = re.sub(pat, "", s, flags=re.S | re.I)
+    for old, new in fixes:   # a slip in the transcription, corrected in the work's settings
+        if s.count(old) != 1:
+            raise SystemExit(f"fixes: {old!r} is in {os.path.basename(path)} {s.count(old)} times, not once")
+        s = s.replace(old, new)
+    s = EMPTY_PB_ANCHOR_RE.sub("", s)   # '<A NAME="p147"><SPAN CLASS=pb></SPAN></A>': a stray repeat
     s = PB_RE.sub(r'<pbmark n="\1"></pbmark>', s)
+    s = HREF_PB_RE.sub(r'<pbmark n="\1"></pbmark>', s)
     s = EMPTY_PB_RE.sub("", s)
     s = FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
     if same_page_notes:
@@ -135,6 +157,19 @@ def load(path, same_page_notes=False, inline_notes=False, drop_markers=False):
     root = lxml.html.fromstring(s)
     greek_fonts(root)
     return root
+
+
+def _own_text(el):
+    """A blockquote whose text is its own, not in paragraphs inside it (Gifford's verse quotations): a block."""
+    if any(isinstance(c.tag, str) and c.tag in BLOCKS | {"blockquote", "div", "table"} for c in el):
+        return False
+    return bool((el.text or "").strip() or any((c.tail or "").strip() for c in el))
+
+
+def _only_links(el):
+    """A paragraph whose words are all in links to places on its page: a table of contents."""
+    linked = "".join("".join(a.itertext()) for a in el.iter("a") if (a.get("href") or "").startswith("#"))
+    return bool(linked.strip()) and re.sub(r"\W", "", linked) == re.sub(r"\W", "", el.text_content())
 
 
 def events(el, table=None):
@@ -153,7 +188,7 @@ def events(el, table=None):
                         yield "anchor", a.get("name").strip().lstrip("#")
                 yield "block", cell
             continue
-        elif ch.tag in BLOCKS:
+        elif ch.tag in BLOCKS or (ch.tag in ("blockquote", "div") and _own_text(ch)):
             for a in ch.iter("a"):
                 if a.get("name"):
                     yield "anchor", a.get("name").strip().lstrip("#")   # '<A NAME="#13">' on some notes pages
@@ -172,12 +207,34 @@ def events(el, table=None):
             yield "stray", ch.tail
 
 
+def pb_tag(n, page_url=None, anchor=None, with_id=True):
+    """<pb n="28" id="p28"/>; in a work on several pages, with its page's URL ('link'), the importer's link for it."""
+    link = f" link={quoteattr(page_url + ('#p' + anchor if anchor else ''))}" if page_url else ""
+    pid = f" id={quoteattr('p' + n)}" if with_id else ""
+    return f"<pb n={quoteattr(n)}{pid}{link}/>"
+
+
 class Inline:
     """The ThML for a block's content, and its plain text."""
 
-    def __init__(self, notes, counts, used):
+    def __init__(self, notes, counts, used, drop_classes=()):
         self.notes, self.counts, self.used = notes, counts, used
         self.missing = []
+        self.note_ids = set()
+        self.drop_classes = set(drop_classes)
+        self.prefix = ""     # page_notes: the page's number, so each page's note ids differ
+        self.page_prefix = ""   # page_prefix: 'ii.', the second volume's pages
+        self.page_url = None    # a work on several pages: each page mark links to its own page
+        self.restart_prefix = None   # restart_prefix: where the pages start again (a second volume), this prefix
+        self.last_page = None
+
+    def page_label(self, raw):
+        """The page's citation label: the printed number, with the second volume's prefix once the numbers restart."""
+        if self.restart_prefix and raw.isdigit():
+            if self.last_page is not None and int(raw) < self.last_page - 50 and not self.page_prefix:
+                self.page_prefix = self.restart_prefix
+            self.last_page = int(raw)
+        return self.page_prefix + raw
 
     def render(self, el):
         self.thml, self.plain, self.roman = [], [], []   # roman: text outside <i>
@@ -196,9 +253,9 @@ class Inline:
         for ch in el:
             tag = ch.tag if isinstance(ch.tag, str) else ""
             if tag == "pbmark":
-                n = ch.get("n")
+                n = self.page_label(ch.get("n"))
                 self.counts["pb"] += 1
-                self.thml.append(f"<pb n={quoteattr(n)} id={quoteattr('p' + n)}/>")
+                self.thml.append(pb_tag(n, self.page_url, ch.get("n")))
             elif tag == "fnref" and ch.get("inline"):
                 self.thml.append(f"\x00{ch.get('n')}\x00")   # its note follows the chapter: resolved later
             elif tag == "fnref":
@@ -209,13 +266,19 @@ class Inline:
                     self.missing.append(n)
                 else:
                     self.counts["note"] += 1
-                    nid = "fn" + n if n not in self.used else f"fn{n}-2"   # one note marked twice
+                    nid = f"fn{self.prefix}{n}"
+                    k = 2
+                    while nid in self.note_ids:   # one note marked twice or more: fn11-2, fn11-3
+                        nid, k = f"fn{self.prefix}{n}-{k}", k + 1
+                    self.note_ids.add(nid)
                     self.used.add(n)
                     self.thml.append(f'<note place="end" n={quoteattr(n)} id={quoteattr(nid)}>{body}</note>')
             elif tag == "br":
                 self._text(" ", italic)
             elif tag in ("script", "style", "img"):
                 pass
+            elif self.drop_classes and set((ch.get("class") or "").split()) & self.drop_classes:
+                pass   # '<span class="greekno">{2}</span>': the Greek edition's pages
             else:
                 self._walk(ch, italic or tag in ("i", "em"))
             self._text(ch.tail, italic)
@@ -303,8 +366,13 @@ def roman_to_int(s):
     return total
 
 
+ORDINALS = {w: i for i, w in enumerate("first second third fourth fifth sixth seventh eighth ninth tenth eleventh "
+                                       "twelfth thirteenth fourteenth fifteenth".split(), 1)}
+
+
 def num(s):
-    return int(s) if s.isdigit() else roman_to_int(s) if re.fullmatch(r"[IVXLCivxlc]+", s) else 0
+    return (int(s) if s.isdigit() else roman_to_int(s) if re.fullmatch(r"[IVXLCivxlc]+", s)
+            else ORDINALS.get(s.lower(), 0))
 
 
 class Div:
@@ -335,18 +403,23 @@ class Div:
 def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     counts = {"pb": 0, "note": 0, "note_missing": 0, "text": 0, "editorial": 0, "books": 0, "chapters": 0}
     notes = read_notes(os.path.join(src, cfg["notes"]), counts) if cfg.get("notes") else {}
-    same_page = cfg.get("notes") in cfg["pages"]
+    page_notes = bool(cfg.get("page_notes"))   # each page's notes are at its foot: '<A NAME="#3"></A>3. …'
+    same_page = cfg.get("notes") in cfg["pages"] or page_notes
+    book_head_re = re.compile(cfg["book_heading"]) if cfg.get("book_heading") else None
+    unused_page_notes = []
     inline_notes = bool(cfg.get("inline_notes"))
     unpaged = cfg.get("unpaged")          # 'cod. {n}': no printed pages; each chapter is cited by its number
     text_block = cfg.get("text_block")    # {starts, chapter, heading, title}: the paragraph where the text starts
     back = cfg.get("back")                # {title, until}: what follows the text, kept as editorial
     used = set()
-    inline = Inline(notes, counts, used)
+    inline = Inline(notes, counts, used, cfg.get("drop_classes", ()))
+    inline.restart_prefix = cfg.get("restart_prefix")
     book_re = re.compile(cfg["book_anchor"]) if cfg.get("book_anchor") else None
     chap_re = re.compile(cfg["chapter_anchor"]) if cfg.get("chapter_anchor") else None
     # a heading line that starts a chapter where the page has no anchor for it ('56. [Theodoret…]')
     chap_head_re = re.compile(cfg["chapter_heading"]) if cfg.get("chapter_heading") else None
     drop = set(cfg.get("drop", []))
+    drop_starts = tuple(cfg.get("drop_startswith", []))   # a running title each page repeats
     openings = tuple(cfg.get("editorial_openings", []))
     splits = cfg.get("heading_splits", {})
     book_chapters = {int(k): v for k, v in cfg.get("book_chapters", {}).items()}
@@ -361,7 +434,10 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     section = None
 
     def pb_xml(n, anchor):
-        return f'<pb n={quoteattr(n)}' + (f' id={quoteattr(anchor)}' if anchor else "") + "/>"
+        link = ""
+        if inline.page_url:   # a work on several pages: the chapter's own page
+            link = f" link={quoteattr(inline.page_url + ('#' + anchor if anchor else ''))}"
+        return f'<pb n={quoteattr(n)}' + (f' id={quoteattr(anchor)}' if anchor else "") + link + "/>"
 
     def new_chapter(parent, c, anchor, title=""):
         nonlocal pending_pb, section
@@ -369,7 +445,9 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
         d = parent.child(Div(f"{parent.id}.c{c}", parent.level + 1, title, "Chapter", c))
         counts["chapters"] += 1
         if unpaged:
-            pending_pb.append(pb_xml(unpaged.format(n=c) if c else cfg.get("unpaged_start", "pref."), anchor))
+            bk = book.n if book is not None else ""
+            pending_pb.append(pb_xml(unpaged.format(n=c, book=bk) if c else
+                                     cfg.get("unpaged_start", "pref.").format(book=bk), anchor))
             counts["pb"] += 1
         return d
     target = None          # the division paragraphs go into
@@ -392,12 +470,53 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
         d.para(thml, kind, section if d is target and state == "text" else None)
         counts[kind] += 1
 
-    for page in cfg["pages"]:
-        root = load(os.path.join(src, page), same_page, inline_notes, cfg.get("drop_note_markers"))
+    def new_book(n, label):
+        nonlocal book, target, section
+        section = None
+        book = work.child(Div(f"ii.{roman(n)}", 2, f"Book {label}", "Book", n))
+        counts["books"] += 1
+        target = book
+        if n in book_chapters:
+            c = book_chapters[n]
+            target = book.child(Div(f"{book.id}.c{c}", 3, "Proem" if c == 0 else f"Chapter {roman(c).upper()}",
+                                    "Chapter", c))
+            counts["chapters"] += 1
+            if unpaged:
+                pending_pb.append(pb_xml(cfg.get("unpaged_start", "pref.").format(book=n) if c == 0 else
+                                         unpaged.format(n=c, book=n), ""))
+                counts["pb"] += 1
+
+    for pi, page in enumerate(cfg["pages"], 1):
+        root = load(os.path.join(src, page), same_page, inline_notes, cfg.get("drop_note_markers"),
+                    cfg.get("fixes", {}).get(page, ()), cfg.get("remove_patterns", ()))
         body = root.find("body") if root.find("body") is not None else root
+        inline.page_prefix = cfg.get("page_prefix", {}).get(page, inline.page_prefix)   # from this page on
+        if len(cfg["pages"]) > 1 or cfg.get("_start_pb"):
+            inline.page_url = BASE + page   # its page marks link to their own page
+        if page in cfg.get("page_starts", {}):   # the printed page the file starts on, before its first marker
+            n = cfg["page_starts"][page]
+            if n.isdigit():
+                inline.last_page = int(n)
+            pending_pb.append(pb_tag(n, inline.page_url, with_id=False))   # its id is the page's own marker's
+            counts["pb"] += 1
+        if page in cfg.get("notes_pages", {}):   # this page's notes are on a notes page of its own
+            inline.notes = read_notes(os.path.join(src, cfg["notes_pages"][page]), counts)
+            inline.used = set()
+            inline.prefix = f"{pi}-"
+        if page_notes:
+            inline.notes = read_notes(os.path.join(src, page), counts)
+            inline.used = set()
+            inline.prefix = f"{pi}-" if not cfg.get("_start_pb") else f"{ids[1]}.{pi}-"   # page_works: each its own
+        if cfg.get("page_chapters") and page in cfg["page_chapters"] and state == "text":
+            # each file is one chapter (Philoxenus: a discourse to a file, with no anchors)
+            c = cfg["page_chapters"][page]
+            target = new_chapter(book or work, c, "", cfg.get("page_chapter_title", "Chapter {n}").format(n=c))
+            heading_anchor = False
         for kind, x in events(body, cfg.get("table")):
             if state == "post":
                 break
+            if page_notes and kind == "anchor" and x.isdigit() and x in inline.notes:
+                break   # the page's notes: the rest of the page
             if kind == "anchor":
                 if state == "pre" and x == cfg.get("front"):
                     state, target = "front", front
@@ -406,15 +525,7 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 if state != "text":
                     continue
                 if book_re and (m := book_re.match(x)):
-                    n = num(m.group(1))
-                    book = work.child(Div(f"ii.{roman(n)}", 2, f"Book {m.group(1)}", "Book", n))
-                    counts["books"] += 1
-                    target = book
-                    if n in book_chapters:
-                        c = book_chapters[n]
-                        target = book.child(Div(f"{book.id}.c{c}", 3, "Proem" if c == 0 else f"Chapter {roman(c).upper()}",
-                                                "Chapter", c))
-                        counts["chapters"] += 1
+                    new_book(num(m.group(1)), m.group(1))
                 elif chap_re and (m := chap_re.match(x)):
                     c = num(m.group(m.lastindex))
                     parent = book or work
@@ -429,7 +540,7 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
             if kind == "hr":
                 continue
             if kind == "pb":
-                pb = f'<pb n={quoteattr(x)} id={quoteattr("p" + x)}/>'
+                pb = pb_tag(inline.page_label(x), inline.page_url, x)
                 if state in ("front", "text", "back"):
                     pending_pb.append(pb)
                     counts["pb"] += 1
@@ -457,6 +568,8 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
             if inline_notes and x.tag == "p" and "small" in (x.get("class") or "").split() and state == "text":
                 (target or work).notes.update(note_block(x, counts))   # the notes of the chapter just read
                 continue
+            if cfg.get("contents_links") and _only_links(x):
+                continue   # the page's list of its chapters: '<a href="#SERMON XII.">Sermon 12.</a>'
             thml, plain, roman_text = inline.render(x)
             if not plain:
                 if thml:   # only page breaks
@@ -473,11 +586,16 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     continue
                 put(back_div, thml, "editorial")
                 continue
-            if plain in drop:
+            if plain in drop or drop_starts and plain.startswith(drop_starts):
                 continue
             if state == "front":
                 put(front, thml, "editorial")
                 continue
+            if book_head_re and state == "text" and (mb := book_head_re.match(plain)):
+                n = num(next(g for g in mb.groups() if g))   # the first group that matched
+                if not (book is not None and book.n == n):
+                    new_book(n, str(n))
+                continue   # 'BOOK 1': the book's heading
             if target is None:
                 target = work
             if chap_head_re and not heading_anchor and (mh := chap_head_re.match(plain)):
@@ -521,6 +639,9 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 continue
             if cfg.get("numbered_sections") and state == "text" and (mn := re.match(r"^(\d{1,3})\.\s", plain)):
                 section = int(mn.group(1))   # '12. Psalm 26: …': the translator's section numbers
+            if cfg.get("numbered_chapters") and state == "text" and (mn := re.match(r"^(\d{1,3})\.\s", plain)):
+                # '12. …': the only division below the book (Lee's Theophania), so cited as a chapter: 4.12
+                target = new_chapter(book or work, int(mn.group(1)), "", f"§ {mn.group(1)}")
             kind_ = "text"
             if set((x.get("class") or "").split()) & set(cfg.get("editorial_classes", [])):
                 put(target, thml, "editorial")   # <p class="smallish">: the transcriber's remarks
@@ -541,6 +662,21 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 kind_ = "editorial"   # a heading, or the translator's note in italics
             if openings and plain.startswith(openings):
                 kind_ = "editorial"
+            if cfg.get("editorial_pattern") and re.match(cfg["editorial_pattern"], plain):
+                kind_ = "editorial"   # a heading the page does not mark: '[P. 26] THE SECOND DISCOURSE: …'
+            if re.match(r"\[(?:Selected |All )?[Ff]ootnotes", plain):
+                kind_ = "editorial"   # '[Footnotes moved to the end and numbered]': the transcriber's remark
+            if not re.search(r"\w", plain):
+                kind_ = "editorial"   # '------------------': a rule
+            centred = (x.get("align") or "").lower() == "center"
+            all_italic = not re.search(r"\w", re.sub(r"[\[\]().,;:—\-]", "", roman_text))
+            if cfg.get("center_italic_text") and centred and all_italic and not is_heading and re.search(r"\w", plain):
+                put(target, thml, "text")   # a lemma: the Gospel words commented on (Cyril), centred, in italics
+                continue
+            if cfg.get("center_editorial") and centred:
+                kind_ = "editorial"   # a centred line is a heading: 'The Object and Contents of the Work.'
+                if re.fullmatch(r"(?i)chapter\s+\w+\.?(?:\s*\((?:\d+|[a-d])\))?", target.title or "") and target.np == 1:
+                    target.title = plain[:200]
             if cfg.get("bold_headings") and plain and "".join(
                     "".join(b.itertext()) for b in x.iter("b", "strong") if b.getparent().tag not in ("b", "strong")
             ).split() == plain.split():
@@ -557,7 +693,13 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     break
             put(target, thml, kind_)
 
+        if page_notes or page in cfg.get("notes_pages", {}):
+            unused_page_notes += [f"{page}#{k}" for k in sorted(set(inline.notes) - inline.used, key=int)]
+
     (back_div if back_div and back_div.items else work).items.extend(pending_pb)
+    if unused_page_notes:
+        print(f"  warning: {len(unused_page_notes)} footnotes have no marker in the text: {unused_page_notes[:10]}",
+              file=sys.stderr)
     if inline_notes:
         resolve_notes(work, counts, note_missing)
         if note_missing:
@@ -592,7 +734,8 @@ def main():
     with open(args.config, encoding="utf-8") as f:
         cfg = json.load(f)[args.vol]
     if args.fetch:
-        fetch(["index.htm"] + cfg["pages"] + ([cfg["notes"]] if cfg.get("notes") else []), args.src)
+        fetch(["index.htm"] + cfg["pages"] + ([cfg["notes"]] if cfg.get("notes") else [])
+              + list(cfg.get("notes_pages", {}).values()), args.src)
     out = args.out or os.path.join(HERE, "texts", f"{args.vol}.xml")
     if cfg.get("excluded"):
         sys.exit(f"{args.vol} is excluded: {cfg['excluded']}")
@@ -602,9 +745,10 @@ def main():
         base = cfg["url"].rsplit("/", 1)[0] + "/"
         parts, counts = [], {}
         for i, pw in enumerate(cfg["page_works"], 1):
-            sub = {**cfg, **{k: v for k, v in pw.items() if k not in ("page", "label")}, "pages": [pw["page"]]}
+            sub = {**cfg, **{k: v for k, v in pw.items() if k not in ("page", "label", "start_page")}, "pages": [pw["page"]]}
             sub.pop("page_works")
-            sub["_start_pb"] = f'<pb n={quoteattr(pw["label"])} link={quoteattr(base + pw["page"])}/>'
+            # cited by its label, or where the page has printed pages, by the page it starts on (start_page)
+            sub["_start_pb"] = f'<pb n={quoteattr(pw.get("start_page", pw["label"]))} link={quoteattr(base + pw["page"])}/>'
             f_, w_, b_, c_ = convert(args.vol, sub, args.src, ids=(f"f{i:02d}", f"w{i:02d}", f"b{i:02d}"))
             parts += [d.xml() for d in (f_, w_, b_) if d is not None and d.items]
             for k, v in c_.items():
@@ -627,6 +771,8 @@ def write(args, cfg, parts, counts, out):
             f"<comments>{escape(comments)}</comments></electronicEdInfo></ThML.head>")
     xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<ThML>\n{head}\n<ThML.body>\n' + "\n".join(parts) + "\n</ThML.body>\n</ThML>\n"
     etree.fromstring(xml.encode("utf-8"), etree.XMLParser(huge_tree=True))   # it must parse
+    if cfg.get("scripture", True):   # the printed references, as <scripRef> (printed_refs.py)
+        xml, counts["scripture"] = mark_xml(xml)
     with open(out, "w", encoding="utf-8") as f:
         f.write(xml)
     print(f"{out}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))

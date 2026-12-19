@@ -124,6 +124,9 @@ const BIBLE_BOOKS = {
   TOB: 'tobit|tob', JDT: 'judith|jdt', WIS: 'wisdom of solomon|wisdom|wis', SIR: 'sirach|ecclesiasticus|sir|ecclus',
   BAR: 'baruch|bar', SUS: 'susanna|sus', BEL: 'bel and the dragon|bel', '1MA': '1 maccabees|1 macc|i maccabees',
   '2MA': '2 maccabees|2 macc|ii maccabees',
+  // the Vulgate's 3 and 4 Esdras are 1 and 2 Esdras; 4 Ezra is 2 Esdras 3–14, numbered alike
+  '1ES': '1 esdras|1 esd|1 esdr|i esdras|i esd|3 esdras|3 esd|iii esdras',
+  '2ES': '2 esdras|2 esd|2 esdr|ii esdras|ii esd|4 esdras|4 esd|iv esdras|4 ezra|iv ezra',
   MAT: 'matthew|matt|mat|mt', MRK: 'mark|mk|mrk|mar', LUK: 'luke|lk|luk', JHN: 'john|jn|jhn|joh',
   ACT: 'acts|act|ac', ROM: 'romans|rom|ro', '1CO': '1 corinthians|1 cor|1 co|i corinthians|i cor',
   '2CO': '2 corinthians|2 cor|2 co|ii corinthians|ii cor', GAL: 'galatians|gal', EPH: 'ephesians|eph',
@@ -157,10 +160,15 @@ function parseBibleRef(ref) {
 
 // ------------------------------------------------------------------ citation parsing
 
-const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2', 'Pearse', 'Archive'];
+const SERIES_ORDER = ['ANF', 'NPNF1', 'NPNF2', 'Pearse', 'Archive', 'Web'];
 // series cited by their volumes' labels ('Freese 1920:126'), not by number: Roger Pearse's Additional Texts (tertullian.org),
-// and books scanned at archive.org
-const LABELED = new Set(['Pearse', 'Archive']);
+// books scanned at archive.org, and texts transcribed on other websites
+const LABELED = new Set(['Pearse', 'Archive', 'Web']);
+/** 'https://www.lectionarycentral.com/GregoryMoralia/Book01.html' -> 'lectionarycentral.com' */
+function siteName(url) {
+  const m = /^https?:\/\/(?:www\.)?([^/:]+)/i.exec(url || '');
+  return m ? m[1] : 'the web';
+}
 const SERIES_RE = /^\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*$/i;
 const CLAIMED_PAGE_RE = /[([]\s*(ANF|NPNF\s*[12]?)\s*([IVXLC]+|\d+)\s*[:.,]\s*(?:pp?\.?\s*)?([ivxlc]+|\d+)(?:\s*[-–]\s*(\d+))?\s*[)\]]\s*$/i;
 // words that may sit between a title and its numbers: 'ch. 3', 'book III', 'sect. 2', '§ 4'
@@ -260,9 +268,10 @@ class Fathers {
     return tpl.replace(/\{(\w+)\}/g, (_, k) => (f[k] == null ? '' : String(f[k]))).replace(/#$/, '');
   }
 
-  /** Where link() goes, for a link's label: 'CCEL', 'tertullian.org', 'archive.org'. */
+  /** Where link() goes, for a link's label: 'CCEL', 'tertullian.org', 'archive.org', or a Web volume's site: 'lectionarycentral.com'. */
   linkSite(vol) {
-    const s = this.volume(vol).series;
+    const v = this.volume(vol), s = v.series;
+    if (s === 'Web') return siteName(v.ccel_base);
     return s === 'Pearse' ? 'tertullian.org' : s === 'Archive' ? 'archive.org' : 'CCEL';
   }
 
@@ -381,14 +390,14 @@ class Fathers {
   // a Pearse volume named by its translation label: '(Phillips 1876:44)', 'Freese 1920:cod. 126', '(Metlen 1937)'
   pearseClaim(ref) {
     if (this._labelRe === undefined) {
-      const labels = this.q("SELECT label FROM {p}volumes WHERE series IN ('Pearse', 'Archive') AND label IS NOT NULL").all().map((r) => r.label);
+      const labels = this.q("SELECT label FROM {p}volumes WHERE series IN ('Pearse', 'Archive', 'Web') AND label IS NOT NULL").all().map((r) => r.label);
       const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       this._labelRe = labels.length ? new RegExp(`[,;]?\\s*\\(?\\s*(${labels.map(esc).join('|')})` +
         `(?:\\s*:\\s*([^–\\-)]+?)(?:\\s*[–-]\\s*([^)]+?))?)?\\s*\\)?\\s*$`, 'i') : null;
     }
     const m = this._labelRe && this._labelRe.exec(ref);
     if (!m) return null;
-    const v = this.q("SELECT series, vol_num FROM {p}volumes WHERE series IN ('Pearse', 'Archive') AND lower(label)=lower(?)").get(m[1]);
+    const v = this.q("SELECT series, vol_num FROM {p}volumes WHERE series IN ('Pearse', 'Archive', 'Web') AND lower(label)=lower(?)").get(m[1]);
     return { claimed: { series: v.series, vol: v.vol_num, from: (m[2] || '').trim() || null, to: m[3] ? m[3].trim() : null },
              rest: ref.slice(0, m.index).trim() };
   }
@@ -594,7 +603,7 @@ class Fathers {
   }
 
   importedVolumes() {
-    return this.q("SELECT series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 ELSE 5 END, vol_num").all()
+    return this.q("SELECT series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 WHEN 'Archive' THEN 5 ELSE 6 END, vol_num").all()
       .map((v) => (LABELED.has(v.series) ? `${v.title} (${v.label})` : `${v.series} ${v.vol_num}`));
   }
 
@@ -669,7 +678,8 @@ class Fathers {
     const depth = sectionsOnly ? (hasBooks ? 2 : 1) : (hasBooks ? 1 : 0) + 1 + (hasSections ? 1 : 0);
     const names = sectionsOnly ? (hasBooks ? ['book', 'section'] : ['section'])
                                : hasBooks ? ['book', 'chapter', 'section'] : ['chapter', 'section'];
-    const series = this.volume(w.vol_id).series;
+    // the edition, for notes: 'NPNF1', or a translation by its label ('LF 1844-50 prints only the section numbers…')
+    const series = LABELED.has(this.volume(w.vol_id).series) ? this.volLabel(w.vol_id) : this.volume(w.vol_id).series;
     const where = `${this.volLabel(w.vol_id)}:${w.first_page}–${w.last_page}`;
 
     if (!start.length) {
@@ -692,7 +702,7 @@ class Fathers {
         const rows = this.q(`SELECT * FROM {p}paragraphs WHERE work_id=? AND kind='text' ORDER BY ord`).all(w.work_id);
         const res = this.pack(w.vol_id, rows, label, opts);
         res.work = { author: w.author, title: w.title, slug: w.slug };
-        res.notes = (res.notes || []).concat([LABELED.has(series)
+        res.notes = (res.notes || []).concat([LABELED.has(this.volume(w.vol_id).series)
           ? `${this.volLabel(w.vol_id)} does not number ${w.title}; the whole work is given. Cite the passage by its words (find it with verify_quote or search).`
           : `${series} does not number ${w.title}; the whole work is given. Cite it by page.`]);
         if (this.workNote(w.work_id)) res.notes.push(this.workNote(w.work_id));
