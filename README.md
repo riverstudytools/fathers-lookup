@@ -20,7 +20,7 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
 | `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 352 tests; one needs `RIVER_DIR`). |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 353 tests; one needs `RIVER_DIR`). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
@@ -406,6 +406,9 @@ Letter 120 is the same work as NPNF2 6's *Letters* (slug `the-letters-of-st-jero
 - **pearse21, Philoxenus of Mabbogh's thirteen *Discourses*** (E. A. Wallis Budge, 1894), by discourse: `Philoxenus, Discourse 4`. "[P. 159]" in the text is the page of Budge's Syriac.
 - **pearse22, Severus of Antioch, *A Collection of Letters*** (E. W. Brooks, Patrologia Orientalis 12 and 14, 1915–20), 118 letters, many only extracts quoted by later writers, by letter: `Severus of Antioch, Letter 37`.
 - **pearse23, Severus of Antioch, Homily 52, *On the Maccabees*** (W. Emery Barnes, in Bensly's *Fourth Book of Maccabees … in Syriac*, 1895), by Barnes's sections: `Severus, Hom. 52.5`. The transcription has no page numbers: cited by the pages it fills (xvii–xxxiv).
+
+- *pearse24 and pearse25 (Theodore of Mopsuestia on the Nicene Creed, Mingana 1932, and on the Lord's Prayer and the Sacraments, Mingana 1933) are excluded*: still in US copyright by date.
+- *pearse26 (Eusebius' *Onomasticon*, C. Umhau Wolf 1971) is excluded*: in US copyright by date, and its introduction page records no release by Wolf himself.
 
 Origen's *On Prayer* (William A. Curtis) is left out: its date is unknown.
 

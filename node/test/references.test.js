@@ -773,3 +773,10 @@ test("Clement's Adumbrations: four works under headings inside his Fragments (AN
   // the rest of the Fragments go on under 'II.—Nicetas'
   assert.ok(!f.resolve('Clement of Alexandria, Fragments').passages.some((p) => /^Jude, who wrote/.test(p.text || '')));
 });
+
+test('the Pearse volumes marked excluded (US copyright) are not in the database', () => {
+  const works = require('../../pearse_works.json');
+  const excluded = Object.keys(works).filter((v) => works[v].excluded);
+  for (const v of ['pearse04', 'pearse06', 'pearse24', 'pearse25', 'pearse26']) assert.ok(excluded.includes(v), v);
+  for (const v of excluded) assert.equal(db.prepare('SELECT 1 FROM volumes WHERE vol_id = ?').get(v), undefined, v);
+});

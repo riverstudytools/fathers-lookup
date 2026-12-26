@@ -588,5 +588,35 @@
       "center_editorial": true,
       "end_startswith": "[Selected notes]",
       "work_note": "Severus of Antioch's cathedral homily 52, a panegyric of the Maccabean martyrs (on 4 Maccabees), in the older of its two Syriac versions, translated by W. Emery Barnes in Bensly's introduction (1895, pp. xvii-xxxiv; the transcription does not mark the pages), cited by Barnes's sections (Homily 52.5); sections 1-2 are not numbered. Bensly's notes on the manuscripts are editorial."
+  },
+  "pearse24": {
+      "excluded": "US copyright: Mingana's translation was published in 1932, within the US copyright term (95 years); Pearse's public-domain statement follows UK law.",
+      "pages": ["theodore_of_mopsuestia_nicene_02_text.htm"],
+      "url": "https://www.tertullian.org/fathers/theodore_of_mopsuestia_nicene_02_text.htm",
+      "author": "Theodore of Mopsuestia",
+      "title": "Commentary on the Nicene Creed",
+      "label": "Mingana 1932",
+      "translator": "Alphonse Mingana",
+      "published": "Woodbrooke Studies: Christian Documents in Syriac, Arabic, and Garshuni, vol. 5 (W. Heffer & Sons, Cambridge, 1932)"
+  },
+  "pearse25": {
+      "excluded": "US copyright: Mingana's translation was published in 1933, within the US copyright term (95 years); Pearse's public-domain statement follows UK law.",
+      "pages": ["theodore_of_mopsuestia_lordsprayer_02_text.htm"],
+      "url": "https://www.tertullian.org/fathers/theodore_of_mopsuestia_lordsprayer_02_text.htm",
+      "author": "Theodore of Mopsuestia",
+      "title": "Commentary on the Lord's Prayer and on the Sacraments of Baptism and the Eucharist",
+      "label": "Mingana 1933",
+      "translator": "Alphonse Mingana",
+      "published": "Woodbrooke Studies: Christian Documents in Syriac, Arabic, and Garshuni, vol. 6 (W. Heffer & Sons, Cambridge, 1933)"
+  },
+  "pearse26": {
+      "excluded": "US copyright: Wolf's translation dates from 1971, and the introduction page records no release by Wolf himself: its public-domain statement stands under a transcription credit to Noel Wolf (2005).",
+      "pages": ["eusebius_onomasticon_02_trans.htm"],
+      "url": "https://www.tertullian.org/fathers/eusebius_onomasticon_02_trans.htm",
+      "author": "Eusebius",
+      "title": "Onomasticon",
+      "label": "Wolf 1971",
+      "translator": "C. Umhau Wolf",
+      "published": "Online edition of a translation whose foreword is dated 24 December 1971"
   }
 }
