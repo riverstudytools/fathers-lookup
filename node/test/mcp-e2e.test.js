@@ -107,6 +107,7 @@ test('list_works', async () => {
                                              'Zachariah of Mitylene, Syriac Chronicle (Hamilton-Brooks 1899)',
                                              'Pseudo-Dionysius the Areopagite, Works, vol. 1 (Parker 1897)',
                                              'Pseudo-Dionysius the Areopagite, Works, vol. 2 (Parker 1899)',
+                                             'Cosmas Indicopleustes, Christian Topography (McCrindle 1897)',
                                              'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
                                              'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));

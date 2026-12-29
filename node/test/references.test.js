@@ -761,6 +761,19 @@ test('Pearse: Pseudo-Dionysius the Areopagite (Parker 1897, 1899), by chapter an
   // the other Dionysii keep their own works
   assert.match(f.resolve('Dionysius of Alexandria 1').error, /which work of Dionysius of Alexandria/);
 });
+test('Pearse: Cosmas Indicopleustes, Christian Topography (McCrindle 1897), by book', () => {
+  const p = f.resolve('Cosmas Indicopleustes, Christian Topography 2');
+  assert.equal(p.passages[0].citation, 'Cosmas Indicopleustes, Christian Topography 2 (McCrindle 1897:23–26)');
+  assert.equal(p.passages[0].link, 'https://www.tertullian.org/fathers/cosmas_02_book2.htm');   // its first page has no mark
+  // the drop-cap letter is restored and the opening kept
+  assert.match(p.passages[0].text, /^HOW long I put off the composition of my work/);
+  assert.ok(p.notes.some((n) => /Montfaucon's columns \(Migne, PG 88\)/.test(n)));
+  assert.match(f.resolve('Cosmas, Top. Chr. 11').passages[0].text, /^THIS animal is called the rhinoceros/);
+  // the supplication and prologues are book 0; Pearse's own translation of the contents is left out
+  assert.match(f.resolve('Cosmas 0').passages[0].text, /^\[113\] This book, which embraces the whole world/);
+  assert.ok(!(f.verify('Against those who want to be Christian, but believe and profess, like those outside, that heaven is spherical').matches || [])
+    .some((m) => /^Cosmas/.test(m.citation)));
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

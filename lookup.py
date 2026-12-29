@@ -114,6 +114,7 @@ KNOWN_AUTHORS = {
     "john of ephesus": "John of Ephesus",
     "zachariah of mitylene": "Zachariah of Mitylene", "zachariah rhetor": "Zachariah of Mitylene",
     "dionysius the areopagite": "Pseudo-Dionysius the Areopagite", "pseudo-dionysius": "Pseudo-Dionysius the Areopagite",
+    "cosmas": "Cosmas Indicopleustes", "cosmas indicopleustes": "Cosmas Indicopleustes",
 }
 
 
