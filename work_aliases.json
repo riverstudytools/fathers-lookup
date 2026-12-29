@@ -3,6 +3,7 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse27": {"author": "Evagrius Scholasticus", "typed": true},
     "pearse23": {"author": "Severus of Antioch", "typed": true},
     "pearse22": {"author": "Severus of Antioch", "typed": true},
     "pearse21": {"author": "Philoxenus", "typed": true},
@@ -191,6 +192,7 @@
     "Nicephorus": { "aliases": ["Nicephorus of Constantinople", "Nicephorus I", "Nikephoros", "Niceph"], "default_work": "stichometry" },
     "Philoxenus": { "aliases": ["Philoxenus of Mabbogh", "Philoxenus of Mabbug", "Philoxenus of Hierapolis", "Philoxenos", "Xenaias", "Philox"], "default_work": "discourses" },
     "Severus of Antioch": { "aliases": ["Sev Ant", "Severus Antiochenus", "Severus of Antioch"] },
+    "Evagrius Scholasticus": { "aliases": ["Evagrius", "Evagr", "Evag", "Evagrius of Epiphania", "Evagrius Epiphaniensis", "Evagrius Scholasticus"], "default_work": "ecclesiastical-history" },
     "Optatus": { "aliases": ["Optatus of Milevis", "Optatus Milevitanus", "Opt", "St Optatus"], "default_work": "against-the-donatists" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
@@ -385,6 +387,9 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse27": {
+      "ecclesiastical-history": ["HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Ecclesiastical History", "Eccl Hist", "Church History", "Hist", "History of the Church"]
     },
     "pearse10": {
       "prologue-to-genesis": ["Preface to Genesis", "Prologue to the Pentateuch", "Preface to the Pentateuch", "Praef in Pentateuchum", "Prol Gen", "Desiderii mei"],

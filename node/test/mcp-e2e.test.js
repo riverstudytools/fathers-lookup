@@ -98,6 +98,7 @@ test('list_works', async () => {
                                              'Philoxenus, Discourses (Budge 1894)',
                                              'Severus of Antioch, A Collection of Letters (Brooks 1915-20)',
                                              'Severus of Antioch, Homily 52, On the Maccabees (Barnes 1895)',
+                                             'Evagrius Scholasticus, Ecclesiastical History (Walford 1846)',
                                              'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
                                              'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));

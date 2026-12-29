@@ -641,6 +641,19 @@ test('Pearse: Optatus, Philoxenus and Severus of Antioch', () => {
   // Sulpitius Severus is still himself
   assert.match(f.resolve('Sulpicius Severus, Life of St. Martin 1').passages[0].citation, /^Sulpitius Severus/);
 });
+test('Pearse: Evagrius, Ecclesiastical History (Walford 1846), by book and chapter', () => {
+  const e = f.resolve('Evagrius, HE 4.39');
+  assert.equal(e.passages[0].citation, 'Evagrius Scholasticus, Ecclesiastical History 4.39 (Walford 1846:241–242)');
+  assert.match(e.passages[0].text, /^AT that time Justinian, abandoning the right road/);
+  assert.equal(e.passages[0].link, 'https://www.tertullian.org/fathers/evagrius_4_book4.htm#p241');
+  // book 1's preface is chapter 0; the transcription's 'CHAPTER X' in book 5 is 13 (fixes)
+  assert.match(f.resolve('Evagrius Scholasticus, Ecclesiastical History 1.0').passages[0].text, /^EUSEBIUS PAMPHILI/);
+  assert.match(f.resolve('Evagr. Hist. Eccl. 5.13').passages[0].text, /^ABOUT this time Justin, by the advice of Sophia/);
+  // book 6 starts on p. 284: its first mark, printed |284, is 285
+  assert.equal(f.resolve('Evagrius 6.1').passages[0].citation, 'Evagrius Scholasticus, Ecclesiastical History 6.1 (Walford 1846:284–286)');
+  // Eusebius' and Socrates' HE are still theirs
+  assert.match(f.resolve('Socrates, HE 1.1').passages[0].citation, /^Socrates Scholasticus/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

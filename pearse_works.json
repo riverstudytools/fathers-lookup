@@ -618,5 +618,29 @@
       "label": "Wolf 1971",
       "translator": "C. Umhau Wolf",
       "published": "Online edition of a translation whose foreword is dated 24 December 1971"
+  },
+  "pearse27": {
+      "pages": ["evagrius_1_book1.htm", "evagrius_2_book2.htm", "evagrius_3_book3.htm", "evagrius_4_book4.htm", "evagrius_5_book5.htm", "evagrius_6_book6.htm"],
+      "url": "https://www.tertullian.org/fathers/evagrius_0_intro.htm",
+      "author": "Evagrius Scholasticus",
+      "title": "Ecclesiastical History",
+      "label": "Walford 1846",
+      "translator": "Edward Walford (unnamed in the volume; the Bodleian catalogue names him)",
+      "published": "A History of the Church in Six Books, from A.D. 431 to A.D. 594, by Evagrius: a new translation from the Greek, with an account of the author and his writings (London: Samuel Bagster and Sons, 1846)",
+      "licence": "Published 1846 (title page: M.DCCC.XL.VI): in the public domain in the US. Transcribed by Roger Pearse, 2002.",
+      "page_notes": true,
+      "editorial_classes": ["editorial"],
+      "book_heading": "^THE (\\w+) BOOK\\.?$",
+      "book_chapters": {"1": 0},
+      "chapter_heading": "^CHAPTER ([IVXL]+)\\.?$",
+      "center_editorial": true,
+      "page_starts": {"evagrius_1_book1.htm": "1", "evagrius_2_book2.htm": "43", "evagrius_3_book3.htm": "119", "evagrius_4_book4.htm": "189",
+                      "evagrius_5_book5.htm": "245", "evagrius_6_book6.htm": "284"},
+      "fixes": {"evagrius_5_book5.htm": [["CHAPTER X\n</h4>", "CHAPTER XIII\n</h4>"]],
+                "evagrius_6_book6.htm": [["<A NAME=\"p284\"><SPAN CLASS=pb>|284</SPAN></A>", "<A NAME=\"p285\"><SPAN CLASS=pb>|285</SPAN></A>"]]},
+      "_fixes": "Book 5: the heading of chapter 13 (Proclamation of Tiberius) is printed CHAPTER X; book 6 starts on p. 284 (the contents), as every book starts on a new page, so its first mark, printed |284 and followed by |286, is 285",
+      "drop": ["THE", "ECCLESIASTICAL HISTORY", "OF", "EVAGRIUS.", "------------"],
+      "drop_startswith": ["THE END OF THE ", "THE END.", "Evagrius Scholasticus, Ecclesiastical History (AD431-594)", "[Footnotes have been moved", "This text was transcribed by"],
+      "work_note": "Evagrius Scholasticus' Ecclesiastical History, six books (AD 431-594), in Edward Walford's translation (Bagster, 1846), cited by book and chapter (Ecclesiastical History 4.39) and Walford's pages; book 1's preface is chapter 0. The notes in square brackets ('[A.D. 431.]') are the volume's running titles."
   }
 }
