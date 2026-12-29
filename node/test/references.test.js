@@ -694,6 +694,12 @@ test('Pearse: Nestorius, Bazaar of Heracleides (Driver-Hodgson 1925), by book, p
   assert.equal(f.verify('They say that Christ is God alone, and behold! God is the Trinity').matches[0].citation,
     'Nestorius, Fragments (Driver-Hodgson 1925:385)');
 });
+test('Pearse: Theodore of Mopsuestia (attributed), Prologue to Acts (von Dobschütz 1898)', () => {
+  const p = f.resolve('Theod. Mops. Prol. Act. 3');
+  assert.equal(p.passages[0].citation, 'Theodore of Mopsuestia, Prologue to the Commentary on Acts 3 (von Dobschütz 1898:364–365)');
+  assert.match(p.passages[0].text, /^III\. \(1\) On this account the blessed Luke/);
+  assert.equal(p.authorship.status, 'disputed');
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

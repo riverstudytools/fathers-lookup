@@ -3,6 +3,7 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse31": {"author": "Theodore of Mopsuestia", "typed": true},
     "pearse30": {"author": "Nestorius", "typed": true, "_comment": "the Bazaar and, from its appendix, the Syriac fragments (Loofs), a work of its own"},
     "pearse29": {"author": "Palladius", "typed": true},
     "pearse28": {"author": "Palladius", "typed": true},
@@ -198,6 +199,7 @@
     "Evagrius Scholasticus": { "aliases": ["Evagrius", "Evagr", "Evag", "Evagrius of Epiphania", "Evagrius Epiphaniensis", "Evagrius Scholasticus"], "default_work": "ecclesiastical-history" },
     "Palladius": { "aliases": ["Pall", "Pallad", "Palladius of Helenopolis", "Palladius of Galatia", "Palladius Helenopolitanus"], "default_work": "lausiac-history" },
     "Nestorius": { "aliases": ["Nest", "Nestorius of Constantinople", "Nestorios"], "default_work": "the-bazaar-of-heracleides" },
+    "Theodore of Mopsuestia": { "aliases": ["Theod Mops", "Theodore Mops", "Thdr Mops", "Theodorus Mopsuestenus", "Theodore the Interpreter", "Theodorus of Mopsuestia"], "default_work": "prologue-to-the-commentary-on-acts" },
     "Optatus": { "aliases": ["Optatus of Milevis", "Optatus Milevitanus", "Opt", "St Optatus"], "default_work": "against-the-donatists" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
@@ -392,6 +394,9 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse31": {
+      "prologue-to-the-commentary-on-acts": ["Prologue to Acts", "Prologue to the Acts of the Apostles", "Prologue to the Commentary on the Acts of the Apostles", "Prol Act", "Prol in Act", "Argumentum in Acta", "Commentary on Acts, Prologue"]
     },
     "pearse30": {
       "the-bazaar-of-heracleides": ["Bazaar of Heracleides", "Bazaar of Heraclides", "Book of Heracleides", "Book of Heraclides", "Bazaar", "Liber Heraclidis", "Liber Heraclidis Damasceni", "Heracleides", "Heraclides", "Liber Her", "Apology", "Second Apology"],
@@ -1038,6 +1043,7 @@
   "authorship": {
     "_comment": "per volume, work slug -> [status, note]. Status: spurious (not by the named author), pseudepigraphal (written in another's name), misattributed (wrong author), disputed (debated), anonymous, mixed (genuine and spurious parts), revised. Works under a Pseudo- author get a default note.",
     "archive01": {"decretum-gelasianum": ["pseudepigraphal", "Issued in the name of Pope Gelasius I (492-96), and in some copies of Damasus or Hormisdas; a compilation of the sixth century or earlier, its date and origin disputed."], "stichometry": ["misattributed", "Appended to the Chronography of Nicephorus of Constantinople (9th century); the list itself is older, perhaps of 4th-century Jerusalem."], "synopsis-of-scripture": ["pseudepigraphal", "The Synopsis of Scripture is not by Athanasius (Pseudo-Athanasius, probably 6th century)."]},
+    "pearse31": {"prologue-to-the-commentary-on-acts": ["disputed", "Anonymous in its only manuscript (Naples II. Aa. 7); Ernst von Dobschütz, who published it (1898), assigned it probably to Theodore of Mopsuestia, on its style and exegesis."]},
     "pearse10": {"prologue-to-the-letters-of-paul": ["disputed", "The Vulgate prologue to Paul's letters (Primum quaeritur) is printed with Jerome's prefaces but is probably not his: Pelagius and an unknown author have been proposed."]},
     "anf01": {
       "epistle-to-the-ephesians-shorter-and-longer-versions": ["mixed", "The longer recension printed here (paragraphs tagged 'longer') is a 4th-century expansion, not by Ignatius (Pseudo-Ignatius). The middle (shorter) recension is the one generally accepted as his."],

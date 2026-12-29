@@ -110,6 +110,7 @@ KNOWN_AUTHORS = {
     "optatus": "Optatus", "philoxenus": "Philoxenus", "severus of antioch": "Severus of Antioch",
     "evagrius": "Evagrius Scholasticus", "evagrius scholasticus": "Evagrius Scholasticus",
     "palladius": "Palladius", "nestorius": "Nestorius",
+    "theodore of mopsuestia": "Theodore of Mopsuestia",
 }
 
 

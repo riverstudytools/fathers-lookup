@@ -784,5 +784,30 @@
           "This text was transcribed by"
       ],
       "work_note": "Nestorius' apology, the Bazaar of Heracleides, extant only in Syriac, in G. R. Driver and Leonard Hodgson's translation (1925), cited by book and part (Bazaar 1.1 is Book I, Part I; 1.0 the Syriac translator's preface) with the numbered sections of Book I, Part I (Bazaar 1.1.45), and by Driver and Hodgson's pages, the usual way to cite it. Following Nau, the editors move the leaves Syr. pp. 137-46 after p. 270. The '/' in the text marks a page of Bedjan's Syriac. The appendix, the Syriac fragments of Nestorius from Loofs' Nestoriana, is a work of its own (Fragments)."
+  },
+  "pearse31": {
+      "pages": [
+          "theodore_of_mopsuestia_acts_prologue_02.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/theodore_of_mopsuestia_acts_prologue_02.htm",
+      "author": "Theodore of Mopsuestia",
+      "title": "Prologue to the Commentary on Acts",
+      "label": "von Dobschütz 1898",
+      "translator": "Ernst von Dobschütz",
+      "published": "'A Hitherto Unpublished Prologue to the Acts of the Apostles (probably by Theodore of Mopsuestia)', The American Journal of Theology 2 (1898), pp. 353-387; the prologue in English, pp. 363-6",
+      "licence": "Published 1898: in the public domain in the US. Transcribed by Roger Pearse, 2007.",
+      "text_block": {
+          "starts": "PROLOGUE TO THE ACTS OF THE APOSTLES",
+          "heading": true
+      },
+      "first_page": "363",
+      "chapter_heading": "^([IVX]+)\\.\\s",
+      "chapter_heading_text": true,
+      "center_editorial": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "end_startswith": "This text was transcribed by",
+      "work_note": "The prologue to a commentary on Acts found anonymous in a Naples manuscript (Naples II. Aa. 7) and attributed by Ernst von Dobschütz, who published it in English (1898), probably to Theodore of Mopsuestia; four chapters (Prologue to Acts 3), von Dobschütz's pages 363-6. On the scope of Acts: Luke wrote it to show the ascension, the coming of the Spirit and the preaching to the Gentiles."
   }
 }
