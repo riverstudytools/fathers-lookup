@@ -105,6 +105,8 @@ test('list_works', async () => {
                                              'Theodore of Mopsuestia, Prologue to the Commentary on Acts (von Dobschütz 1898)',
                                              'John of Ephesus, Ecclesiastical History, Part 3 (Payne Smith 1860)',
                                              'Zachariah of Mitylene, Syriac Chronicle (Hamilton-Brooks 1899)',
+                                             'Pseudo-Dionysius the Areopagite, Works, vol. 1 (Parker 1897)',
+                                             'Pseudo-Dionysius the Areopagite, Works, vol. 2 (Parker 1899)',
                                              'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
                                              'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));

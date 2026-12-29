@@ -968,5 +968,145 @@
           "Greek text is rendered using"
       ],
       "work_note": "An anonymous Syriac chronicle (AD 568/9), whose books 3-6 abridge the lost Greek Church History of Zachariah Rhetor, later bishop of Mitylene; in F. J. Hamilton and E. W. Brooks' translation (1899), cited by book and chapter. Book 1's chapters 2-8 are left out by the translators, book 11 and book 12's chapters 1-3 are lost."
+  },
+  "pearse34": {
+      "pages": [
+          "areopagite_03_divine_names.htm",
+          "areopagite_06_mystic_theology.htm",
+          "areopagite_08_letters.htm",
+          "areopagite_10_liturgy.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/areopagite_01_intro.htm",
+      "author": "Pseudo-Dionysius the Areopagite",
+      "title": "Works, vol. 1",
+      "volume_title": "Works, vol. 1",
+      "label": "Parker 1897",
+      "translator": "John Parker",
+      "published": "The Works of Dionysius the Areopagite, now first translated into English from the original Greek, part 1 (London: James Parker and Co., 1897)",
+      "licence": "Published 1897 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "contents_links": true,
+      "center_editorial": true,
+      "text": "c1",
+      "chapter_anchor": "^c(\\d+)$",
+      "section_heading": "(?i)^SECTION\\s+([IVXL]+)\\.?",
+      "drop_startswith": [
+          "Dionysius the Areopagite, Works (1897)",
+          "[Footnotes moved",
+          "[Selected footnote",
+          "27 October, 1896.",
+          "CANNES,",
+          "This text was transcribed by",
+          "Greek text is rendered using"
+      ],
+      "page_works": [
+          {
+              "page": "areopagite_03_divine_names.htm",
+              "title": "On the Divine Names",
+              "label": "1",
+              "start_page": "1"
+          },
+          {
+              "page": "areopagite_06_mystic_theology.htm",
+              "title": "Mystic Theology",
+              "label": "130",
+              "start_page": "130"
+          },
+          {
+              "page": "areopagite_08_letters.htm",
+              "title": "Letters",
+              "label": "141",
+              "start_page": "141",
+              "text": "letter1",
+              "chapter_anchor": "^letter(\\d+)$",
+              "editorial_openings": [
+                  "ZENAS, one of the seventy-two disciples",
+                  "End of Dionysius the Areopagite. May his prayer be with us!",
+                  "The \"twenty hours\" which made one day almost equal"
+              ],
+              "_editorial_openings": "Parker's notes on Titus (before Letter 9) and on p. 147 (after Letter 11), and the manuscript's colophon after Letter 11"
+          },
+          {
+              "page": "areopagite_10_liturgy.htm",
+              "title": "Liturgy of St Dionysius",
+              "label": "187",
+              "start_page": "187",
+              "text": null,
+              "chapter_anchor": null,
+              "text_block": {
+                  "starts": "LITURGY",
+                  "heading": true
+              }
+          }
+      ],
+      "work_note": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34); in John Parker's translation (vol. 1, 1897), who took them for the Areopagite's. The Divine Names, Mystic Theology and Letters are cited by chapter (letter) and section; the Liturgy, a Syriac anaphora ascribed to Dionysius (from Renaudot's collection), by page."
+  },
+  "pearse35": {
+      "pages": [
+          "areopagite_13_heavenly_hierarchy.htm",
+          "areopagite_14_ecclesiastical_hierarchy.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/areopagite_12_introduction.htm",
+      "author": "Pseudo-Dionysius the Areopagite",
+      "title": "Works, vol. 2",
+      "volume_title": "Works, vol. 2",
+      "label": "Parker 1899",
+      "translator": "John Parker",
+      "published": "The Celestial and Ecclesiastical Hierarchy of Dionysius the Areopagite, now first translated into English from the original Greek (The Works of Dionysius the Areopagite, part 2; London: Skeffington and Son, 1899)",
+      "licence": "Published 1899 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "contents_links": true,
+      "center_editorial": true,
+      "text": "c1",
+      "section_heading": "(?i)^SECTION\\s+([IVXL]+)\\.?",
+      "drop_startswith": [
+          "Dionysius the Areopagite, Works (1899)",
+          "[Selected footnotes",
+          "[Footnotes moved",
+          "St. Michael and All Angels",
+          "JOHN PARKER.",
+          "JOHN  PARKER.",
+          "All Saints' Day",
+          "This text was transcribed by",
+          "Greek text is rendered using"
+      ],
+      "page_works": [
+          {
+              "page": "areopagite_13_heavenly_hierarchy.htm",
+              "title": "The Celestial Hierarchy",
+              "label": "1",
+              "start_page": "1",
+              "chapter_anchor": "^c(\\d+)$"
+          },
+          {
+              "page": "areopagite_14_ecclesiastical_hierarchy.htm",
+              "title": "The Ecclesiastical Hierarchy",
+              "label": "67",
+              "start_page": "67",
+              "book_anchor": "^c(\\d+)$",
+              "chapter_anchor": "^c?\\d+\\.(\\d+)$",
+                            "fixes": {
+                  "areopagite_14_ecclesiastical_hierarchy.htm": [
+                      [
+                          "<p align=\"center\">I. <i>Concerning things done in Illumination",
+                          "<p align=\"center\"><a name=\"c2.1\"></a>I. <i>Concerning things done in Illumination"
+                      ],
+                      ["<p>Section I.</p>\n</blockquote>\n<p>We must, then, most pious", "<p><a name=\"c1.1\"></a>§ I.</p>\n</blockquote>\n<p>We must, then, most pious"],
+                      ["<p>Section II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels", "<p><a name=\"c1.2\"></a>§ II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels"],
+                      ["<p>Section III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according", "<p><a name=\"c1.3\"></a>§ III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according"],
+                      ["<p>Section IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely", "<p><a name=\"c1.4\"></a>§ IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely"],
+                      ["<p> Section V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders", "<p><a name=\"c1.5\"></a> § V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders"]
+                  ]
+              },
+              "_book_anchor": "cited by chapter, part and section (Ecclesiastical Hierarchy 3.3.7): the chapters are books here, the parts (I, II Mysterion, III Contemplation) chapters; chapter 1 has no parts: its sections are cited as chapters (1.3), as usual; the part heading of 2.1 has no anchor, and those of 5.2 and 5.3 are named '5.2', '5.3'"
+          }
+      ],
+      "work_note": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34); in John Parker's translation (vol. 2, 1899). The Celestial Hierarchy is cited by chapter and section (7.2); the Ecclesiastical Hierarchy by chapter, part and section (3.3.7), its chapter 1, which has no parts, as 1.1.N."
   }
 }

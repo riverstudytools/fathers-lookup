@@ -743,6 +743,24 @@ test('Pearse: Zachariah of Mitylene (Pseudo-Zachariah), Syriac Chronicle (Hamilt
   assert.match(f.resolve('Eusebius, Chron. 1').error, /no work 'chron' by Eusebius/);
   assert.match(f.resolve('Socrates, HE 1.1').passages[0].citation, /^Socrates Scholasticus/);
 });
+test('Pearse: Pseudo-Dionysius the Areopagite (Parker 1897, 1899), by chapter and section', () => {
+  const p = f.resolve('Dionysius the Areopagite, DN 4.7');
+  assert.equal(p.passages[0].citation, 'Pseudo-Dionysius the Areopagite, On the Divine Names 4.7 (Parker 1897:39–42)');
+  assert.equal(p.passages[0].link, 'https://www.tertullian.org/fathers/areopagite_03_divine_names.htm#p39');
+  assert.ok(p.notes.some((n) => /^Written about AD 500 in Syria under the name of Dionysius/.test(n)));
+  assert.equal(f.resolve('Dion. Areop. De div. nom. 4.35').passages[0].citation, 'Pseudo-Dionysius the Areopagite, On the Divine Names 4.35 (Parker 1897:71–73)');
+  assert.equal(f.resolve('Dionysius the Areopagite, MT 1.3').passages[0].citation, 'Pseudo-Dionysius the Areopagite, Mystic Theology 1.3 (Parker 1897:131–133)');
+  assert.match(f.resolve('Ps.-Dion. Ep. 9.1').passages[0].text, /^I do not know, O excellent Titus/);
+  // vol. 2 has its own pages: the Celestial Hierarchy starts again at 1
+  assert.equal(f.resolve('Ps.-Dion. Ar., CH 7.2').passages[0].citation, 'Pseudo-Dionysius the Areopagite, The Celestial Hierarchy 7.2 (Parker 1899:26)');
+  // the Ecclesiastical Hierarchy by chapter, part and section; chapter 1 has no parts
+  assert.equal(f.resolve('Pseudo-Dionysius, EH 3.3.7').passages[0].citation, 'Pseudo-Dionysius the Areopagite, The Ecclesiastical Hierarchy 3.3.7 (Parker 1899:97–100)');
+  assert.match(f.resolve('Dionysius the Areopagite, EH 1.3').passages[0].text, /^Every Hierarchy, then, is, according to our august tradition/);
+  assert.match(f.resolve('Pseudo-Dionysius, EH 2.1').passages[0].text, /^We have, then, reverently affirmed/);
+  assert.equal(f.resolve('Dionysius the Areopagite, Liturgy').passages[0].citation, 'Pseudo-Dionysius the Areopagite, Liturgy of St Dionysius (Parker 1897:187)');
+  // the other Dionysii keep their own works
+  assert.match(f.resolve('Dionysius of Alexandria 1').error, /which work of Dionysius of Alexandria/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');
