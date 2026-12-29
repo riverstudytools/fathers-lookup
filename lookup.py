@@ -111,6 +111,7 @@ KNOWN_AUTHORS = {
     "evagrius": "Evagrius Scholasticus", "evagrius scholasticus": "Evagrius Scholasticus",
     "palladius": "Palladius", "nestorius": "Nestorius",
     "theodore of mopsuestia": "Theodore of Mopsuestia",
+    "john of ephesus": "John of Ephesus",
 }
 
 

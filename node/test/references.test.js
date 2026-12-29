@@ -700,6 +700,31 @@ test('Pearse: Theodore of Mopsuestia (attributed), Prologue to Acts (von Dobsch�
   assert.match(p.passages[0].text, /^III\. \(1\) On this account the blessed Luke/);
   assert.equal(p.authorship.status, 'disputed');
 });
+test('Pearse: John of Ephesus, Ecclesiastical History Part 3 (Payne Smith 1860), by John\'s book and chapter', () => {
+  // Payne Smith moves chapters between books: 5.1 is in his book 1, and the link goes to that page
+  const p = f.resolve('Joh. Eph. HE 5.1');
+  assert.equal(p.passages[0].citation, 'John of Ephesus, Ecclesiastical History, Part 3 5.1 (Payne Smith 1860:52–54)');
+  assert.equal(p.passages[0].link, 'https://www.tertullian.org/fathers/ephesus_1_book1.htm#p52');
+  assert.ok(p.notes.some((n) => /^The third part \(AD 571-585\)/.test(n)));
+  assert.equal(f.resolve('John of Ephesus, Eccl. Hist. 4.7').passages[0].citation,
+    'John of Ephesus, Ecclesiastical History, Part 3 4.7 (Payne Smith 1860:253–256)');
+  // marks misprinted in the transcription, corrected from the contents: 3.40 (printed II. 40), 2.51 (II. 42)
+  assert.match(f.resolve('John of Ephesus 3.40').passages[0].text, /^\[III\. 40\.\] For the affairs of the empire/);
+  assert.match(f.resolve('John of Ephesus 2.51').passages[0].text, /^\[II\. 51\.\] The vanity of his heart/);
+  assert.match(f.resolve('John of Ephesus 2.42').passages[0].text, /The great sorrow of Paul also deserves/);
+  // a mark in mid-paragraph starts the chapter: 1.23
+  assert.match(f.resolve('John of Ephesus 1.23').passages[0].text, /^\[I\. 23\.\] The discussion lasted thirty-three days/);
+  // 2.3 is John's chapter (p. 86), not Payne Smith's earlier summary of it (editorial)
+  const s = f.resolve('John of Ephesus 2.3');
+  assert.equal(s.passages.length, 1);
+  assert.equal(s.passages[0].citation, 'John of Ephesus, Ecclesiastical History, Part 3 2.3 (Payne Smith 1860:86–88)');
+  // lost chapters
+  assert.match(f.resolve('John of Ephesus 6.37').error, /no such passage/);
+  assert.equal(f.verify('the king of the powerful people of the Alodaei').matches[0].citation,
+    'John of Ephesus, Ecclesiastical History, Part 3 4.53 (Payne Smith 1860:325)');
+  // Evagrius keeps his own Ecclesiastical History
+  assert.match(f.resolve('Evagrius, HE 4.39').passages[0].citation, /^Evagrius Scholasticus/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

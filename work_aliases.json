@@ -3,6 +3,7 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse32": {"author": "John of Ephesus", "typed": true},
     "pearse31": {"author": "Theodore of Mopsuestia", "typed": true},
     "pearse30": {"author": "Nestorius", "typed": true, "_comment": "the Bazaar and, from its appendix, the Syriac fragments (Loofs), a work of its own"},
     "pearse29": {"author": "Palladius", "typed": true},
@@ -199,6 +200,7 @@
     "Evagrius Scholasticus": { "aliases": ["Evagrius", "Evagr", "Evag", "Evagrius of Epiphania", "Evagrius Epiphaniensis", "Evagrius Scholasticus"], "default_work": "ecclesiastical-history" },
     "Palladius": { "aliases": ["Pall", "Pallad", "Palladius of Helenopolis", "Palladius of Galatia", "Palladius Helenopolitanus"], "default_work": "lausiac-history" },
     "Nestorius": { "aliases": ["Nest", "Nestorius of Constantinople", "Nestorios"], "default_work": "the-bazaar-of-heracleides" },
+    "John of Ephesus": { "aliases": ["John of Ephesus", "Jo Eph", "Joh Eph", "Io Eph", "Ioh Eph", "John Eph", "John of Asia", "John of Amida", "Iohannes Ephesinus", "Ioannes Ephesinus", "Joannes Ephesinus", "Johannes von Ephesus"], "default_work": "ecclesiastical-history-part-3" },
     "Theodore of Mopsuestia": { "aliases": ["Theod Mops", "Theodore Mops", "Thdr Mops", "Theodorus Mopsuestenus", "Theodore the Interpreter", "Theodorus of Mopsuestia"], "default_work": "prologue-to-the-commentary-on-acts" },
     "Optatus": { "aliases": ["Optatus of Milevis", "Optatus Milevitanus", "Opt", "St Optatus"], "default_work": "against-the-donatists" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
@@ -394,6 +396,9 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse32": {
+      "ecclesiastical-history-part-3": ["Ecclesiastical History", "Eccl Hist", "HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Church History", "Hist", "Ecclesiastical History Part 3", "Ecclesiastical History III", "HE III", "Hist Eccl III", "Lives of the Eastern Saints"]
     },
     "pearse31": {
       "prologue-to-the-commentary-on-acts": ["Prologue to Acts", "Prologue to the Acts of the Apostles", "Prologue to the Commentary on the Acts of the Apostles", "Prol Act", "Prol in Act", "Argumentum in Acta", "Commentary on Acts, Prologue"]
@@ -1229,6 +1234,7 @@
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
     "archive01": {"decretum-gelasianum": "Only chapter 5's New Testament apocrypha, in M. R. James's selection (1924): he leaves out its Old Testament apocrypha and patristic writings. Chapters 1-4, with the canon list (ch. 2), are not here.", "stichometry": "Only the New Testament books 'disputed' and 'apocryphal', as M. R. James gives them (1924); the canon lists and the Old Testament are not here.", "the-list-of-the-sixty-books": "Only the New Testament apocrypha (nos. 15-25 of the books 'such as are Apocryphal'), as M. R. James gives them (1924)."},
+    "pearse32": {"ecclesiastical-history-part-3": "The third part (AD 571-585) of John of Ephesus' history, in R. Payne Smith's translation (1860), cited by John's book and chapter, which Payne Smith prints where John's words begin. He moves some chapters next to related ones (5.1-12 and 2.42-43, 45-46 are among book 1's, 5.17 among book 3's), and joins the fragments with paragraphs of his own, editorial here with each book's introduction; he does not always mark where his words end. Some chapters he gives only in his own summary, quoting John here and there (1.4, 1.14, 1.32-33, 2.10-11, 2.41, 4.58, 5.21-22, 6.11, 6.30): they are cited as the chapter, but are not John's words. Lost in the manuscript: 1.1-3, 6-8 (1.9 in part), 3.44-56, 4.1-4 and most of 5, 4.23-29, 6.37-49. 2.14, 2.29, 3.9, 3.27, 4.40, 4.43 and 5.16 have no mark in this text: what Payne Smith gives of them is read with the chapter before."},
     "pearse10": {"prologue-to-kings-prologus-galeatus": "The 'helmeted' prologue: Jerome's account of the Hebrew canon (22 books, in three orders) and of the books outside it. Jerome's prefaces to the books of his Latin Bible, in Kevin Edgecomb's translation (2006). Each is a work of its own, unnumbered and short: cite it by its title (Jerome, Prologus Galeatus). NPNF2 6 translates most of them as well; the Preface to the Gospels (to Damasus) and the Prologue to Paul's Letters are not there.", "preface-to-the-gospels": "Jerome's letter to Pope Damasus presenting his revised Gospels (383), in Kevin Edgecomb's translation (1999). Not in NPNF."},
     "pearse09": {"the-teaching-of-addaeus-the-apostle": "The complete Doctrine of Addai, from the St Petersburg manuscript, in George Phillips' translation (1876); ANF 8's 'Teaching of Addaeus' is Cureton's shorter, fragmentary text of the same work. Unnumbered: cite by Phillips' page (Addai's last charge on the scriptures to be read, the Law, the Prophets, the Gospel, the Epistles of Paul and the Acts, is on p. 44)."},
     "pearse07": {"marcionite-prologues": "The 'Marcionite' prologues to Paul's letters, found in Latin Bibles (Galatians, Corinthians, Romans, Thessalonians, Colossians, Philippians, Philemon, in the order of Marcion's Apostolikon), in Burkitt's translation (1906). They are short and unnumbered: the whole set is given; cite a prologue by its letter."},

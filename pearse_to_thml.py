@@ -388,6 +388,21 @@ def split_inline_sections(thml, current):
     return out
 
 
+def split_marks(thml, mark_re):
+    """book_chapter_marks: '… as follows: [II. 8.] As it was now supposed …': [(match or None, thml), …], the
+    paragraph cut at each mark outside the notes and tags; the first piece (None) is what comes before a mark."""
+    tok = re.compile(r"<note\b[^>]*>.*?</note>|<[^>]+>|" + mark_re.pattern, re.S)
+    cuts = [m for m in tok.finditer(thml) if not m.group(0).startswith("<")]
+    if not cuts:
+        return [(None, thml)]
+    out, start, cur = [], 0, None
+    for m in cuts:
+        out.append((cur, thml[start:m.start()]))
+        start, cur = m.start(), m
+    out.append((cur, thml[start:]))
+    return [(m, seg.strip()) for m, seg in out if m is not None or re.search(r"\w", re.sub(r"<[^>]+>", "", seg))]
+
+
 # ---------------------------------------------------------------- building the divisions
 
 def roman(n):
@@ -518,6 +533,33 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
         d.para(thml, kind, section if d is target and state == "text" else None)
         counts[kind] += 1
 
+    # book_chapter_marks: '[II. 8.]', the source's book and chapter printed where its words begin (Payne Smith's John
+    # of Ephesus, who moves chapters between books): each mark opens that book and chapter, a new division whenever
+    # the book changes, so the document's order (and its pages) is kept; page_books: each file opens its book with
+    # a chapter 0, the translator's introduction (editorial), up to the first mark
+    bcm_re = re.compile(cfg["book_chapter_marks"]) if cfg.get("book_chapter_marks") else None
+    used_ids = set()
+    intro_book = None
+
+    def uniq(div_id):
+        k, out = 2, div_id
+        while out in used_ids:
+            out, k = f"{div_id}-{k}", k + 1
+        used_ids.add(out)
+        return out
+
+    def goto_mark(b, c):
+        nonlocal book, target, section
+        section = None
+        if book is None or book.n != b:
+            book = work.child(Div(uniq(f"ii.{roman(b)}"), 2, f"Book {b}", "Book", b))
+            counts["books"] += 1
+            target = None
+        if not (target is not None and target.typ == "Chapter" and target.n == c and target in book.items):
+            target = book.child(Div(uniq(f"{book.id}.c{c}"), 3, f"Chapter {roman(c).upper()}" if c else "Introduction",
+                                    "Chapter", c))
+            counts["chapters"] += 1
+
     def new_book(n, label):
         nonlocal book, target, section
         section = None
@@ -556,6 +598,9 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
             inline.notes = read_notes(os.path.join(src, page), counts)
             inline.used = set()
             inline.prefix = f"{pi}-" if not cfg.get("_start_pb") else f"{ids[1]}.{pi}-"   # page_works: each its own
+        if bcm_re and page in cfg.get("page_books", {}) and state == "text":
+            book = None
+            intro_book = cfg["page_books"][page]   # the translator's introduction to the book, if any, up to the first mark
         if cfg.get("page_chapters") and page in cfg["page_chapters"] and state == "text":
             # each file is one chapter (Philoxenus: a discourse to a file, with no anchors)
             c = cfg["page_chapters"][page]
@@ -748,6 +793,23 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     target = new_chapter(book or work, num(cn), f"Chapter {cn}")
                     thml = thml[mk.start():]
                     break
+            if bcm_re and state == "text":
+                pieces = split_marks(thml, bcm_re)
+                for m, seg in pieces:
+                    if m is not None:
+                        goto_mark(num(m.group(1)), int(m.group(2)))
+                        intro_book = None
+                    elif intro_book is not None:
+                        goto_mark(intro_book, 0)
+                        intro_book = None
+                    # a piece is the translator's in a book's introduction (chapter 0, before the first mark), or when
+                    # it starts with one of the editorial_openings (his summaries, some under a mark, and his lead-ins
+                    # to a mark in mid-paragraph); the rest of a chapter, marked or not, is the author's
+                    seg_plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<note\b.*?</note>|<[^>]+>", "", seg, flags=re.S))).strip()
+                    ed = (m is None and (target.n == 0 or kind_ == "editorial")
+                          or bool(openings) and seg_plain.startswith(openings))
+                    put(target, seg, "editorial" if ed else "text")
+                continue
             if sections_on and kind_ == "text" and state == "text":
                 for sec, seg in split_inline_sections(thml, section):
                     if sec is not None:
