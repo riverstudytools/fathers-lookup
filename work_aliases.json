@@ -3,6 +3,7 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse29": {"author": "Palladius", "typed": true},
     "pearse28": {"author": "Palladius", "typed": true},
     "pearse27": {"author": "Evagrius Scholasticus", "typed": true},
     "pearse23": {"author": "Severus of Antioch", "typed": true},
@@ -389,6 +390,9 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse29": {
+      "dialogue-on-the-life-of-chrysostom": ["Dialogue on the Life of Chrysostom", "Dialogue on the Life of St John Chrysostom", "Dialogus de vita Chrysostomi", "Dialogus de vita sancti Joannis Chrysostomi", "Dial de vita Chrys", "Dial vit Chrys", "Dial Chrys", "Vita Chrys", "Life of Chrysostom", "Dialogue concerning the Life of Chrysostom", "Dialogue", "Dialogus"]
     },
     "pearse28": {
       "lausiac-history": ["Lausiac History", "Historia Lausiaca", "Hist Laus", "HL", "Laus", "Lausiac", "Lausiaca", "Paradise", "Paradisus", "History of the Monks"]

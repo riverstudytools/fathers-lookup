@@ -668,6 +668,17 @@ test('Pearse: Palladius, Lausiac History (Clarke 1918), by chapter and Butler\'s
   assert.equal(f.verify('So having come to Rome he inquired who was a great ascetic').matches[0].citation,
     'Palladius, Lausiac History 37.12 (Clarke 1918:131)');
 });
+test('Pearse: Palladius, Dialogue on the Life of Chrysostom (Moore 1921), notes on a page not named _fn', () => {
+  const d = f.resolve('Palladius, Dialogus 2');
+  assert.equal(d.passages[0].citation, 'Palladius, Dialogue on the Life of Chrysostom 2 (Moore 1921:10)');
+  assert.match(d.passages[0].text, /^"To my Lord the reverend and most holy Bishop Innocent/);
+  assert.match(f.resolve('Pall. Dial. de vita Chrys. 5').passages[0].citation, /^Palladius, Dialogue on the Life of Chrysostom 5 \(Moore 1921:37/);
+  // the notes are on palladius_dialogus_03_footnotes.htm; the mark of p. 26 is in superscript (fixes)
+  assert.ok(db.prepare("SELECT count(*) n FROM paragraphs WHERE vol_id = 'pearse29' AND kind = 'note'").get().n >= 679);
+  assert.ok(db.prepare("SELECT 1 FROM pages WHERE vol_id = 'pearse29' AND page = '26'").get());
+  // a bare 'Dial.' is still Justin's
+  assert.match(f.resolve('Dial. 81').passages[0].citation, /^Justin Martyr, Dialogue with Trypho 81/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

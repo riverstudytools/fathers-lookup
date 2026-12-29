@@ -663,5 +663,25 @@
       "_fixes": "chapter 38 (Evagrius): section 11 is printed [14], between [10] and [12]",
       "drop_startswith": ["Palladius, The Lausiac History (1918)", "[Footnotes renumbered and moved", "This text was transcribed by"],
       "work_note": "Palladius' Lausiac History, 71 chapters, in W. K. Lowther Clarke's translation (1918) of Butler's text, cited by chapter and Butler's sections, which Clarke prints [1], [2] inside the paragraphs (Lausiac History 38.10), and Clarke's pages. Chapter 0 holds the introductory pieces: the Preface (Butler thinks it spurious) and the Letter to Lausus, each numbered from [1] again and given whole, then the Prologue, whose sections are 0.1-0.16."
+  },
+  "pearse29": {
+      "pages": ["palladius_dialogus_02_text.htm"],
+      "notes": "palladius_dialogus_03_footnotes.htm",
+      "url": "https://www.tertullian.org/fathers/palladius_dialogus_01_intro.htm",
+      "author": "Palladius",
+      "title": "Dialogue on the Life of Chrysostom",
+      "label": "Moore 1921",
+      "translator": "Herbert Moore",
+      "published": "The Dialogue of Palladius concerning the Life of Chrysostom, Translations of Christian Literature, Series 1: Greek Texts (London: SPCK; New York: Macmillan, 1921)",
+      "licence": "Published 1921 (library catalogues; the page names Moore only as the introduction's author): in the public domain in the US. Transcribed by Roger Pearse, 2006.",
+      "text": "C1",
+      "first_page": "1",
+      "chapter_anchor": "^C(\\d+)$",
+      "center_editorial": true,
+      "editorial_classes": ["editorial"],
+      "end_startswith": "This text was transcribed by",
+      "fixes": {"palladius_dialogus_02_text.htm": [["<SPAN CLASS=pb><sup>|26</sup></SPAN>", "<SPAN CLASS=pb>|26</SPAN>"], ["<SPAN CLASS=pb><sup>|98</sup></SPAN>", "<SPAN CLASS=pb>|98</SPAN>"]]},
+      "_fixes": "the marks of pp. 26 and 98 are set in superscript",
+      "work_note": "Palladius' Dialogue on the Life of St. John Chrysostom, a conversation between an Eastern bishop and the Roman deacon Theodore, in Herbert Moore's translation (1921), cited by chapter (Dialogue 5) and Moore's pages. The centred italic headings are Moore's."
   }
 }

@@ -134,7 +134,7 @@ def _cp1252_bytes(err):
 codecs.register_error("cp1252_fallback", _cp1252_bytes)
 
 
-def load(path, same_page_notes=False, inline_notes=False, drop_markers=False, fixes=(), remove=()):
+def load(path, same_page_notes=False, inline_notes=False, drop_markers=False, fixes=(), remove=(), notes_page=None):
     with open(path, encoding="utf-8", errors="cp1252_fallback") as f:
         s = f.read()
     for pat in remove:   # remove_patterns: '[<font size="1">margin summary</font>]' run into the text
@@ -148,6 +148,9 @@ def load(path, same_page_notes=False, inline_notes=False, drop_markers=False, fi
     s = HREF_PB_RE.sub(r'<pbmark n="\1"></pbmark>', s)
     s = EMPTY_PB_RE.sub("", s)
     s = FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
+    if notes_page:   # a notes page not named '…_fn.htm': 'palladius_dialogus_03_footnotes.htm#24'
+        s = re.sub(FNREF_RE.pattern.replace(r'[^"#]*_fn\.html?#', re.escape(notes_page) + "#"),
+                   r'<fnref n="\1"></fnref>', s, flags=re.I)
     if same_page_notes:
         s = SAME_PAGE_FNREF_RE.sub(r'<fnref n="\1"></fnref>', s)
     if inline_notes:
@@ -532,7 +535,8 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
 
     for pi, page in enumerate(cfg["pages"], 1):
         root = load(os.path.join(src, page), same_page, inline_notes, cfg.get("drop_note_markers"),
-                    cfg.get("fixes", {}).get(page, ()), cfg.get("remove_patterns", ()))
+                    cfg.get("fixes", {}).get(page, ()), cfg.get("remove_patterns", ()),
+                    cfg.get("notes") if cfg.get("notes") and cfg.get("notes") not in cfg["pages"] else None)
         body = root.find("body") if root.find("body") is not None else root
         inline.page_prefix = cfg.get("page_prefix", {}).get(page, inline.page_prefix)   # from this page on
         if len(cfg["pages"]) > 1 or cfg.get("_start_pb"):
