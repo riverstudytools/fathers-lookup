@@ -345,6 +345,46 @@ def resolve_notes(div, counts, missing):
             div.items[i] = re.sub(r"\x00([^\x00]+)\x00", sub, x)
 
 
+INLINE_SECTION_RE = re.compile(r"<note\b[^>]*>|</note>|<[^>]+>|\[(\d{1,3})\]")
+
+
+def split_inline_sections(thml, current):
+    """inline_sections: '[1] THE first time … [2] When I visited …', the edition's section numbers printed inside
+    the paragraphs (Butler's, in Clarke's Lausiac History). [(section, thml), …]: the paragraph cut at each marker
+    outside the notes, where the numbers go up (or start again at 1); a piece before the first marker continues
+    the current section."""
+    cuts, depth, last = [], 0, current or 0
+    for m in INLINE_SECTION_RE.finditer(thml):
+        tok = m.group(0)
+        if tok.startswith("<note"):
+            depth += 1
+        elif tok == "</note>":
+            depth -= 1
+        elif m.group(1) and depth == 0:
+            n = int(m.group(1))
+            if n > last or n == 1:
+                cuts.append((m.start(), n))
+                last = n
+    if not cuts:
+        return [(None, thml)]
+    pieces, start, sec = [], 0, None
+    for pos, n in cuts:
+        pieces.append((sec, thml[start:pos]))
+        start, sec = pos, n
+    pieces.append((sec, thml[start:]))
+    out = []
+    carry = ""
+    for sec, seg in pieces:
+        if not re.search(r"\w", re.sub(r"<[^>]+>", "", seg)):   # only tags, page breaks or a stray '[ '
+            carry += seg
+            continue
+        out.append((sec, (carry + seg).strip()))
+        carry = ""
+    if carry and out:
+        out[-1] = (out[-1][0], out[-1][1] + carry)
+    return out
+
+
 # ---------------------------------------------------------------- building the divisions
 
 def roman(n):
@@ -432,6 +472,10 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     # 'QUESTION #11': a numbered section of the chapter, cited as chapter.section (Jerome, Letter 120.11)
     sec_re = re.compile(cfg["section_heading"]) if cfg.get("section_heading") else None
     section = None
+    # inline_sections: true, or {"after": anchor}: the section numbers are read from that anchor on (Palladius:
+    # the Preface and the Letter to Lausus, before the Prologue, number theirs from [1] again)
+    inline_sections = cfg.get("inline_sections")
+    sections_on = bool(inline_sections) and not (isinstance(inline_sections, dict) and inline_sections.get("after"))
 
     def pb_xml(n, anchor):
         link = ""
@@ -522,6 +566,8 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     state, target = "front", front
                 if x == cfg.get("text"):
                     state = "text"
+                if isinstance(inline_sections, dict) and x == inline_sections.get("after"):
+                    sections_on = True
                 if state != "text":
                     continue
                 if book_re and (m := book_re.match(x)):
@@ -691,6 +737,12 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                     target = new_chapter(book or work, num(cn), f"Chapter {cn}")
                     thml = thml[mk.start():]
                     break
+            if sections_on and kind_ == "text" and state == "text":
+                for sec, seg in split_inline_sections(thml, section):
+                    if sec is not None:
+                        section = sec
+                    put(target, seg, kind_)
+                continue
             put(target, thml, kind_)
 
         if page_notes or page in cfg.get("notes_pages", {}):

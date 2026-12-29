@@ -654,6 +654,20 @@ test('Pearse: Evagrius, Ecclesiastical History (Walford 1846), by book and chapt
   // Eusebius' and Socrates' HE are still theirs
   assert.match(f.resolve('Socrates, HE 1.1').passages[0].citation, /^Socrates Scholasticus/);
 });
+test('Pearse: Palladius, Lausiac History (Clarke 1918), by chapter and Butler\'s sections printed inside the paragraphs', () => {
+  const h = f.resolve('Palladius, Hist. Laus. 38.10');
+  assert.equal(h.passages.length, 1);
+  assert.equal(h.passages[0].citation, 'Palladius, Lausiac History 38.10 (Clarke 1918:136)');
+  assert.match(h.passages[0].text, /^\[10\] Having lived there two years/);
+  // printed [14] between [10] and [12] (fixes)
+  assert.match(f.resolve('Palladius, Lausiac History 38.11').passages[0].text, /^\[11\] The demon of fornication/);
+  // chapter 0: the Preface and the Letter to Lausus whole, then the Prologue's sections
+  const p = f.resolve('Pall. HL prol. 2');
+  assert.equal(p.passages.length, 1);
+  assert.match(p.passages[0].text, /^\[2\] it seemed good to me also/);
+  assert.equal(f.verify('So having come to Rome he inquired who was a great ascetic').matches[0].citation,
+    'Palladius, Lausiac History 37.12 (Clarke 1918:131)');
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

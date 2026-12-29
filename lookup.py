@@ -109,6 +109,7 @@ KNOWN_AUTHORS = {
     "ephrem the syrian": "Ephraim the Syrian", "ephraim the syrian": "Ephraim the Syrian",
     "optatus": "Optatus", "philoxenus": "Philoxenus", "severus of antioch": "Severus of Antioch",
     "evagrius": "Evagrius Scholasticus", "evagrius scholasticus": "Evagrius Scholasticus",
+    "palladius": "Palladius",
 }
 
 
