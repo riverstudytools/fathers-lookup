@@ -839,7 +839,7 @@
           "ephesus_6_book5.htm": 5,
           "ephesus_7_book6.htm": 6
       },
-      "_book_chapter_marks": "Payne Smith marks where John's words begin with John's book and chapter ('[II. 8.]'), and moves some chapters to another book (V.1-12 and II.42-46 are in his book 1): they are cited by John's numbers",
+      "_book_chapter_marks": "Payne Smith marks where John's words begin with John's book and chapter ('[II. 8.]'), and moves some chapters to another book (V.1-12, II.42-43 and II.45-46 are in his book 1): they are cited by John's numbers",
       "editorial_openings": ["The measure however which the orthodox most deep", "[II. 43.] John further adds a copy of the recant", "[II. 3.] In a subsequent part of the history, me", "The bishops apparently twice communicated with t", "As the person whom our historian next mentions b", "Their other name of Tritheites was given them be", "This Philoponus, called also John Grammaticus, a", "We may now, however, return to our author, whose", "Of the civil events which followed, our historia", "This narrative relating to the heathen, and the", "The rest of the chapter, and the next eight, are", "[V.17] How much better those fared who were accu", "The narrative commences about the year A. D. 574", "Of the proceedings of Maurice in the two followi", "When, then, after journeying for a year, the amb", "Of the remaining thirteen chapters of the book b", "It seems plain that these chapters were penned o", "With the victorious Khosrun the throne of Cyrus", "The unfortunate loss of thirteen chapters of the", "THE interest taken by our author in Mondir, son", "The Arabs of Syria and Mesopotamia played, durin", "According to the Arabic authorities of M. Caussi", "According to the Arabic authorities he was kille", "In the account of M. de Perceval, Mondir was suc", "The word Hirah signifies a Camp, and its origin", "Its prosperity, however, commenced about A. D. 2", "Christianity probably was soon partially receive", "Cosmas, who details this story (Ass. B. O. i. 24", "It is further added, that he became himself a Ch", "The most powerful monarch of Hirah was Mondir II", "It excites no wonder that Justinian bought peace", "Except Mondir IV, the princes of Hirah were the", "Harith reigned from A. D. 530 to A. D. 572, and", "The last king of Ghassan, Jabala, after a defeat", "Now it is exceedingly probable that M. de Percev", "But it is quite incredible that John of Ephesus,", "And, in short, if, as Dr. Land thinks, John of E", "The loss of a portion of the manuscript keeps us", "The patriarch's main difficulty, however, lay with", "In a subsequent part of his history John relates", "Nor was this retort the sole rebuff which the patriarch", "Their history is continued in the fifth book", "Elsewhere we have an incidental mention of them under", "In his account of Conon, the Tritheite heresiarch", "The rest of the first book is occupied with", "The manner of his flight is narrated some few", "The determination of the king and patriarch to compel", "Among the various charitable institutions at Constantinople", "A few chapters further on, John repeats", "The two succeeding chapters contain the information", "The next chapter treated of the apostasy", "That these words are not stronger than the facts", "Our historian next relates an attempt of Damianus", "Of the subsequent tragical fortunes of Maurice", "The anger of Justin against Marcian arose", "When such were the excesses allowed by the lax", "The narrative of the expedition here given by John", "Our historian has on several occasions referred", "The next chapter repeats almost word for word"],
       "_editorial_openings": "Payne Smith's own paragraphs: his linking summaries (he speaks of John as our historian), his lead-ins to a mark in mid-paragraph, his repeat summaries of 2.3 and 5.17 (given in full elsewhere), and his essay on the Arabs of Hirah and Ghassan after 3.43. Where he gives a chapter only in his own summary, under John's mark (1.4, 1.14, 1.32-33, 2.10-11, 2.41, 4.58, 5.21-22, 6.11, 6.30), it is kept as the chapter's text, and the work note says so",
       "center_editorial": true,
@@ -867,7 +867,7 @@
           "This text was transcribed by",
           "[Footnotes "
       ],
-      "work_note": "The third part of John of Ephesus' Ecclesiastical History (to AD 585), six books, extant in one damaged Syriac manuscript, in R. Payne Smith's translation (1860), cited by John's book and chapter as Payne Smith prints them where John's words begin (Ecclesiastical History 4.7) and his pages. Payne Smith joins the fragments with lines of his own and moves some chapters next to related ones (5.1-12 and 2.42-46 are in his first book); he does not always mark where his own words end, so unmarked paragraphs within a chapter are counted as John's. Each book's introduction, before the first mark, is Payne Smith's."
+      "work_note": "The third part of John of Ephesus' Ecclesiastical History (to AD 585), six books, extant in one damaged Syriac manuscript, in R. Payne Smith's translation (1860), cited by John's book and chapter as Payne Smith prints them where John's words begin (Ecclesiastical History 4.7) and his pages. Payne Smith joins the fragments with lines of his own and moves some chapters next to related ones (5.1-12, 2.42-43 and 2.45-46 are in his first book); he does not always mark where his own words end, so unmarked paragraphs within a chapter are counted as John's. Each book's introduction, before the first mark, is Payne Smith's."
   },
   "pearse33": {
       "pages": [
@@ -982,7 +982,7 @@
       "volume_title": "Works, vol. 1",
       "label": "Parker 1897",
       "translator": "John Parker",
-      "published": "The Works of Dionysius the Areopagite, now first translated into English from the original Greek, part 1 (London: James Parker and Co., 1897)",
+      "published": "The Works of Dionysius the Areopagite, now first translated into English, from the original Greek (London and Oxford: James Parker and Co., 1897)",
       "licence": "Published 1897 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
       "page_notes": true,
       "editorial_classes": [
@@ -1055,7 +1055,7 @@
       "volume_title": "Works, vol. 2",
       "label": "Parker 1899",
       "translator": "John Parker",
-      "published": "The Celestial and Ecclesiastical Hierarchy of Dionysius the Areopagite, now first translated into English from the original Greek (The Works of Dionysius the Areopagite, part 2; London: Skeffington and Son, 1899)",
+      "published": "The Works of Dionysius the Areopagite, part II: The Heavenly Hierarchy, and the Ecclesiastical Hierarchy, now first translated into English, from the original Greek (London and Oxford: James Parker and Co., 1899)",
       "licence": "Published 1899 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
       "page_notes": true,
       "editorial_classes": [

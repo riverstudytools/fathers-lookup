@@ -11,7 +11,7 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 353 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 362 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
@@ -43,7 +43,12 @@ pearse18 Ephrem's Prose Refutations (Mitchell 1912-21); pearse19 Ambrose's Lette
 (Vassall-Phillips 1917); pearse21 Philoxenus' Discourses (Budge 1894); pearse22-23 Severus of Antioch's Letters (Brooks
 1915-20) and Homily 52 (Barnes 1895). Multi-file works need the newer settings (`page_notes`, `notes_pages`,
 `book_heading`, `page_starts`, `page_prefix`/`restart_prefix`, `fixes`; see the `_comment` in `pearse_works.json`). Origen On Prayer left out (undated). Excluded (US copyright): pearse24, 25 Theodore
-on the Nicene Creed (Mingana 1932) and the Lord's Prayer (Mingana 1933); pearse26 the Onomasticon (Wolf 1971). README's *Pearse results* has the details.
+on the Nicene Creed (Mingana 1932) and the Lord's Prayer (Mingana 1933); pearse26 the Onomasticon (Wolf 1971). Also December
+2026: pearse27 Evagrius (Walford 1846); pearse28-29 Palladius' Lausiac History (Clarke 1918) and Dialogue (Moore 1921);
+pearse30 Nestorius' Bazaar (Driver-Hodgson 1925); pearse31 the Prologue to Acts attributed to Theodore of Mopsuestia
+(von Dobschütz 1898); pearse32 John of Ephesus (Payne Smith 1860, `book_chapter_marks`); pearse33 the Syriac Chronicle
+of Zachariah of Mitylene (Hamilton-Brooks 1899); pearse34-35 Pseudo-Dionysius (Parker 1897, 1899: two volumes, each
+paged from 1); pearse36 Cosmas Indicopleustes (McCrindle 1897). README's *Pearse results* has the details.
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
@@ -73,36 +78,21 @@ Order:
    - ~~Origen: *Philocalia*~~ (pearse12), *On Prayer* (excluded: undated); ~~Irenaeus, *Proof*~~ (pearse11);
    - ~~Jerome's Biblical Prefaces~~ (pearse10);
    - ~~Ambrose, Letters; Optatus~~ (pearse19, 20); ~~Philoxenus, Discourses; Severus, Letters and Homily 52~~ (pearse21-23);
-   - ~~Cyril of Alexandria on Luke and John~~ (pearse16, 17); ~~Ephrem, Prose Refutations~~ (pearse18); Theodore of
-     Mopsuestia; Nestorius, *Bazaar*;
-   - Evagrius' *Ecclesiastical History*; Palladius.
+   - ~~Cyril of Alexandria on Luke and John~~ (pearse16, 17); ~~Ephrem, Prose Refutations~~ (pearse18); ~~Theodore of
+     Mopsuestia (Prologue to Acts); Nestorius, *Bazaar*~~ (pearse31, 30);
+   - ~~Evagrius' *Ecclesiastical History*; Palladius~~ (pearse27-29); ~~John of Ephesus, Zachariah, Dionysius, Cosmas~~
+     (pearse32-36).
    - Not on Pearse's site: ~~Gregory the Great's *Morals on Job*~~ (web01: Lectionary Central's transcription of LF
      1844-50, series Web, `web_to_thml.py`, cited by book and section); Ephrem's *Select Works* (Morris 1847) has only
      scans and needs a checked transcription (archive format).
 4. The rest of the Christian works, a few at a time.
 
-### Next imports (from pearse27; editions checked December 2026, no text imported yet)
+### Next imports
 
-The conversion needs www.tertullian.org reachable from the shell (Claude's cloud sessions block it unless it is an
-allowed domain). Page names are on Pearse's index. All are public domain in the US by date:
-
-- Evagrius, *Ecclesiastical History* (Walford 1846; date not rechecked): `evagrius_1_book1.htm` … `evagrius_6_book6.htm`.
-- Palladius, *Lausiac History* (W. K. Lowther Clarke 1918; date not rechecked): `palladius_lausiac_02_text.htm`.
-- Palladius, *Dialogue on the Life of Chrysostom*: Herbert Moore, SPCK, 1921 (library catalogues; the introduction
-  page names Moore only as its author): `palladius_dialogus_02_text.htm`, notes `palladius_dialogus_03_footnotes.htm`.
-- Nestorius, *Bazaar of Heracleides*: G. R. Driver and Leonard Hodgson, Clarendon Press, 1925 (title page):
-  `nestorius_bazaar_1_book1_part1.htm` … `nestorius_bazaar_5_book2_part2.htm`, `nestorius_bazaar_99_appendices.htm`.
-- Theodore of Mopsuestia, Prologue to Acts: Ernst von Dobschütz, *American Journal of Theology* 2 (1898), pp. 363-6
-  within his article, pp. 353-387: `theodore_of_mopsuestia_acts_prologue_02.htm`.
-- John of Ephesus, *Ecclesiastical History*, Part 3 (1860; translator and date not rechecked): `ephesus_1_book1.htm` …
-  `ephesus_7_book6.htm` (`ephesus_5_excursus.htm` is not the text).
-- Zachariah of Mitylene, *Syriac Chronicle* (1899; translators and date not rechecked): `zachariah01.htm` …
-  `zachariah10.htm`, `zachariah12.htm` (book 11 is lost).
-- Dionysius the Areopagite: John Parker, James Parker and Co., vol. 1 1897, vol. 2 (the two Hierarchies) 1899 (title
-  pages): `areopagite_03_divine_names.htm`, `_06_mystic_theology`, `_08_letters`, `_10_liturgy`,
-  `_13_heavenly_hierarchy`, `_14_ecclesiastical_hierarchy`.
-- Cosmas Indicopleustes, *Christian Topography*: J. W. McCrindle, Hakluyt Society, 1st series 98, 1897 (title page):
-  `cosmas_01_book1.htm` … `cosmas_12_book12.htm`.
+None queued: the list checked in December 2026 is imported (pearse27-36). Choose the next from Pearse's index (step 4
+above), check each edition's date on its title page or a library catalogue first, and number from pearse37. The
+conversion needs www.tertullian.org reachable from the shell (Claude's cloud sessions block it unless it is an allowed
+domain).
 
 ### Still to do
 
