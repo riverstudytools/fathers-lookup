@@ -112,6 +112,7 @@ KNOWN_AUTHORS = {
     "palladius": "Palladius", "nestorius": "Nestorius",
     "theodore of mopsuestia": "Theodore of Mopsuestia",
     "john of ephesus": "John of Ephesus",
+    "zachariah of mitylene": "Zachariah of Mitylene", "zachariah rhetor": "Zachariah of Mitylene",
 }
 
 

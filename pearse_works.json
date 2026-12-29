@@ -868,5 +868,105 @@
           "[Footnotes "
       ],
       "work_note": "The third part of John of Ephesus' Ecclesiastical History (to AD 585), six books, extant in one damaged Syriac manuscript, in R. Payne Smith's translation (1860), cited by John's book and chapter as Payne Smith prints them where John's words begin (Ecclesiastical History 4.7) and his pages. Payne Smith joins the fragments with lines of his own and moves some chapters next to related ones (5.1-12 and 2.42-46 are in his first book); he does not always mark where his own words end, so unmarked paragraphs within a chapter are counted as John's. Each book's introduction, before the first mark, is Payne Smith's."
+  },
+  "pearse33": {
+      "pages": [
+          "zachariah01.htm",
+          "zachariah02.htm",
+          "zachariah03.htm",
+          "zachariah04.htm",
+          "zachariah05.htm",
+          "zachariah06.htm",
+          "zachariah07.htm",
+          "zachariah08.htm",
+          "zachariah09.htm",
+          "zachariah10.htm",
+          "zachariah12.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/zachariah00.htm",
+      "author": "Zachariah of Mitylene",
+      "title": "Syriac Chronicle",
+      "label": "Hamilton-Brooks 1899",
+      "translator": "F. J. Hamilton and E. W. Brooks",
+      "published": "The Syriac Chronicle known as that of Zachariah of Mitylene, translated into English (London: Methuen, 1899; Byzantine Texts, ed. J. B. Bury)",
+      "licence": "Published 1899 (title page): in the public domain in the US. Transcribed by Roger Pearse, 2002.",
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial",
+          "smallish"
+      ],
+      "book_heading": "^(?:BOOK\\s+([IVXL]+)|THE\\s+(\\w+)\\s+BOOK)$",
+      "book_chapters": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0
+      },
+      "_book_chapters": "each book opens with the author's argument and list of its chapters: chapter 0, his text (book 12 begins in chapter 4)",
+      "chapter_heading": "^CHAPTER\\s+([IVXL]+)\\.?$",
+      "center_editorial": true,
+      "editorial_pattern": "^[^a-z]*[A-Z]{3}[^a-z]*$",
+      "_editorial_pattern": "the author's chapter titles and the titles of the documents he quotes, in capitals",
+      "editorial_openings": [
+          "The rest of the tenth Book is wanting in Add. 17,202",
+          "The eleventh Book, the first three chapters of the twelfth Book"
+      ],
+      "page_starts": {
+          "zachariah01.htm": "11",
+          "zachariah02.htm": "18",
+          "zachariah03.htm": "39",
+          "zachariah04.htm": "61",
+          "zachariah05.htm": "101",
+          "zachariah06.htm": "132",
+          "zachariah07.htm": "147",
+          "zachariah08.htm": "188",
+          "zachariah09.htm": "218",
+          "zachariah10.htm": "296",
+          "zachariah12.htm": "320"
+      },
+      "fixes": {
+          "zachariah01.htm": [
+              [
+                  "<b>THE   FIRST   CHAPTER</b>",
+                  "<b>CHAPTER I</b>"
+              ]
+          ],
+          "zachariah10.htm": [
+              [
+                  "<p align=\"center\"><b>FRAGMENTS OF CHS. 6-8 FROM",
+                  "<p align=\"center\"><b>CHAPTER VI</b></p>\n<p align=\"center\"><b>FRAGMENTS OF CHS. 6-8 FROM"
+              ],
+              [
+                  "<p align=\"center\"><b>FRAGMENT OF CH. 9 FROM",
+                  "<p align=\"center\"><b>CHAPTER IX</b></p>\n<p align=\"center\"><b>FRAGMENT OF CH. 9 FROM"
+              ],
+              [
+                  "<p align=\"center\"><b>FRAGMENTS OF CHS. 10, 11 FROM",
+                  "<p align=\"center\"><b>CHAPTER X</b></p>\n<p align=\"center\"><b>FRAGMENTS OF CHS. 10, 11 FROM"
+              ],
+              [
+                  "<p align=\"center\"><b>FRAGMENT OF CH. 12 FROM",
+                  "<p align=\"center\"><b>CHAPTER XII</b></p>\n<p align=\"center\"><b>FRAGMENT OF CH. 12 FROM"
+              ],
+              [
+                  "<p align=\"center\"><b>FRAGMENTS OF CHS. 13, 14 FROM",
+                  "<p align=\"center\"><b>CHAPTER XIII</b></p>\n<p align=\"center\"><b>FRAGMENTS OF CHS. 13, 14 FROM"
+              ]
+          ]
+      },
+      "_fixes": "book 1: chapter 1's heading is THE FIRST CHAPTER; book 10: chapters 6-14 survive only in fragments the translators give from Michael the Syrian, Bar Hebraeus and Jacob of Edessa, headed with the chapters they belong to: each fragment is cited by its first chapter (6-8 as 6, 10-11 as 10, 13-14 as 13)",
+      "drop_startswith": [
+          "Zachariah of Mitylene, Syriac Chronicle (1899)",
+          "[Note to the online edition: footnotes have been moved",
+          "This text was transcribed by",
+          "Greek text is rendered using"
+      ],
+      "work_note": "An anonymous Syriac chronicle (AD 568/9), whose books 3-6 abridge the lost Greek Church History of Zachariah Rhetor, later bishop of Mitylene; in F. J. Hamilton and E. W. Brooks' translation (1899), cited by book and chapter. Book 1's chapters 2-8 are left out by the translators, book 11 and book 12's chapters 1-3 are lost."
   }
 }

@@ -725,6 +725,24 @@ test('Pearse: John of Ephesus, Ecclesiastical History Part 3 (Payne Smith 1860),
   // Evagrius keeps his own Ecclesiastical History
   assert.match(f.resolve('Evagrius, HE 4.39').passages[0].citation, /^Evagrius Scholasticus/);
 });
+test('Pearse: Zachariah of Mitylene (Pseudo-Zachariah), Syriac Chronicle (Hamilton-Brooks 1899)', () => {
+  const p = f.resolve('Zach. Rhet. HE 3.1');
+  assert.equal(p.passages[0].citation, 'Zachariah of Mitylene, Syriac Chronicle 3.1 (Hamilton-Brooks 1899:41)');
+  assert.equal(p.passages[0].link, 'https://www.tertullian.org/fathers/zachariah03.htm#p41');
+  assert.match(p.passages[0].text, /^Since it is acceptable unto you, and desired by you, Christ-loving Eup/);
+  assert.ok(p.notes.some((n) => /^An anonymous Syriac compilation \(AD 568\/9\)/.test(n)));
+  assert.equal(f.resolve('Ps.-Zach. 9.18').passages[0].citation, 'Zachariah of Mitylene, Syriac Chronicle 9.18 (Hamilton-Brooks 1899:264)');
+  // the chapter titles are headings: 3.2's text starts after its title
+  assert.match(f.resolve('Zachariah of Mitylene, Chronicle 3.2').passages[0].text, /^The Synod having received such an end/);
+  // book 10's lost chapters 6-8 come from Michael the Syrian's fragments, cited as 10.6
+  assert.match(f.resolve('Zachariah Rhetor 10.6').passages[0].text, /^In the eleventh year of Justinian/);
+  // book 2's chapter 1 (the Seven Sleepers) is left out by the translators
+  assert.match(f.resolve('Zachariah Rhetor 2.1').error, /no such passage/);
+  assert.equal(f.verify('Ptolemy Philadelphus, king of Egypt').matches[0].citation, 'Zachariah of Mitylene, Syriac Chronicle 12.7 (Hamilton-Brooks 1899:325)');
+  // the generic aliases (Chronicle, HE) do not take other authors' citations
+  assert.match(f.resolve('Eusebius, Chron. 1').error, /no work 'chron' by Eusebius/);
+  assert.match(f.resolve('Socrates, HE 1.1').passages[0].citation, /^Socrates Scholasticus/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');
