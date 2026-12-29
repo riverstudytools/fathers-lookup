@@ -679,6 +679,21 @@ test('Pearse: Palladius, Dialogue on the Life of Chrysostom (Moore 1921), notes 
   // a bare 'Dial.' is still Justin's
   assert.match(f.resolve('Dial. 81').passages[0].citation, /^Justin Martyr, Dialogue with Trypho 81/);
 });
+test('Pearse: Nestorius, Bazaar of Heracleides (Driver-Hodgson 1925), by book, part and section, and the Syriac fragments', () => {
+  const b = f.resolve('Nestorius, Bazaar 1.1.45');
+  assert.equal(b.passages[0].citation, 'Nestorius, The Bazaar of Heracleides 1.1.45 (Driver-Hodgson 1925:36)');
+  assert.match(b.passages[0].text, /^45\. Concerning this: that if the union of God/);
+  // a section after a mark of Bedjan's page: '/ 44.'
+  assert.match(f.resolve('Nestorius, Bazaar 1.1.44').passages[0].text, /^\/ 44\. Concerning this/);
+  // Book II, Part I starts on p. 186 as in the book, not at Pearse's file (p. 131), which is still Book I, Part III
+  assert.match(f.resolve('Driver-Hodgson 1925:131').passages[0].citation, /^Nestorius, The Bazaar of Heracleides 1\.3 /);
+  assert.match(f.resolve('Liber Heraclidis 2.1').passages[0].citation, /\(Driver-Hodgson 1925:186/);
+  // the numbered list of calamities in Book II, Part II is not sections
+  assert.equal(db.prepare("SELECT count(*) n FROM paragraphs WHERE vol_id = 'pearse30' AND book = 2 AND section IS NOT NULL").get().n, 0);
+  // the appendix, Loofs' Syriac fragments, is a work of its own
+  assert.equal(f.verify('They say that Christ is God alone, and behold! God is the Trinity').matches[0].citation,
+    'Nestorius, Fragments (Driver-Hodgson 1925:385)');
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

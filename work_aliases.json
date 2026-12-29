@@ -3,6 +3,7 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse30": {"author": "Nestorius", "typed": true, "_comment": "the Bazaar and, from its appendix, the Syriac fragments (Loofs), a work of its own"},
     "pearse29": {"author": "Palladius", "typed": true},
     "pearse28": {"author": "Palladius", "typed": true},
     "pearse27": {"author": "Evagrius Scholasticus", "typed": true},
@@ -196,6 +197,7 @@
     "Severus of Antioch": { "aliases": ["Sev Ant", "Severus Antiochenus", "Severus of Antioch"] },
     "Evagrius Scholasticus": { "aliases": ["Evagrius", "Evagr", "Evag", "Evagrius of Epiphania", "Evagrius Epiphaniensis", "Evagrius Scholasticus"], "default_work": "ecclesiastical-history" },
     "Palladius": { "aliases": ["Pall", "Pallad", "Palladius of Helenopolis", "Palladius of Galatia", "Palladius Helenopolitanus"], "default_work": "lausiac-history" },
+    "Nestorius": { "aliases": ["Nest", "Nestorius of Constantinople", "Nestorios"], "default_work": "the-bazaar-of-heracleides" },
     "Optatus": { "aliases": ["Optatus of Milevis", "Optatus Milevitanus", "Opt", "St Optatus"], "default_work": "against-the-donatists" },
     "Photius": { "aliases": ["Phot", "Photios", "Photius of Constantinople", "Photius the Great", "St Photius"], "default_work": "bibliotheca" },
     "Macarius Magnes": { "aliases": ["Mac Magn", "Macarius of Magnesia", "Makarios Magnes", "Makarios of Magnesia", "Magnes", "Magnetes"], "default_work": "apocriticus" },
@@ -390,6 +392,10 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse30": {
+      "the-bazaar-of-heracleides": ["Bazaar of Heracleides", "Bazaar of Heraclides", "Book of Heracleides", "Book of Heraclides", "Bazaar", "Liber Heraclidis", "Liber Heraclidis Damasceni", "Heracleides", "Heraclides", "Liber Her", "Apology", "Second Apology"],
+      "fragments": ["Fragments", "Fragmenta", "Frag", "Fragm", "Syriac Fragments", "Nestoriana"]
     },
     "pearse29": {
       "dialogue-on-the-life-of-chrysostom": ["Dialogue on the Life of Chrysostom", "Dialogue on the Life of St John Chrysostom", "Dialogus de vita Chrysostomi", "Dialogus de vita sancti Joannis Chrysostomi", "Dial de vita Chrys", "Dial vit Chrys", "Dial Chrys", "Vita Chrys", "Life of Chrysostom", "Dialogue concerning the Life of Chrysostom", "Dialogue", "Dialogus"]

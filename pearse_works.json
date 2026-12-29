@@ -1,5 +1,5 @@
 {
-  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), chapter_heading_text (true: that paragraph is the chapter's text, not its heading), chapter_starts (chapter -> the words inside a paragraph where a chapter starts that the transcription ran on into the one before), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1; '{book}.{n}' cites a book and chapter). Works on several pages: page_notes (each page's notes are at its own foot, '<A NAME=\"#3\">'), notes_pages (page -> its own notes page), page_starts (page -> the printed page it starts on, before its first marker), page_prefix (page -> 'ii.': from that page on, a second volume's pages), restart_prefix ('ii.': given where the page numbers start again), book_heading (a regex on the paragraph or heading that starts a book: 'BOOK II.', 'BOOK THE SECOND'; the first group that matched is its number), page_chapters (page -> the chapter it is, where a file is one chapter with no anchors) and page_chapter_title ('Discourse {n}'), numbered_chapters ('12. …' paragraphs are chapters: the only division below the book), center_editorial (a centred line is a heading), center_italic_text (but a centred line all in italics is the text: Cyril's lemmas), contents_links (drop a paragraph made only of links within its page: the page's contents), drop_startswith (a running title each page repeats), drop_classes (inline spans to leave out: 'greekno'), inline_sections (the edition's section numbers printed '[1]', '[2]' inside the paragraphs: each text paragraph is cut at them, and each piece is that section; {\"after\": anchor}: only from that anchor on), editorial_pattern (a regex on paragraphs that are headings the page does not mark), remove_patterns (regexes removed from the page's HTML first: margin summaries, Syriac in a font that reads as Latin letters), fixes (page -> [[old, new]]: a transcription slip corrected; each old text must occur once). page_works entries may give start_page, the printed page the work starts on. A paragraph opening '[Footnotes moved…' is the transcriber's, so editorial.",
+  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), chapter_heading_text (true: that paragraph is the chapter's text, not its heading), chapter_starts (chapter -> the words inside a paragraph where a chapter starts that the transcription ran on into the one before), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N; a list of 'book.chapter': only there), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1; '{book}.{n}' cites a book and chapter). Works on several pages: page_notes (each page's notes are at its own foot, '<A NAME=\"#3\">'), notes_pages (page -> its own notes page), page_starts (page -> the printed page it starts on, before its first marker), page_prefix (page -> 'ii.': from that page on, a second volume's pages), restart_prefix ('ii.': given where the page numbers start again), book_heading (a regex on the paragraph or heading that starts a book: 'BOOK II.', 'BOOK THE SECOND'; the first group that matched is its number), page_chapters (page -> the chapter it is, where a file is one chapter with no anchors) and page_chapter_title ('Discourse {n}'), numbered_chapters ('12. …' paragraphs are chapters: the only division below the book), center_editorial (a centred line is a heading), center_italic_text (but a centred line all in italics is the text: Cyril's lemmas), contents_links (drop a paragraph made only of links within its page: the page's contents), drop_startswith (a running title each page repeats), drop_classes (inline spans to leave out: 'greekno'), inline_sections (the edition's section numbers printed '[1]', '[2]' inside the paragraphs: each text paragraph is cut at them, and each piece is that section; {\"after\": anchor}: only from that anchor on), editorial_pattern (a regex on paragraphs that are headings the page does not mark), remove_patterns (regexes removed from the page's HTML first: margin summaries, Syriac in a font that reads as Latin letters), fixes (page -> [[old, new]]: a transcription slip corrected; each old text must occur once). page_works entries may give start_page, the printed page the work starts on. A paragraph opening '[Footnotes moved…' is the transcriber's, so editorial.",
   "pearse01": {
     "pages": ["macarius_apocriticus.htm"],
     "notes": "macarius_apocriticus_fn.htm",
@@ -683,5 +683,106 @@
       "fixes": {"palladius_dialogus_02_text.htm": [["<SPAN CLASS=pb><sup>|26</sup></SPAN>", "<SPAN CLASS=pb>|26</SPAN>"], ["<SPAN CLASS=pb><sup>|98</sup></SPAN>", "<SPAN CLASS=pb>|98</SPAN>"]]},
       "_fixes": "the marks of pp. 26 and 98 are set in superscript",
       "work_note": "Palladius' Dialogue on the Life of St. John Chrysostom, a conversation between an Eastern bishop and the Roman deacon Theodore, in Herbert Moore's translation (1921), cited by chapter (Dialogue 5) and Moore's pages. The centred italic headings are Moore's."
+  },
+  "pearse30": {
+      "pages": [
+          "nestorius_bazaar_1_book1_part1.htm",
+          "nestorius_bazaar_2_book1_part2.htm",
+          "nestorius_bazaar_3_book1_part3.htm",
+          "nestorius_bazaar_4_book2_part1.htm",
+          "nestorius_bazaar_5_book2_part2.htm",
+          "nestorius_bazaar_99_appendices.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/nestorius_bazaar_0_intro.htm",
+      "author": "Nestorius",
+      "title": "The Bazaar of Heracleides",
+      "label": "Driver-Hodgson 1925",
+      "translator": "G. R. Driver and Leonard Hodgson",
+      "published": "Nestorius, The Bazaar of Heracleides, newly translated from the Syriac and edited with an introduction, notes and appendices (Oxford: Clarendon Press, 1925)",
+      "licence": "Published 1925 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "text": "B1",
+      "book_anchor": "^B(\\d)$",
+      "chapter_anchor": "^P(\\d)$",
+      "_chapter_anchor": "the parts are the chapters: Book I, Parts I-III; Book II, Parts I-II; the Syriac translator's preface is 1.0",
+      "numbered_sections": ["1.0", "1.1"],
+      "_numbered_sections": "the Syriac translator's preface and Book I, Part I; the numbered lists in Book I, Part II and Book II, Part II are not sections",
+      "center_editorial": true,
+      "page_starts": {
+          "nestorius_bazaar_1_book1_part1.htm": "3",
+          "nestorius_bazaar_2_book1_part2.htm": "87",
+          "nestorius_bazaar_3_book1_part3.htm": "96",
+          "nestorius_bazaar_4_book2_part1.htm": "131",
+          "nestorius_bazaar_5_book2_part2.htm": "336",
+          "nestorius_bazaar_99_appendices.htm": "382"
+      },
+      "fixes": {
+          "nestorius_bazaar_1_book1_part1.htm": [
+              [
+                  "<h3 align=\"center\">SYRIAC TRANSLATOR'S  PREFACE <A HREF=\"#1\"><sup>1</sup></A></h3>",
+                  "<p align=\"center\"><a name=\"B1\"></a><a name=\"P0\"></a>SYRIAC TRANSLATOR'S PREFACE <A HREF=\"#1\"><sup>1</sup></A></p>"
+              ],
+              [
+                  "<p align=\"center\"><b><a name=\"BOOK I. PART I\">BOOK  I.     PART I</a></b>.",
+                  "<p align=\"center\"><a name=\"P1\"></a><b>BOOK  I.     PART I</b>."
+              ]
+          ],
+          "nestorius_bazaar_2_book1_part2.htm": [
+              [
+                  "<h3 align=\"center\">BOOK  I.    PART II.</h3>",
+                  "<p align=\"center\"><a name=\"P2\"></a>BOOK I. PART II.</p>"
+              ],
+              [
+                  "<h3 align=\"center\">Concerning the Faith.</h3>",
+                  "<p align=\"center\">Concerning the Faith.</p>"
+              ]
+          ],
+          "nestorius_bazaar_3_book1_part3.htm": [
+              [
+                  "<h3 align=\"center\">BOOK I.    PART III.</h3>",
+                  "<p align=\"center\"><a name=\"P3\"></a>BOOK I. PART III.</p>"
+              ]
+          ],
+          "nestorius_bazaar_4_book2_part1.htm": [
+              [
+                  "<h3 align=\"center\">BOOK  II.    PART  I</h3>",
+                  ""
+              ],
+              [
+                  "<p align=\"center\"><b>[BOOK  II.     PART I.]</b>",
+                  "<p align=\"center\"><a name=\"B2\"></a><a name=\"P1\"></a><b>[BOOK  II.     PART I.]</b>"
+              ]
+          ],
+          "nestorius_bazaar_5_book2_part2.htm": [
+              [
+                  "<h3 align=\"center\">BOOK  II.    PART II</h3>",
+                  "<p align=\"center\"><a name=\"P2\"></a>BOOK II. PART II</p>"
+              ]
+          ]
+      },
+      "_fixes": "the parts marked with anchors on their headings; Pearse's file 4 is headed BOOK II. PART I at p. 131, but in the book (contents, and its own '[BOOK II. PART I.]' on p. 186) Book I, Part III runs to p. 185, Nau's rearrangement of the misplaced leaves (p. 95, n. 1)",
+      "end_startswith": "The translation of the fragments is made from",
+      "back": {
+          "title": "Fragments",
+          "until": "[Selected footnotes]",
+          "kind": "text"
+      },
+      "_back": "Appendix I, the Syriac fragments of Nestorius' letters, treatises and homilies from Loofs' Nestoriana (1905), a work of its own; appendices II-IV are not on Pearse's page",
+      "editorial_openings": [
+          "The translation of the fragments is made from",
+          "Fragm. 290 is identical",
+          "Fragm. 220 is identical",
+          "Fragm. 277 is identical"
+      ],
+      "drop_startswith": [
+          "[Selected footnotes",
+          "[A selection of the footnotes",
+          "Nestorius, The Bazaar of Heracleides (1925)",
+          "This text was transcribed by"
+      ],
+      "work_note": "Nestorius' apology, the Bazaar of Heracleides, extant only in Syriac, in G. R. Driver and Leonard Hodgson's translation (1925), cited by book and part (Bazaar 1.1 is Book I, Part I; 1.0 the Syriac translator's preface) with the numbered sections of Book I, Part I (Bazaar 1.1.45), and by Driver and Hodgson's pages, the usual way to cite it. Following Nau, the editors move the leaves Syr. pp. 137-46 after p. 270. The '/' in the text marks a page of Bedjan's Syriac. The appendix, the Syriac fragments of Nestorius from Loofs' Nestoriana, is a work of its own (Fragments)."
   }
 }

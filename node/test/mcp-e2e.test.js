@@ -101,6 +101,7 @@ test('list_works', async () => {
                                              'Evagrius Scholasticus, Ecclesiastical History (Walford 1846)',
                                              'Palladius, Lausiac History (Clarke 1918)',
                                              'Palladius, Dialogue on the Life of Chrysostom (Moore 1921)',
+                                             'Nestorius, The Bazaar of Heracleides (Driver-Hodgson 1925)',
                                              'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
                                              'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));

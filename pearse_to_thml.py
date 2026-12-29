@@ -453,7 +453,8 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     inline_notes = bool(cfg.get("inline_notes"))
     unpaged = cfg.get("unpaged")          # 'cod. {n}': no printed pages; each chapter is cited by its number
     text_block = cfg.get("text_block")    # {starts, chapter, heading, title}: the paragraph where the text starts
-    back = cfg.get("back")                # {title, until}: what follows the text, kept as editorial
+    back = cfg.get("back")                # {title, until}: what follows the text, kept as editorial; with
+    #                                       "kind": "text", a work of its own, read like the text (Nestorius' fragments)
     used = set()
     inline = Inline(notes, counts, used, cfg.get("drop_classes", ()))
     inline.restart_prefix = cfg.get("restart_prefix")
@@ -634,8 +635,10 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 if plain.startswith(back["until"]):
                     state = "post"
                     continue
-                put(back_div, thml, "editorial")
-                continue
+                if back.get("kind") != "text":
+                    put(back_div, thml, "editorial")
+                    continue
+                target = back_div   # its paragraphs are classed as the text's are
             if plain in drop or drop_starts and plain.startswith(drop_starts):
                 continue
             if state == "front":
@@ -687,8 +690,12 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 else:
                     put(target, thml, "editorial")
                 continue
-            if cfg.get("numbered_sections") and state == "text" and (mn := re.match(r"^(\d{1,3})\.\s", plain)):
-                section = int(mn.group(1))   # '12. Psalm 26: …': the translator's section numbers
+            ns = cfg.get("numbered_sections")
+            if isinstance(ns, list):   # only in these chapters ('1.1': book 1, chapter 1): elsewhere '1.' is a list
+                ns = f"{book.n if book is not None else ''}.{target.n if target is not None else ''}" in ns
+            if ns and state == "text" and (mn := re.match(r"^(?:/\s*)?(\d{1,3})\.(?:\s|\.)", plain)):
+                # '12. Psalm 26: …': the translator's section numbers ('/ 15.': after a mark of the Syriac's page)
+                section = int(mn.group(1))
             if cfg.get("numbered_chapters") and state == "text" and (mn := re.match(r"^(\d{1,3})\.\s", plain)):
                 # '12. …': the only division below the book (Lee's Theophania), so cited as a chapter: 4.12
                 target = new_chapter(book or work, int(mn.group(1)), "", f"§ {mn.group(1)}")
