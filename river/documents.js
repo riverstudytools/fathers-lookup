@@ -185,12 +185,16 @@ class FatherDocuments {
   /** A volume's text paragraphs (not notes) in reading order, with what's needed to cite them. */
   paras(vol) {
     if (!this._paras.has(vol)) {
-      const list = this.q(`SELECT para_rowid, para_id, div_id, work_id, book, chapter, section FROM {p}paragraphs
+      const list = this.q(`SELECT para_rowid, para_id, div_id, work_id, book, chapter, section, kind FROM {p}paragraphs
                            WHERE vol_id=? AND kind != 'note' ORDER BY para_rowid`).all(vol);
       const pos = new Map(list.map((p, i) => [p.para_id, i]));
-      const count = new Map();
-      for (const p of list) count.set(p.div_id, (count.get(p.div_id) || 0) + 1);
-      this._paras.set(vol, { list, pos, count });
+      // count: each division's paragraphs; textCount: those that aren't editorial (a chapter's heading line).
+      const count = new Map(), textCount = new Map();
+      for (const p of list) {
+        count.set(p.div_id, (count.get(p.div_id) || 0) + 1);
+        if (p.kind !== 'editorial') textCount.set(p.div_id, (textCount.get(p.div_id) || 0) + 1);
+      }
+      this._paras.set(vol, { list, pos, count, textCount });
     }
     return this._paras.get(vol);
   }
@@ -347,10 +351,15 @@ class FatherDocuments {
 
   /** True when sel (consecutive index entries) is every paragraph of the divisions it touches. */
   isWhole(vol, sel) {
+    // All of each division, or all its text: a chapter cited by number ('On Fasting 10') starts after
+    // the chapter's heading line ('Chapter X.—Of Stations…'), and is still the whole chapter.
     const P = this.paras(vol);
-    const n = new Map();
-    for (const p of sel) n.set(p.div_id, (n.get(p.div_id) || 0) + 1);
-    return [...n].every(([d, k]) => P.count.get(d) === k);
+    const n = new Map(), t = new Map();
+    for (const p of sel) {
+      n.set(p.div_id, (n.get(p.div_id) || 0) + 1);
+      if (p.kind !== 'editorial') t.set(p.div_id, (t.get(p.div_id) || 0) + 1);
+    }
+    return [...n].every(([d, k]) => P.count.get(d) === k || (t.get(d) > 0 && P.textCount.get(d) === t.get(d)));
   }
 
   /** 'Irenæus, Against Heresies 3.24.2', '… 3.24.1–3', '… 3.23–3.24', '… 3.24.1[1–2]'. */
@@ -461,9 +470,19 @@ class FatherDocuments {
       if (j < L.length - 1) next = this.link(vol, D.byId.get(L[j + 1].div_id));
     } else {
       if (sent && sent[0] > 1) prev = this.rangeLink(vol, i, j, [sent[0] - 1, sent[0] - 1]);
-      else if (i > 0) prev = this.rangeLink(vol, ...this.unitAround(vol, i - 1));
+      else if (i > 0) {
+        // The unit before this one, never overlapping what's shown. A heading line just before the
+        // passage, in its own chapter, isn't a step of its own: step past it.
+        let k = i - 1;
+        while (k > 0 && L[k].kind === 'editorial' && L[k].div_id === L[i].div_id) k--;
+        const [a, b] = this.unitAround(vol, k);
+        prev = this.rangeLink(vol, a, Math.min(b, i - 1));
+      }
       if (sent && sent[1] < total) next = this.rangeLink(vol, i, j, [sent[1] + 1, sent[1] + 1]);
-      else if (j < L.length - 1) next = this.rangeLink(vol, ...this.unitAround(vol, j + 1));
+      else if (j < L.length - 1) {
+        const [a, b] = this.unitAround(vol, j + 1);
+        next = this.rangeLink(vol, Math.max(a, j + 1), b);
+      }
     }
 
     // Up: the whole chapter, with this passage marked in it.

@@ -121,6 +121,12 @@ test('documents: a citation opens just the passage cited, with nothing marked', 
   assert.equal(ap.ref, 'anf01/viii.ii.iii');
   assert.equal(ap.focus.length, 0);
   assert.equal(ap.next.ref, 'anf01/viii.ii.iv');
+  // A chapter cited by number leaves out its heading line ('Chapter X.—…') but is still the whole
+  // chapter: Previous is chapter 9, not chapter 10 again.
+  const fast = ops.document({ ref: 'Tertullian on Fasting 10', typed: true });
+  assert.equal(fast.ref, 'anf04/iii.ix.x');
+  assert.equal(fast.prev.ref, 'anf04/iii.ix.ix');
+  assert.equal(fast.next.ref, 'anf04/iii.ix.xi');
   // Chapters to chapters: each chapter's heading, then its sections.
   const r = ops.document({ ref: 'AH 3.23-3.24', typed: true });
   assert.equal(r.title, 'Irenæus, Against Heresies 3.23–3.24');
