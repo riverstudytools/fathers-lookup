@@ -111,12 +111,15 @@ def greek_fonts(root):
 # ---------------------------------------------------------------- reading the pages
 
 PB_RE = re.compile(r'<a\s+name="p(\w+)"\s*>\s*<span\s+class="?pb"?\s*>\s*\|?\s*\w*\s*</span>\s*</a>', re.I)
-# Lee's Theophania: '<A HREF="#2"><SPAN CLASS=pb>|2</SPAN></A>'
-HREF_PB_RE = re.compile(r'<a\s+href="#\w+"\s*>\s*<span\s+class="?pb"?\s*>\s*\|\s*(\w+)\s*</span>\s*</a>', re.I)
+# Lee's Theophania: '<A HREF="#2"><SPAN CLASS=pb>|2</SPAN></A>'; Philostorgius links some to the notes page
+# ('<A HREF="philostorgius_fn.htm#520"><SPAN CLASS=pb>|520</SPAN></A>')
+HREF_PB_RE = re.compile(r'<a\s+href="[^"#]*#\w+"\s*>\s*<span\s+class="?pb"?\s*>\s*\|\s*(\w+)\s*</span>\s*</a>', re.I)
 EMPTY_PB_ANCHOR_RE = re.compile(r'<a\s+name="p\w+"\s*>\s*<span\s+class="?pb"?\s*>\s*</span>\s*</a>', re.I)
 EMPTY_PB_RE = re.compile(r'<span\s+class="?pb"?\s*>\s*</span>', re.I)
+# (Philostorgius wraps some in a font: '<a href="philostorgius_fn.htm#46"><FONT CLASS=f6><sup>46</sup></FONT></a>')
 FNREF_RE = re.compile(
-    r'(?:<sup>\s*)?<a\s+href="[^"#]*_fn\.html?#(\w+)"[^>]*>\s*(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?\s*</a>'
+    r'(?:<sup>\s*)?<a\s+href="[^"#]*_fn\.html?#(\w+)"[^>]*>\s*(?:<font[^>]*>\s*)?(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?'
+    r'\s*(?:</font>\s*)?</a>'
     r'(?:(?:&nbsp;|\s)*</sup>)?', re.I)
 SAME_PAGE_FNREF_RE = re.compile(
     r'(?:<sup>\s*)?<a\s+href="#(\d+)"[^>]*>\s*(?:<sup>)?\s*[\w*]+\s*(?:</sup>)?\s*</a>(?:(?:&nbsp;|\s)*</sup>)?', re.I)
@@ -287,10 +290,10 @@ class Inline:
             self._text(ch.tail, italic)
 
 
-def read_notes(path, counts):
+def read_notes(path, counts, fixes=()):
     """{'76': '<p>…</p>'} from the notes page: '<p><a name="76"></a>76. <sup>p.vi 1</sup> text</p>'. A rule ends
-    the last note (the page's footer follows)."""
-    root = load(path)
+    the last note (the page's footer follows). fixes: the work's fixes for the notes page."""
+    root = load(path, fixes=fixes)
     body = root.find("body") if root.find("body") is not None else root
     notes, cur = {}, None
     inline = Inline({}, counts, set())
@@ -460,7 +463,8 @@ class Div:
 
 def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     counts = {"pb": 0, "note": 0, "note_missing": 0, "text": 0, "editorial": 0, "books": 0, "chapters": 0}
-    notes = read_notes(os.path.join(src, cfg["notes"]), counts) if cfg.get("notes") else {}
+    notes = (read_notes(os.path.join(src, cfg["notes"]), counts, cfg.get("fixes", {}).get(cfg["notes"], ()))
+             if cfg.get("notes") else {})
     page_notes = bool(cfg.get("page_notes"))   # each page's notes are at its foot: '<A NAME="#3"></A>3. …'
     same_page = cfg.get("notes") in cfg["pages"] or page_notes
     book_head_re = re.compile(cfg["book_heading"]) if cfg.get("book_heading") else None
@@ -552,7 +556,7 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
         nonlocal book, target, section
         section = None
         if book is None or book.n != b:
-            book = work.child(Div(uniq(f"ii.{roman(b)}"), 2, f"Book {b}", "Book", b))
+            book = work.child(Div(uniq(f"{cfg.get('book_id_prefix', work.id)}.{roman(b)}"), 2, f"Book {b}", "Book", b))
             counts["books"] += 1
             target = None
         if not (target is not None and target.typ == "Chapter" and target.n == c and target in book.items):
@@ -563,7 +567,7 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
     def new_book(n, label):
         nonlocal book, target, section
         section = None
-        book = work.child(Div(f"ii.{roman(n)}", 2, f"Book {label}", "Book", n))
+        book = work.child(Div(f"{cfg.get('book_id_prefix', work.id)}.{roman(n)}", 2, f"Book {label}", "Book", n))
         counts["books"] += 1
         target = book
         if n in book_chapters:
@@ -625,13 +629,15 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
                 elif chap_re and (m := chap_re.match(x)):
                     c = num(m.group(m.lastindex))
                     parent = book or work
-                    heading_anchor = x
+                    # chapter_anchor_text: the anchor opens the chapter's own text ('I. I have received the letter'),
+                    # so its paragraph is not a heading (Joshua the Stylite)
+                    heading_anchor = False if cfg.get("chapter_anchor_text") else x
                     if in_bracket:
                         unclosed.append(target.id)   # its closing ']' is missing: the run ends with the chapter
                     in_bracket = False
                     if target is not None and target.typ == "Chapter" and target.n == c and target in parent.items:
                         continue   # '3_intro' inside the book's proem (book_chapters: 0)
-                    target = new_chapter(parent, c, x)
+                    target = new_chapter(parent, c, x, f"Chapter {c}" if cfg.get("chapter_anchor_text") else "")
                 continue
             if kind == "hr":
                 continue
@@ -659,7 +665,9 @@ def convert(vol, cfg, src, ids=("i", "ii", "iii")):
             if state not in ("front", "text", "back"):
                 if state == "pre" and "<pbmark" in etree.tostring(x, encoding="unicode"):
                     n = x.find(".//pbmark").get("n")
-                    pending_pb = [f'<pb n={quoteattr(n)} id={quoteattr("p" + n)}/>']
+                    # page_works: the work's first page, which its file marks before the text, keeps its file's link
+                    pending_pb = [pb_tag(n, inline.page_url, n) if cfg.get("_start_pb") else
+                                  f'<pb n={quoteattr(n)} id={quoteattr("p" + n)}/>']
                 continue
             if inline_notes and x.tag == "p" and "small" in (x.get("class") or "").split() and state == "text":
                 (target or work).notes.update(note_block(x, counts))   # the notes of the chapter just read
@@ -870,10 +878,13 @@ def main():
         base = cfg["url"].rsplit("/", 1)[0] + "/"
         parts, counts = [], {}
         for i, pw in enumerate(cfg["page_works"], 1):
-            sub = {**cfg, **{k: v for k, v in pw.items() if k not in ("page", "label", "start_page")}, "pages": [pw["page"]]}
+            # a work on several pages gives pages, not page (Cyril's Five Tomes against Nestorius, a tome to a page)
+            sub = {**cfg, **{k: v for k, v in pw.items() if k not in ("page", "label", "start_page")},
+                   "pages": pw.get("pages") or [pw["page"]]}
             sub.pop("page_works")
             # cited by its label, or where the page has printed pages, by the page it starts on (start_page)
-            sub["_start_pb"] = f'<pb n={quoteattr(pw.get("start_page", pw["label"]))} link={quoteattr(base + pw["page"])}/>'
+            sub["_start_pb"] = (f'<pb n={quoteattr(pw.get("start_page", pw.get("label", "")))} '
+                                f'link={quoteattr(base + sub["pages"][0])}/>')
             f_, w_, b_, c_ = convert(args.vol, sub, args.src, ids=(f"f{i:02d}", f"w{i:02d}", f"b{i:02d}"))
             parts += [d.xml() for d in (f_, w_, b_) if d is not None and d.items]
             for k, v in c_.items():

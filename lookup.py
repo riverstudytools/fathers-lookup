@@ -115,6 +115,12 @@ KNOWN_AUTHORS = {
     "zachariah of mitylene": "Zachariah of Mitylene", "zachariah rhetor": "Zachariah of Mitylene",
     "dionysius the areopagite": "Pseudo-Dionysius the Areopagite", "pseudo-dionysius": "Pseudo-Dionysius the Areopagite",
     "cosmas": "Cosmas Indicopleustes", "cosmas indicopleustes": "Cosmas Indicopleustes",
+    "philostorgius": "Philostorgius",
+    "possidius": "Possidius",
+    "eugippius": "Eugippius", "paschasius": "Paschasius",
+    "joshua the stylite": "Joshua the Stylite", "pseudo-joshua": "Joshua the Stylite",
+    "salvian": "Salvian of Marseilles", "salvianus": "Salvian of Marseilles",
+    "sidonius": "Sidonius Apollinaris", "sidonius apollinaris": "Sidonius Apollinaris",
 }
 
 

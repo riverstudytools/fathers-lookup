@@ -108,6 +108,14 @@ test('list_works', async () => {
                                              'Pseudo-Dionysius the Areopagite, Works, vol. 1 (Parker 1897)',
                                              'Pseudo-Dionysius the Areopagite, Works, vol. 2 (Parker 1899)',
                                              'Cosmas Indicopleustes, Christian Topography (McCrindle 1897)',
+                                             'Philostorgius, Ecclesiastical History (Walford 1855)',
+                                             'Possidius, Life of St. Augustine (Weiskotten 1919)',
+                                             'Eugippius, Life of St. Severinus (Robinson 1914)',
+                                             'Joshua the Stylite, Chronicle (Wright 1882)',
+                                             'Salvian of Marseilles, On the Government of God (Sanford 1930)',
+                                             'Gregory the Great, Dialogues (Gardner 1911)',
+                                             'Sidonius Apollinaris, Letters (Dalton 1915)',
+                                             'Cyril of Alexandria, Five Tomes against Nestorius, and other works (Pusey 1881)',
                                              'M. R. James, The Apocryphal New Testament: Lists of Apocryphal Books (James 1924)',
                                              'Gregory the Great, Morals on the Book of Job (LF 1844-50)']);
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));

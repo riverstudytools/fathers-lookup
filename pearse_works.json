@@ -1,5 +1,5 @@
 {
-  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), chapter_heading_text (true: that paragraph is the chapter's text, not its heading), chapter_starts (chapter -> the words inside a paragraph where a chapter starts that the transcription ran on into the one before), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N; a list of 'book.chapter': only there), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1; '{book}.{n}' cites a book and chapter). Works on several pages: page_notes (each page's notes are at its own foot, '<A NAME=\"#3\">'), notes_pages (page -> its own notes page), page_starts (page -> the printed page it starts on, before its first marker), page_prefix (page -> 'ii.': from that page on, a second volume's pages), restart_prefix ('ii.': given where the page numbers start again), book_heading (a regex on the paragraph or heading that starts a book: 'BOOK II.', 'BOOK THE SECOND'; the first group that matched is its number), page_chapters (page -> the chapter it is, where a file is one chapter with no anchors) and page_chapter_title ('Discourse {n}'), numbered_chapters ('12. …' paragraphs are chapters: the only division below the book), center_editorial (a centred line is a heading), center_italic_text (but a centred line all in italics is the text: Cyril's lemmas), contents_links (drop a paragraph made only of links within its page: the page's contents), drop_startswith (a running title each page repeats), drop_classes (inline spans to leave out: 'greekno'), inline_sections (the edition's section numbers printed '[1]', '[2]' inside the paragraphs: each text paragraph is cut at them, and each piece is that section; {\"after\": anchor}: only from that anchor on), book_chapter_marks (a regex for the author's book and chapter printed where his words begin, '[II. 8.]', group 1 the book in Roman numerals, group 2 the chapter: each mark, even in mid-paragraph, starts that chapter, in a new book division whenever the book changes, so a translator who moves chapters between books keeps his order and pages; a piece before the first mark in a paragraph continues the chapter, unless it starts with one of the editorial_openings), page_books (with book_chapter_marks: the book each file begins; the text before its first mark is the translator's introduction, chapter 0, editorial), editorial_pattern (a regex on paragraphs that are headings the page does not mark), remove_patterns (regexes removed from the page's HTML first: margin summaries, Syriac in a font that reads as Latin letters), fixes (page -> [[old, new]]: a transcription slip corrected; each old text must occur once). page_works entries may give start_page, the printed page the work starts on. A paragraph opening '[Footnotes moved…' is the transcriber's, so editorial.",
+  "_comment": "A volume with \"excluded\" (the reason) is not converted: Pearse is in the UK, so his public-domain statements are not relied on; a translation is used only if its date puts it in the US public domain (published 1930 or earlier, in 2026), or its own translator released it. Keys: Works from Roger Pearse's Additional Texts (tertullian.org/fathers), one volume each, converted by pearse_to_thml.py. Keys: pages (files in texts/pearse, in order), notes (the footnote page), url, author, title, label (the short citation label: 'Crafer 1919'), translator, published, licence (as the page states it), front (anchor where the editor's introduction starts; before it is the title page and contents, left out), text (anchor where the work starts), end (a paragraph that ends the text: 'END'), book_anchor / chapter_anchor (regexes on <a name>; groups give the numbers; a chapter group that is not a number, like 'intro', is chapter 0), chapter_anchor_text (true: the paragraph holding a chapter anchor is the chapter's text, not its heading: 'I. I have received the letter'), book_chapters (book number -> the chapter its paragraphs before the first chapter belong to: a lone fragment, or 0 for a proem), drop (paragraphs to leave out, by their exact text), editorial_openings (paragraphs that are the translator's though nothing marks them), bracketed (a paragraph run in [square brackets] is the translator's summary: 'editorial'), heading_splits (chapter anchor -> the words in its heading's paragraph where the chapter's own text begins), front_starts (the opening words of the paragraph where the introduction starts, where it has no anchor), text_block ({starts, chapter, heading, title}: the paragraph where the text starts, with no anchor; it opens that chapter (none if chapter is left out), and is its heading if heading is true), end_startswith (the opening words of the paragraph after the text), back ({title, until}: what follows the text, kept as an editorial division up to the paragraph that starts with `until`), inline_notes (each chapter's notes follow it in <p class=small> blocks, numbered from 1 again, with unlinked <sup> markers), chapter_heading (a regex on a paragraph that starts a chapter the page has no anchor for; group 1 is the number), chapter_heading_text (true: that paragraph is the chapter's text, not its heading), chapter_starts (chapter -> the words inside a paragraph where a chapter starts that the transcription ran on into the one before), section_heading (a regex on the paragraph that starts a numbered section of the chapter, 'QUESTION #11'; group 1 is the number; words after it are text), bold_headings (a paragraph all in bold is a heading, so editorial), italic_editorial (false: a paragraph all in italics is not taken for the translator's note; Letter 106 quotes Virgil so), numbered_sections (paragraphs that open 'N. ' start section N; a list of 'book.chapter': only there), drop_note_markers (remove <sup>N</sup> markers of notes the page lacks), editorial_classes (paragraph classes that are the transcriber's remarks), page_works ([{page, title, label}]: a volume of short works, one to a page, each a work of its own, cited by its label and linked to its own page; other keys override the volume's for that page; a work on several pages gives pages, a list, for page), book_id_prefix (the id its book divisions go under, where not their work's own), volume_title (the volume's name, where it holds one piece of a work: Letter 120), table ({classes, index}: the text is a table; each row is a paragraph, taken from the cell at index among the cells of those classes: the English column), first_page (the printed page the text starts on, where the page marks only the pages after it), unpaged ('cod. {n}': the page has no printed page numbers; each chapter is cited by its number, and unpaged_start labels what comes before chapter 1; '{book}.{n}' cites a book and chapter). Works on several pages: page_notes (each page's notes are at its own foot, '<A NAME=\"#3\">'), notes_pages (page -> its own notes page), page_starts (page -> the printed page it starts on, before its first marker), page_prefix (page -> 'ii.': from that page on, a second volume's pages), restart_prefix ('ii.': given where the page numbers start again), book_heading (a regex on the paragraph or heading that starts a book: 'BOOK II.', 'BOOK THE SECOND'; the first group that matched is its number), page_chapters (page -> the chapter it is, where a file is one chapter with no anchors) and page_chapter_title ('Discourse {n}'), numbered_chapters ('12. …' paragraphs are chapters: the only division below the book), center_editorial (a centred line is a heading), center_italic_text (but a centred line all in italics is the text: Cyril's lemmas), contents_links (drop a paragraph made only of links within its page: the page's contents), drop_startswith (a running title each page repeats), drop_classes (inline spans to leave out: 'greekno'), inline_sections (the edition's section numbers printed '[1]', '[2]' inside the paragraphs: each text paragraph is cut at them, and each piece is that section; {\"after\": anchor}: only from that anchor on), book_chapter_marks (a regex for the author's book and chapter printed where his words begin, '[II. 8.]', group 1 the book in Roman numerals, group 2 the chapter: each mark, even in mid-paragraph, starts that chapter, in a new book division whenever the book changes, so a translator who moves chapters between books keeps his order and pages; a piece before the first mark in a paragraph continues the chapter, unless it starts with one of the editorial_openings), page_books (with book_chapter_marks: the book each file begins; the text before its first mark is the translator's introduction, chapter 0, editorial), editorial_pattern (a regex on paragraphs that are headings the page does not mark), remove_patterns (regexes removed from the page's HTML first: margin summaries, Syriac in a font that reads as Latin letters), fixes (page -> [[old, new]]: a transcription slip corrected; each old text must occur once). page_works entries may give start_page, the printed page the work starts on. A paragraph opening '[Footnotes moved…' is the transcriber's, so editorial.",
   "pearse01": {
     "pages": ["macarius_apocriticus.htm"],
     "notes": "macarius_apocriticus_fn.htm",
@@ -1064,6 +1064,8 @@
       "contents_links": true,
       "center_editorial": true,
       "text": "c1",
+      "book_id_prefix": "ii",
+      "_book_id_prefix": "its books keep the ids they had before book ids went under their own work (ii.i, not w02.i), so links already made to them still work",
       "section_heading": "(?i)^SECTION\\s+([IVXL]+)\\.?",
       "drop_startswith": [
           "Dionysius the Areopagite, Works (1899)",
@@ -1091,17 +1093,32 @@
               "start_page": "67",
               "book_anchor": "^c(\\d+)$",
               "chapter_anchor": "^c?\\d+\\.(\\d+)$",
-                            "fixes": {
+              "fixes": {
                   "areopagite_14_ecclesiastical_hierarchy.htm": [
                       [
                           "<p align=\"center\">I. <i>Concerning things done in Illumination",
                           "<p align=\"center\"><a name=\"c2.1\"></a>I. <i>Concerning things done in Illumination"
                       ],
-                      ["<p>Section I.</p>\n</blockquote>\n<p>We must, then, most pious", "<p><a name=\"c1.1\"></a>§ I.</p>\n</blockquote>\n<p>We must, then, most pious"],
-                      ["<p>Section II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels", "<p><a name=\"c1.2\"></a>§ II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels"],
-                      ["<p>Section III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according", "<p><a name=\"c1.3\"></a>§ III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according"],
-                      ["<p>Section IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely", "<p><a name=\"c1.4\"></a>§ IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely"],
-                      ["<p> Section V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders", "<p><a name=\"c1.5\"></a> § V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders"]
+                      [
+                          "<p>Section I.</p>\n</blockquote>\n<p>We must, then, most pious",
+                          "<p><a name=\"c1.1\"></a>§ I.</p>\n</blockquote>\n<p>We must, then, most pious"
+                      ],
+                      [
+                          "<p>Section II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels",
+                          "<p><a name=\"c1.2\"></a>§ II.</p>\n</blockquote>\n<p>Then what is the Hierarchy of the Angels"
+                      ],
+                      [
+                          "<p>Section III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according",
+                          "<p><a name=\"c1.3\"></a>§ III.</p>\n</blockquote>\n<p>Every Hierarchy, then, is, according"
+                      ],
+                      [
+                          "<p>Section IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely",
+                          "<p><a name=\"c1.4\"></a>§ IV.</p>\n</blockquote>\n<p>Let us affirm, then, that the supremely"
+                      ],
+                      [
+                          "<p> Section V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders",
+                          "<p><a name=\"c1.5\"></a> § V.</p>\n</blockquote>\n<p>Necessarily, then, the first leaders"
+                      ]
                   ]
               },
               "_book_anchor": "cited by chapter, part and section (Ecclesiastical Hierarchy 3.3.7): the chapters are books here, the parts (I, II Mysterion, III Contemplation) chapters; chapter 1 has no parts: its sections are cited as chapters (1.3), as usual; the part heading of 2.1 has no anchor, and those of 5.2 and 5.3 are named '5.2', '5.3'"
@@ -1232,5 +1249,459 @@
           "Greek text is rendered using"
       ],
       "work_note": "Cosmas Indicopleustes' Christian Topography (about AD 550), in J. W. McCrindle's translation (Hakluyt Society, 1897), cited by book (Christian Topography 2) and page; the bracketed numbers in the text are Montfaucon's columns (Migne, PG 88). The supplication and prologues are book 0."
+  },
+  "pearse37": {
+      "pages": [
+          "philostorgius.htm"
+      ],
+      "notes": "philostorgius_fn.htm",
+      "url": "https://www.tertullian.org/fathers/philostorgius.htm",
+      "author": "Philostorgius",
+      "title": "Ecclesiastical History",
+      "label": "Walford 1855",
+      "translator": "Edward Walford",
+      "published": "The Ecclesiastical History of Sozomen … also the Ecclesiastical History of Philostorgius, as epitomised by Photius, Patriarch of Constantinople, translated from the Greek by Edward Walford, Bohn's Ecclesiastical Library (London: Henry G. Bohn, 1855), pp. 427–528",
+      "licence": "Published 1855 (title page: MDCCCLV): in the public domain in the US. Transcribed by Roger Pearse, 2002.",
+      "first_page": "427",
+      "front_starts": "ALL that is known",
+      "text_block": {
+          "starts": "THE ECCLESIASTICAL HISTORY OF PHILOSTORGIUS",
+          "chapter": 0,
+          "heading": true,
+          "title": "Photius' preface"
+      },
+      "book_heading": "^EPITOME OF BOOK ([IVXL]+)\\b",
+      "chapter_heading": "^CHAP\\.\\s*(\\d+|[IVXL]+)\\s*\\.",
+      "chapter_heading_text": true,
+      "remove_patterns": [
+          "<p align=\"center\">ADDITIONAL NOTE TO THE ELECTRONIC EDITION.*?2002\\.</p>"
+      ],
+      "_remove_patterns": "Pearse's note of 2002 (Quasten's notice and bibliography): not Walford's",
+      "fixes": {
+          "philostorgius.htm": [
+              [
+                  "<font color=\"#FF0000\">|<font size=\"1\"><sup>p428</sup></font></font>",
+                  "<A HREF=\"#428\"><SPAN CLASS=pb>|428</SPAN></A>"
+              ],
+              [
+                  "<CENTER><FONT CLASS=f17>THE<br>",
+                  "<p align=\"center\"><FONT CLASS=f17>THE<br>"
+              ],
+              [
+                  "PHILOSTORGIUS</FONT>\n</CENTER>",
+                  "PHILOSTORGIUS</FONT></p>"
+              ],
+              [
+                  "</p>\nCHAP. 6.--From this Arabia Magna",
+                  "</p>\n<p>CHAP. 6.--From this Arabia Magna"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#12\"><FONT CLASS=f6><sup>1</sup></FONT><sup>2</sup>",
+                  "<a href=\"philostorgius_fn.htm#12\"><sup>12</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#13\"><FONT CLASS=f6><sup>1</sup></FONT><sup>3</sup>",
+                  "<a href=\"philostorgius_fn.htm#13\"><sup>13</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#14\"><FONT CLASS=f6><sup>1</sup></FONT><sup>4</sup>",
+                  "<a href=\"philostorgius_fn.htm#14\"><sup>14</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#15\"><FONT CLASS=f6><sup>1</sup></FONT><sup>5</sup>",
+                  "<a href=\"philostorgius_fn.htm#15\"><sup>15</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#16\"><FONT CLASS=f6><sup>1</sup></FONT><sup>6</sup>",
+                  "<a href=\"philostorgius_fn.htm#16\"><sup>16</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#17\"><FONT CLASS=f6><sup>1</sup></FONT><sup>7</sup>",
+                  "<a href=\"philostorgius_fn.htm#17\"><sup>17</sup>"
+              ],
+              [
+                  "<a href=\"philostorgius_fn.htm#19\"><FONT CLASS=f6><sup>1</sup></FONT><sup>9</sup>",
+                  "<a href=\"philostorgius_fn.htm#19\"><sup>19</sup>"
+              ],
+              [
+                  "l.--Philostorgius says that Constans",
+                  "1.--Philostorgius says that Constans"
+              ],
+              [
+                  "CHAP. 1.2. --",
+                  "CHAP. 12. --"
+              ]
+          ],
+          "philostorgius_fn.htm": [
+              [
+                  "Eccl. Hist.\n<font class=\"f9\">b.\ni. ch. 16",
+                  "Eccl. Hist. b. i. ch. 16"
+              ],
+              [
+                  "<FONT CLASS=f26><a name=\"41\"></a>41.",
+                  "<p><a name=\"41\"></a>41."
+              ],
+              [
+                  "<FONT CLASS=f30>\nA. </FONT><font class=\"f3\">D </font><FONT CLASS=f34>356&nbsp;\n<p>",
+                  "A. D. 356.</p>\n<p>"
+              ],
+              [
+                  "<font class=\"f34\">4&nbsp; See above b.\n<FONT CLASS=f9>\ni\n<font class=\"f18\">ch 6</font></p>",
+                  "4&nbsp; See above b. i. ch 6.</p>"
+              ]
+          ]
+      },
+      "_fixes": "the mark of p. 428, in the biographical notice, is set in red, not as the others; the title before book I, and chapter 3.6, are outside any paragraph, and on the notes page notes 40-42 leave font tags open (note 41 outside any paragraph); the markers of notes 12-17 and 19 are typed as two superscripts; the numbers of chapters 3.1 ('l.') and 10.12 ('1.2.') are mistyped",
+      "center_editorial": true,
+      "end_startswith": "END OF THE EXTRACTS",
+      "back": {
+          "title": "Fragments",
+          "until": "THE END.",
+          "kind": "text"
+      }
+  },
+  "pearse38": {
+      "pages": [
+          "possidius_life_of_augustine_02_text.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/possidius_life_of_augustine_02_text.htm",
+      "author": "Possidius",
+      "title": "Life of St. Augustine",
+      "label": "Weiskotten 1919",
+      "translator": "Herbert T. Weiskotten",
+      "published": "Sancti Augustini Vita scripta a Possidio Episcopo, edited with revised text, introduction, notes, and an English version by Herbert T. Weiskotten (Princeton: Princeton University Press; London: Humphrey Milford, 1919)",
+      "licence": "Published 1919 (title page): in the public domain in the US. Transcribed by Roger Pearse, 2008.",
+      "text": "Preface",
+      "first_page": "39",
+      "chapter_anchor": "^(?:C(\\d+)|(Preface))$",
+      "_chapter_anchor": "the preface is chapter 0; Weiskotten's English is on the odd pages, his Latin opposite",
+      "end_startswith": "This text was transcribed by",
+      "work_note": "Possidius' Life of Augustine (about AD 432), by the bishop of Calama who was Augustine's friend for forty years, in Herbert T. Weiskotten's translation (Princeton, 1919), cited by chapter (Possidius, Vita Augustini 31); the preface is chapter 0. Weiskotten prints the Latin on the facing pages, so the English pages are the odd ones. His introduction and Latin text are not here."
+  },
+  "pearse39": {
+      "pages": [
+          "severinus_02_text.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/severinus_02_text.htm",
+      "author": "Eugippius",
+      "title": "Life of St. Severinus",
+      "label": "Robinson 1914",
+      "translator": "George W. Robinson",
+      "published": "The Life of Saint Severinus by Eugippius, translated into English for the first time, with notes, by George W. Robinson (Cambridge, Mass.: Harvard University Press; London: Humphrey Milford, 1914)",
+      "licence": "Published 1914 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
+      "text": "LETTER OF EUGIPPIUS TO PASCHASIUS",
+      "first_page": "15",
+      "page_notes": true,
+      "chapter_anchor": "^(?:C(\\d+)|(LETTER OF EUGIPPIUS TO PASCHASIUS))$",
+      "_chapter_anchor": "Eugippius' letter to Paschasius, with his table of chapters, is chapter 0",
+      "end_startswith": "LETTER OF PASCHASIUS TO EUGIPPIUS",
+      "back": {
+          "title": "Letter to Eugippius",
+          "until": "This text was transcribed by",
+          "kind": "text"
+      },
+      "_back": "Paschasius' answer, a work of its own (work_aliases.json gives it his name)",
+      "editorial_classes": [
+          "editorial"
+      ],
+      "work_note": "Eugippius' Commemoratorium on the life of Severinus (AD 511), the apostle of Noricum on the Danube (died 482), in George W. Robinson's translation (Harvard, 1914), cited by chapter (Eugippius, Vita Severini 44); Eugippius' letter to the deacon Paschasius, with his table of chapters, is chapter 0. Paschasius' reply is a work of its own."
+  },
+  "pearse40": {
+      "pages": [
+          "joshua_the_stylite_02_trans.htm"
+      ],
+      "notes": "joshua_the_stylite_02_trans.htm",
+      "url": "https://www.tertullian.org/fathers/joshua_the_stylite_02_trans.htm",
+      "author": "Joshua the Stylite",
+      "title": "Chronicle",
+      "label": "Wright 1882",
+      "translator": "William Wright",
+      "published": "The Chronicle of Joshua the Stylite, composed in Syriac A.D. 507, with a translation into English and notes by W. Wright (Cambridge: University Press, 1882)",
+      "licence": "Published 1882: in the public domain in the US. Transcribed by Roger Pearse.",
+      "text": "C1",
+      "first_page": "1",
+      "chapter_anchor": "^C(\\d+)$",
+      "chapter_anchor_text": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "end_startswith": "This text was transcribed by",
+      "work_note": "The Chronicle of Edessa's siege and the Persian war of 502-506, written in Syriac about 507 at Edessa and ascribed to Joshua the Stylite (the ascription, from the Chronicle of Pseudo-Dionysius of Tel-Mahre into which it was copied, is doubtful), in William Wright's translation (Cambridge, 1882), cited by chapter (Joshua the Stylite 54). Only extracts of Wright's notes are given."
+  },
+  "pearse41": {
+      "pages": [
+          "salvian_gov_01_book1.htm",
+          "salvian_gov_02_book2.htm",
+          "salvian_gov_03_book3.htm",
+          "salvian_gov_04_book4.htm",
+          "salvian_gov_05_book5.htm",
+          "salvian_gov_06_book6.htm",
+          "salvian_gov_07_book7.htm",
+          "salvian_gov_08_book8.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/salvian_gov_01_book1.htm",
+      "author": "Salvian of Marseilles",
+      "title": "On the Government of God",
+      "label": "Sanford 1930",
+      "translator": "Eva M. Sanford",
+      "published": "Salvian, On the Government of God, translated with an introduction by Eva M. Sanford (New York: Columbia University Press, 1930; Records of Civilization 12)",
+      "licence": "Published 1930: in the public domain in the US (works published in 1930 entered it on 1 January 2026). Transcribed by Roger Pearse.",
+      "text": "PREFACE",
+      "first_page": "37",
+      "page_starts": {
+          "salvian_gov_02_book2.htm": "66",
+          "salvian_gov_03_book3.htm": "77",
+          "salvian_gov_04_book4.htm": "98",
+          "salvian_gov_05_book5.htm": "133",
+          "salvian_gov_06_book6.htm": "157",
+          "salvian_gov_07_book7.htm": "189",
+          "salvian_gov_08_book8.htm": "224"
+      },
+      "text_block": {
+          "starts": "PREFACE",
+          "chapter": 0,
+          "heading": true,
+          "title": "Preface, to Salonius"
+      },
+      "book_heading": "^THE (\\w+) BOOK$",
+      "chapter_anchor": "^C(\\d+)$",
+      "chapter_anchor_text": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "work_note": "Salvian's De gubernatione Dei (about 440-450), on why God lets the Roman world fall to the barbarians, in Eva M. Sanford's translation (Columbia, 1930), cited by book and chapter (Salvian, Gov. 4.13); the preface to Salonius is chapter 0. Each chapter's title is in the list at the head of its book.",
+      "page_notes": true,
+      "remove_patterns": [
+          "(?s)<hr>\\s*<p align=\"center\"><b>(?:Preface|Book [IVX]+).*?<hr>\\s*<p align=\"center\">\\[Translated by Eva M\\. Sanford\\]</p>"
+      ],
+      "_remove_patterns": "each page opens with the titles of its book's chapters (Sanford's contents) and Pearse's credit: the text begins at the book's heading"
+  },
+  "pearse42": {
+      "pages": [
+          "gregory_01_dialogues_book1.htm",
+          "gregory_02_dialogues_book2.htm",
+          "gregory_03_dialogues_book3.htm",
+          "gregory_04_dialogues_book4.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/gregory_01_dialogues_book1.htm",
+      "author": "Gregory the Great",
+      "title": "Dialogues",
+      "label": "Gardner 1911",
+      "translator": "P.W. (1608), re-edited by Edmund G. Gardner",
+      "published": "The Dialogues of Saint Gregory, surnamed the Great, translated into our English tongue by P.W. and printed at Paris in 1608; re-edited with an introduction and notes by Edmund G. Gardner (London: Philip Lee Warner, 1911)",
+      "licence": "Published 1911 (the translation 1608): in the public domain in the US. Transcribed by Roger Pearse.",
+      "text": "C1",
+      "text_block": {
+          "starts": "The First Book"
+      },
+      "first_page": "3",
+      "page_starts": {
+          "gregory_02_dialogues_book2.htm": "51",
+          "gregory_03_dialogues_book3.htm": "105",
+          "gregory_04_dialogues_book4.htm": "177"
+      },
+      "book_heading": "^The (\\w+) Book$",
+      "book_chapters": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+      },
+      "_book_chapters": "each book opens with Gregory's and Peter's talk before its first chapter: chapter 0",
+      "chapter_anchor": "^C(\\d+)$",
+      "contents_links": true,
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial"
+      ],
+      "work_note": "Gregory the Great's Dialogues on the lives and miracles of the saints of Italy (593-594), book 2 the life of St. Benedict, in the English of P.W. (Paris, 1608) as re-edited by Edmund G. Gardner (London, 1911), cited by book and chapter (Gregory, Dial. 2.35); each book's opening talk before its first chapter is chapter 0."
+  },
+  "pearse43": {
+      "pages": [
+          "sidonius_letters_01book1.htm",
+          "sidonius_letters_02book2.htm",
+          "sidonius_letters_03book3.htm",
+          "sidonius_letters_04book4.htm",
+          "sidonius_letters_05book5.htm",
+          "sidonius_letters_06book6.htm",
+          "sidonius_letters_07book7.htm",
+          "sidonius_letters_08book8.htm",
+          "sidonius_letters_09book9.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/sidonius_letters_01book1.htm",
+      "author": "Sidonius Apollinaris",
+      "title": "Letters",
+      "label": "Dalton 1915",
+      "translator": "O. M. Dalton",
+      "published": "The Letters of Sidonius, translated, with introduction and notes, by O. M. Dalton (Oxford: Clarendon Press, 1915), 2 vols.",
+      "licence": "Published 1915 (title page): in the public domain in the US. Transcribed by Roger Pearse.",
+      "text": "C1",
+      "first_page": "1",
+      "page_starts": {
+          "sidonius_letters_02book2.htm": "34",
+          "sidonius_letters_03book3.htm": "63",
+          "sidonius_letters_04book4.htm": "ii.3",
+          "sidonius_letters_05book5.htm": "ii.49",
+          "sidonius_letters_06book6.htm": "ii.79",
+          "sidonius_letters_07book7.htm": "ii.95",
+          "sidonius_letters_08book8.htm": "ii.138",
+          "sidonius_letters_09book9.htm": "ii.176"
+      },
+      "page_prefix": {
+          "sidonius_letters_04book4.htm": "ii."
+      },
+      "_page_prefix": "books 4-9 are Dalton's volume 2, paged from 1 again",
+      "book_heading": "^BOOK\\s+([IVX]+)$",
+      "chapter_anchor": "^C(\\d+)$",
+      "center_editorial": true,
+      "inline_sections": true,
+      "drop_note_markers": true,
+      "_drop_note_markers": "Dalton's notes, at the end of volume 2 keyed by page and number ('5.1'), have no links to the text: they are left out",
+      "editorial_classes": [
+          "editorial"
+      ],
+      "work_note": "The nine books of letters of Sidonius Apollinaris, bishop of Clermont (about 430-489), in O. M. Dalton's translation (Oxford, 1915), cited by book, letter and section (Sidonius, Ep. 7.6.4); each letter's addressee and date are given as Dalton heads it. Dalton's notes are not included. Books 4-9 are his volume 2: their pages are cited ii.3 and so on.",
+      "text_block": {
+          "starts": "BOOK I"
+      }
+  },
+  "pearse44": {
+      "pages": [
+          "cyril_against_nestorius_01_book1.htm",
+          "cyril_against_nestorius_02_book2.htm",
+          "cyril_against_nestorius_03_book3.htm",
+          "cyril_against_nestorius_04_book4.htm",
+          "cyril_against_nestorius_05_book5.htm",
+          "cyril_scholia_incarnation_01_text.htm",
+          "cyril_christ_is_one_01_text.htm",
+          "cyril_against_diodore_01_text.htm",
+          "cyril_against_theodore_01_text.htm",
+          "cyril_against_theodore_02_text.htm",
+          "cyril_against_synousiasts_01_text.htm"
+      ],
+      "url": "https://www.tertullian.org/fathers/cyril_against_nestorius_00_intro.htm",
+      "author": "Cyril of Alexandria",
+      "title": "Against Nestorius and other works",
+      "volume_title": "Five Tomes against Nestorius, and other works",
+      "label": "Pusey 1881",
+      "translator": "Philip Edward Pusey",
+      "published": "S. Cyril, Archbishop of Alexandria: That the Christ is One, Scholia on the Incarnation, Against Nestorius (the Five Tomes), and fragments against Diodore of Tarsus, Theodore of Mopsuestia and the Synousiasts, translated by P. E. Pusey (Oxford: James Parker, 1881; Library of the Fathers 47)",
+      "licence": "Published 1881: in the public domain in the US. Transcribed by Roger Pearse, 2005.",
+      "page_notes": true,
+      "editorial_classes": [
+          "editorial",
+          "small",
+          "smallish"
+      ],
+      "drop": [
+          "CYRIL OF ALEXANDRIA",
+          "[Translated by P. E. Pusey]",
+          "[Translated by P.E. Pusey]",
+          "[Translated by P.E. PUSEY]"
+      ],
+      "page_works": [
+          {
+              "pages": [
+                  "cyril_against_nestorius_01_book1.htm",
+                  "cyril_against_nestorius_02_book2.htm",
+                  "cyril_against_nestorius_03_book3.htm",
+                  "cyril_against_nestorius_04_book4.htm",
+                  "cyril_against_nestorius_05_book5.htm"
+              ],
+              "title": "Five Tomes against Nestorius",
+              "start_page": "1",
+              "fixes": {
+                  "cyril_against_nestorius_01_book1.htm": [
+                      [
+                          "<blockquote>\n<p class=\"small\">Truth of human writings",
+                          "<h3 align=\"center\">TOME I.</h3>\n<blockquote>\n<p class=\"small\">Truth of human writings"
+                      ]
+                  ]
+              },
+              "_fixes": "the first tome has no heading of its own, only the title of the whole",
+              "text_block": {
+                  "starts": "TOME I."
+              },
+              "book_heading": "^TOME\\s+([IVX]+)\\.$",
+              "page_starts": {
+                  "cyril_against_nestorius_02_book2.htm": "38",
+                  "cyril_against_nestorius_03_book3.htm": "81",
+                  "cyril_against_nestorius_04_book4.htm": "125",
+                  "cyril_against_nestorius_05_book5.htm": "155"
+              },
+              "work_note": "Cyril's Five Tomes against Nestorius (Adversus Nestorii blasphemias, 430), answering Nestorius' homilies, in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by tome (Cyril, Adv. Nest. 2) with Pusey's page; Pusey's translation has no chapters. Each tome opens with Pusey's summary of it."
+          },
+          {
+              "page": "cyril_scholia_incarnation_01_text.htm",
+              "title": "Scholia on the Incarnation",
+              "start_page": "185",
+              "text": "C1",
+              "chapter_anchor": "^C(\\d+)$",
+              "contents_links": true,
+              "work_note": "Cyril's Scholia on the Incarnation of the Only-Begotten (about 431-434), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by chapter (Cyril, Schol. Inc. 9)."
+          },
+          {
+              "page": "cyril_christ_is_one_01_text.htm",
+              "title": "That Christ is One",
+              "start_page": "237",
+              "text_block": {
+                  "starts": "Wrong thought of Christ"
+              },
+              "editorial_openings": [
+                  "Wrong thought of Christ"
+              ],
+              "work_note": "Cyril's dialogue That Christ is One (Quod unus sit Christus, about 437), with Hermias, in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by Pusey's page: the translation has no chapters. It opens with Pusey's summary.",
+              "end_startswith": "[Running headers from the pages]",
+              "_end_startswith": "Pearse's list of Pusey's running headers follows the text: left out"
+          },
+          {
+              "page": "cyril_against_diodore_01_text.htm",
+              "title": "Against Diodore",
+              "start_page": "320",
+              "text_block": {
+                  "starts": "of which the beginning is",
+                  "chapter": 0,
+                  "heading": true,
+                  "title": "Incipit"
+              },
+              "chapter_anchor": "^C(\\d+)$",
+              "work_note": "Fragments of Cyril's treatise against Diodore of Tarsus (about 438), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by fragment (Cyril, C. Diod. 3); the treatise's opening words are fragment 0."
+          },
+          {
+              "pages": [
+                  "cyril_against_theodore_01_text.htm",
+                  "cyril_against_theodore_02_text.htm"
+              ],
+              "title": "Against Theodore",
+              "start_page": "337",
+              "text_block": {
+                  "starts": "FROM HIS SECOND BOOK"
+              },
+              "book_heading": "^FROM (?:HIS|THE) (\\w+) BOOK AGAINST",
+              "book_chapters": {
+                  "2": 0,
+                  "3": 0
+              },
+              "chapter_anchor": "^C(\\d+)$",
+              "work_note": "Fragments of books 2 and 3 of Cyril's treatise against Theodore of Mopsuestia (about 438), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by book and fragment (Cyril, C. Theod. 2.5); each book's opening words are fragment 0."
+          },
+          {
+              "page": "cyril_against_synousiasts_01_text.htm",
+              "title": "Against the Synousiasts",
+              "start_page": "363",
+              "text_block": {
+                  "starts": "of which the beginning is",
+                  "chapter": 0,
+                  "heading": true,
+                  "title": "Incipit"
+              },
+              "chapter_anchor": "^C(\\d+)$",
+              "work_note": "Fragments of Cyril's treatise against the Synousiasts (Apollinarians who held the Word and flesh of one essence), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by fragment (Cyril, C. Syn. 4); the treatise's opening words are fragment 0."
+          }
+      ],
+      "drop_startswith": [
+          "Cyril of Alexandria, "
+      ],
+      "_drop_startswith": "Pearse's title line at the head of each page ('Cyril of Alexandria, Five Tomes Against Nestorius. LFC 47 (1881) Book 2.')"
   }
 }

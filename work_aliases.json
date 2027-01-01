@@ -3,6 +3,14 @@
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
+    "pearse37": {"author": "Philostorgius", "typed": true, "_comment": "Photius' epitome of the Church History, and the fragments in the Suda, a work of its own"},
+    "pearse38": {"author": "Possidius", "typed": true},
+    "pearse39": {"author": "Eugippius", "typed": true, "div_authors": {"iii": "Paschasius"}, "_comment": "the Life of Severinus, and Paschasius' answer to Eugippius' letter, a work of its own"},
+    "pearse40": {"author": "Joshua the Stylite", "typed": true},
+    "pearse41": {"author": "Salvian of Marseilles", "typed": true},
+    "pearse42": {"author": "Gregory the Great", "typed": true},
+    "pearse43": {"author": "Sidonius Apollinaris", "typed": true},
+    "pearse44": {"author": "Cyril of Alexandria", "typed": true},
     "pearse36": {"author": "Cosmas Indicopleustes", "typed": true},
     "pearse35": {"author": "Pseudo-Dionysius the Areopagite", "typed": true},
     "pearse34": {"author": "Pseudo-Dionysius the Areopagite", "typed": true},
@@ -205,6 +213,13 @@
     "Palladius": { "aliases": ["Pall", "Pallad", "Palladius of Helenopolis", "Palladius of Galatia", "Palladius Helenopolitanus"], "default_work": "lausiac-history" },
     "Nestorius": { "aliases": ["Nest", "Nestorius of Constantinople", "Nestorios"], "default_work": "the-bazaar-of-heracleides" },
     "Cosmas Indicopleustes": { "aliases": ["Cosmas", "Cosm", "Cosm Ind", "Cosmas Indic", "Cosmas Indicopl", "Cosmas the Indian Navigator", "Cosmas Indicopleustes", "Kosmas Indikopleustes", "Cosmas the Monk", "Cosmas Aegyptius"], "default_work": "christian-topography" },
+    "Sidonius Apollinaris": { "aliases": ["Sidonius", "Sidonius Apollinaris", "Sid Apoll", "Sid", "Sidon", "Sidon Apoll", "Apollinaris Sidonius", "Gaius Sollius Apollinaris Sidonius", "Sidonius of Clermont"], "default_work": "letters" },
+    "Salvian of Marseilles": { "aliases": ["Salvian", "Salvianus", "Salvian of Marseilles", "Salvianus Massiliensis", "Salv", "Salvian the Presbyter"], "default_work": "on-the-government-of-god" },
+    "Joshua the Stylite": { "aliases": ["Joshua the Stylite", "Josh Styl", "Jos Styl", "Ps-Joshua", "Pseudo-Joshua", "Pseudo-Joshua the Stylite", "Ps Joshua the Stylite", "Joshua Stylites", "Josua Stylites", "Iosue Stylita"], "default_work": "chronicle" },
+    "Paschasius": { "aliases": ["Paschasius", "Paschasius the Deacon", "Paschasius Diaconus", "Paschasius of Rome", "Pasch"], "default_work": "letter-to-eugippius" },
+    "Eugippius": { "aliases": ["Eugippius", "Eugip", "Eugipp", "Eugippius of Lucullanum", "Eugippius Abbas", "Eugipius"], "default_work": "life-of-st-severinus" },
+    "Possidius": { "aliases": ["Possidius", "Possid", "Poss", "Possidius of Calama", "Possidius Calamensis", "Possidio"], "default_work": "life-of-st-augustine" },
+    "Philostorgius": { "aliases": ["Philostorgius", "Philost", "Philostorg", "Philostorgios", "Philostorgius of Borissus", "Philostorgius Arianus"], "default_work": "ecclesiastical-history" },
     "Pseudo-Dionysius the Areopagite": { "aliases": ["Dionysius the Areopagite", "Dionysius Areopagita", "Dionysius Areopagite", "Pseudo-Dionysius", "Pseudo Dionysius", "Pseudo-Dionysius Areopagita", "Dionysius the Pseudo-Areopagite", "Ps Dion", "Ps Dion Ar", "Ps Dion Areop", "Dion Ar", "Dion Areop", "Dionys Areop", "Denys", "Denys the Areopagite", "Areopagite"], "default_work": "on-the-divine-names" },
     "Zachariah of Mitylene": { "aliases": ["Zachariah of Mitylene", "Zacharias of Mitylene", "Zachariah of Mytilene", "Zacharias of Mytilene", "Zachariah Rhetor", "Zacharias Rhetor", "Zachariah the Rhetor", "Zacharias Scholasticus", "Zach Rhet", "Zach Mityl", "Zach Mit", "Pseudo-Zachariah", "Pseudo-Zacharias", "Ps-Zach", "Ps Zach", "Pseudo-Zachariah Rhetor"], "default_work": "syriac-chronicle" },
     "John of Ephesus": { "aliases": ["John of Ephesus", "Jo Eph", "Joh Eph", "Io Eph", "Ioh Eph", "John Eph", "John of Asia", "John of Amida", "Iohannes Ephesinus", "Ioannes Ephesinus", "Joannes Ephesinus", "Johannes von Ephesus"], "default_work": "ecclesiastical-history-part-3" },
@@ -403,6 +418,37 @@
     },
     "pearse23": {
       "homily-52-on-the-maccabees": ["Homily 52", "Hom 52", "Sermon 52", "Cathedral Homily 52", "On the Maccabees", "Homily on the Maccabees", "Panegyric of the Maccabees"]
+    },
+    "pearse37": {
+      "ecclesiastical-history": ["Ecclesiastical History", "Church History", "HE", "H E", "Hist Eccl", "Historia Ecclesiastica", "Eccl Hist", "Epitome", "Epitome of Photius", "Photius Epitome", "Kirchengeschichte"],
+      "fragments": ["Fragments", "Frag", "Fragm", "Fr", "Fragmenta", "Suda Fragments", "Fragments in the Suda"]
+    },
+    "pearse38": {
+      "life-of-st-augustine": ["Life of St Augustine", "Life of Augustine", "Vita Augustini", "Vita S Augustini", "Sancti Augustini Vita", "Vita Aug", "V Aug", "Vit Aug", "Vita", "Life"]
+    },
+    "pearse39": {
+      "life-of-st-severinus": ["Life of St Severinus", "Life of Severinus", "Vita Severini", "Vita S Severini", "V Sev", "Vit Sev", "Commemoratorium", "Commemoratorium vitae sancti Severini", "Vita", "Life"],
+      "letter-to-eugippius": ["Letter to Eugippius", "Epistula ad Eugippium", "Ep ad Eugippium", "Letter", "Epistle"]
+    },
+    "pearse40": {
+      "chronicle": ["Chronicle", "Chron", "Chronicle of Joshua the Stylite", "History of the Time of Affliction", "Historia calamitatum", "Chronicle of Edessa and Amida"]
+    },
+    "pearse41": {
+      "on-the-government-of-god": ["On the Government of God", "Government of God", "De gubernatione Dei", "De gub Dei", "De gub", "Gub", "Gub Dei", "Gov", "Gov Dei", "De Gubernatione"]
+    },
+    "pearse42": {
+      "dialogues": ["Dialogues", "Dial", "Dialogi", "Dialogorum libri IV", "Dialogues on the Miracles of the Italian Fathers", "De vita et miraculis patrum Italicorum", "Life of St Benedict", "Life of Benedict", "Vita Benedicti", "Dialogi de vita et miraculis patrum Italicorum"]
+    },
+    "pearse43": {
+      "letters": ["Letters", "Letter", "Ep", "Epp", "Epist", "Epistulae", "Epistolae", "Epistles", "Epistle"]
+    },
+    "pearse44": {
+      "five-tomes-against-nestorius": ["Five Tomes against Nestorius", "Five Tomes", "Against Nestorius", "Adv Nest", "Adversus Nestorium", "Adversus Nestorii blasphemias", "Contra Nestorium", "C Nest", "Nest"],
+      "scholia-on-the-incarnation": ["Scholia on the Incarnation", "Scholia", "Schol", "Schol Inc", "Scholia de incarnatione Unigeniti", "Scholia on the Incarnation of the Only-Begotten"],
+      "that-christ-is-one": ["That Christ is One", "Christ is One", "That the Christ is One", "Quod unus sit Christus", "Quod unus", "On the Unity of Christ", "Unity of Christ"],
+      "against-diodore": ["Against Diodore", "Contra Diodorum", "C Diod", "Adv Diod", "Against Diodore of Tarsus"],
+      "against-theodore": ["Against Theodore", "Contra Theodorum", "C Theod", "Adv Theod", "Against Theodore of Mopsuestia"],
+      "against-the-synousiasts": ["Against the Synousiasts", "Contra Synousiastas", "C Syn", "Adv Syn", "Against Synousiasts"]
     },
     "pearse36": {
       "christian-topography": ["Christian Topography", "Topographia Christiana", "Top Chr", "Topogr Christ", "Topogr", "Top Christ", "Christian Topog", "Topography", "Topographia", "TC", "Christianike Topographia"]
@@ -1257,6 +1303,14 @@
   "notes": {
     "_comment": "per volume, work slug -> a note every lookup of that work carries: numbering that differs from what modern citations use",
     "archive01": {"decretum-gelasianum": "Only chapter 5's New Testament apocrypha, in M. R. James's selection (1924): he leaves out its Old Testament apocrypha and patristic writings. Chapters 1-4, with the canon list (ch. 2), are not here.", "stichometry": "Only the New Testament books 'disputed' and 'apocryphal', as M. R. James gives them (1924); the canon lists and the Old Testament are not here.", "the-list-of-the-sixty-books": "Only the New Testament apocrypha (nos. 15-25 of the books 'such as are Apocryphal'), as M. R. James gives them (1924)."},
+    "pearse37": {"ecclesiastical-history": "Philostorgius' Church History (written about 425-433, from the Eunomian side of the Arian controversy) survives only in the epitome Photius made of it in the ninth century, in Edward Walford's translation (Bohn, 1855), cited by book and chapter (Philostorgius, HE 7.3); Photius' preface is chapter 0. Photius, a hostile epitomist, reports Philostorgius in the third person ('He says that…'), so the words are Photius' summary, not Philostorgius' own. Books 10 and 11 are defective in the manuscripts. Walford's chapter divisions are Valesius' (Bidez's edition, GCS 21, numbers some differently).", "fragments": "Passages of Philostorgius quoted in the Suda, in Edward Walford's translation (Bohn, 1855), pp. 522-528, cited by page; each is headed by the Suda's entry ('Concerning Aetius')."},
+    "pearse38": {"life-of-st-augustine": "Possidius' Life of Augustine (about AD 432), by the bishop of Calama who was Augustine's friend for forty years, in Herbert T. Weiskotten's translation (Princeton, 1919), cited by chapter (Possidius, Vita Augustini 31); the preface is chapter 0. Weiskotten prints the Latin on the facing pages, so the English pages are the odd ones. Chapter 30 gives Augustine's letter to Honoratus (Letter 228) in full."},
+    "pearse39": {"life-of-st-severinus": "Eugippius' Commemoratorium on the life of Severinus (AD 511), the apostle of Noricum on the Danube (died 482), written as notes for the deacon Paschasius to work up, in George W. Robinson's translation (Harvard, 1914), cited by chapter (Eugippius, Vita Severini 44). Eugippius' letter to Paschasius, with his own table of chapters, is chapter 0. Robinson's chapters carry no titles: each chapter's is in the table.", "letter-to-eugippius": "Paschasius the Roman deacon's answer to Eugippius (about AD 511), declining to rewrite his memoir of Severinus, in George W. Robinson's translation (Harvard, 1914), pp. 111-114."},
+    "pearse40": {"chronicle": "A chronicle of Edessa's afflictions and the Persian war of 502-506, written in Syriac about 507 by a monk of Edessa for the abbot Sergius, in William Wright's translation (Cambridge, 1882), cited by chapter (Joshua the Stylite 54). Its author is not known: the work survives copied into the Chronicle of Pseudo-Dionysius of Tel-Mahre, and the name of Joshua the Stylite comes from a later note there, now generally doubted (so 'Pseudo-Joshua'). Only extracts of Wright's notes are given."},
+    "pearse41": {"on-the-government-of-god": "Salvian's De gubernatione Dei (about 440-450), on why God lets the Roman world fall to the barbarians, in Eva M. Sanford's translation (Columbia, 1930), cited by book and chapter (Salvian, Gov. 4.13); the preface to Bishop Salonius is chapter 0. Each chapter's title is in the list at the head of its book, not in the text."},
+    "pearse42": {"dialogues": "Gregory the Great's four books of Dialogues on the lives and miracles of the saints of Italy (593-594), book 2 the life of St. Benedict, in the English of P.W. (Paris, 1608) as re-edited by Edmund G. Gardner (London, 1911), cited by book and chapter (Gregory, Dial. 2.35); each book's talk between Gregory and the deacon Peter before its first chapter is chapter 0. Gardner's chapters follow the old editions: book 4 has 60 chapters (62 in Moricca's edition and the modern translations)."},
+    "pearse43": {"letters": "The nine books of letters of Sidonius Apollinaris, bishop of Clermont (about 430-489), in O. M. Dalton's translation (Oxford, 1915), cited by book, letter and section (Sidonius, Ep. 7.6.4); each letter's addressee and date are given as Dalton heads them. Dalton's notes are not included. Books 4-9 are his volume 2, paged from 1 again: their pages are cited ii.3 and so on. His poems are not here."},
+    "pearse44": {"five-tomes-against-nestorius": "Cyril's Five Tomes against Nestorius (Adversus Nestorii blasphemias, 430), answering Nestorius' homilies, in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by tome (Cyril, Adv. Nest. 2) and Pusey's page: his translation has no chapters (modern editions number tome and chapter, Adv. Nest. 2.1). Each tome opens with Pusey's summary of it.", "scholia-on-the-incarnation": "Cyril's Scholia on the Incarnation of the Only-Begotten (about 431-434), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by chapter (Cyril, Schol. Inc. 9).", "that-christ-is-one": "Cyril's dialogue That Christ is One (Quod unus sit Christus, about 437), between Cyril (A.) and Hermias (B.), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by Pusey's page: his translation has no chapters. It opens with Pusey's summary.", "against-diodore": "Fragments of Cyril's treatise against Diodore of Tarsus (about 438), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by fragment (Cyril, C. Diod. 3); the treatise's opening words are fragment 0.", "against-theodore": "Fragments of books 2 and 3 of Cyril's treatise against Theodore of Mopsuestia (about 438), in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by book and fragment (Cyril, C. Theod. 2.5); each book's opening words are fragment 0.", "against-the-synousiasts": "Fragments of Cyril's treatise against the Synousiasts, Apollinarians who held the Word and his flesh to be of one essence, in P. E. Pusey's translation (Library of the Fathers 47, 1881), cited by fragment (Cyril, C. Syn. 4); the treatise's opening words are fragment 0."},
     "pearse36": {"christian-topography": "Cosmas Indicopleustes' Christian Topography (about AD 550), in J. W. McCrindle's translation (Hakluyt Society, 1897), cited by book (Christian Topography 2; the supplication and prologues are book 0) and page: McCrindle prints no paragraph numbers, and the bracketed numbers in the text ([128]) are Montfaucon's columns (Migne, PG 88), not sections. The summary of contents Pearse translated and set before book 1 is not McCrindle's and is left out."},
     "pearse35": {"the-celestial-hierarchy": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34), whom John Parker, the translator, took him to be. Cited by chapter and section (7.2), in Parker's vol. 2 (1899).", "the-ecclesiastical-hierarchy": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34), whom John Parker, the translator, took him to be. Cited by chapter, part (I, II Mysterion, III Contemplation) and section, as 3.3.7, in Parker's vol. 2 (1899); chapter 1 has no parts, so it is cited by chapter and section (1.3)."},
     "pearse34": {"on-the-divine-names": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34), whom John Parker, the translator, took him to be. Cited by chapter and section (4.7), in Parker's vol. 1 (1897).", "mystic-theology": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34), whom John Parker, the translator, took him to be. Cited by chapter and section (1.3), in Parker's vol. 1 (1897).", "letters": "Written about AD 500 in Syria under the name of Dionysius, Paul's Athenian convert (Acts 17:34), whom John Parker, the translator, took him to be. Cited by letter and section (9.1), in Parker's vol. 1 (1897).", "liturgy-of-st-dionysius": "A Syriac anaphora ascribed to Dionysius the Areopagite, of unknown date, from Renaudot's Liturgiarum Orientalium Collectio, in John Parker's translation (vol. 1, 1897); cited by page."},

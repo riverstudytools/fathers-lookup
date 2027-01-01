@@ -774,6 +774,98 @@ test('Pearse: Cosmas Indicopleustes, Christian Topography (McCrindle 1897), by b
   assert.ok(!(f.verify('Against those who want to be Christian, but believe and profess, like those outside, that heaven is spherical').matches || [])
     .some((m) => /^Cosmas/.test(m.citation)));
 });
+test('Pearse: Philostorgius, Ecclesiastical History (Walford 1855), Photius\' epitome, by book and chapter', () => {
+  const p = f.resolve('Philostorgius, HE 7.3');
+  assert.equal(p.passages[0].citation, 'Philostorgius, Ecclesiastical History 7.3 (Walford 1855:475–476)');
+  assert.match(p.passages[0].text, /^CHAP\. 3\. -- Concerning an image of our Saviour/);
+  assert.ok(p.notes.some((n) => /survives only in the epitome Photius made/.test(n)));
+  assert.match(f.resolve('Philostorgius 1.1').passages[0].text, /the two books which are commonly called those of the Maccabees/);
+  // mistyped chapter numbers corrected: 3.1 ('l.'), 10.12 ('1.2.')
+  assert.match(f.resolve('Philost. H.E. 3.1').passages[0].text, /^CHAP\. 1\.--Philostorgius says that Constans/);
+  assert.match(f.resolve('Philostorgius 10.12').passages[0].text, /the fast of the fourth and sixth days of the week/);
+  // Photius' preface is chapter 0; the Suda's fragments are a work of their own; Pearse's note of 2002 is left out
+  assert.match(f.resolve('Philostorgius 0').passages[0].text, /^The History composed by this author was comprised in twelve books/);
+  assert.match(f.resolve('Philostorgius, Fragments').passages[0].citation, /^Philostorgius, Fragments \(Walford 1855:/);
+  assert.ok(!(f.verify('I believe a new translation of Philostorgius into English is planned').matches || []).length);
+});
+test('Pearse: Possidius, Life of St. Augustine (Weiskotten 1919), by chapter', () => {
+  const p = f.resolve('Possidius, Vita Augustini 1');
+  assert.equal(p.passages[0].citation, 'Possidius, Life of St. Augustine 1 (Weiskotten 1919:41–43)');
+  assert.match(p.passages[0].text, /^Augustine was born in the African province, in the city of Tagaste/);
+  assert.ok(p.notes.some((n) => /bishop of Calama who was Augustine's friend/.test(n)));
+  // the preface is chapter 0; the English is on the odd pages
+  assert.match(f.resolve('Possid. V. Aug. 0').passages[0].citation, /\(Weiskotten 1919:39–41\)$/);
+  assert.match(f.resolve('Possidius 31').passages[0].text, /^Now the holy man in his long life/);
+});
+test('Pearse: Eugippius, Life of St. Severinus (Robinson 1914), by chapter; Paschasius\' answer a work of its own', () => {
+  const p = f.resolve('Eugippius, Vita Severini 7');
+  assert.equal(p.passages[0].citation, 'Eugippius, Life of St. Severinus 7 (Robinson 1914:45–46)');
+  assert.match(p.passages[0].text, /^Among such visitants was Odoacer/);
+  assert.ok(p.notes.some((n) => /the apostle of Noricum/.test(n)));
+  // the letter to Paschasius, with the table of chapters, is chapter 0
+  assert.match(f.resolve('Eugipp. V. Sev. 0').passages[0].text, /^To the holy and venerable Deacon Paschasius/);
+  const l = f.resolve('Paschasius, Letter to Eugippius');
+  assert.match(l.passages[0].citation, /^Paschasius, Letter to Eugippius \(Robinson 1914:111/);
+});
+test('Pearse: Joshua the Stylite, Chronicle (Wright 1882), by chapter; the ascription doubted in its note', () => {
+  const p = f.resolve('Joshua the Stylite 54');
+  assert.equal(p.passages[0].citation, 'Joshua the Stylite, Chronicle 54 (Wright 1882:43–44)');
+  assert.match(p.passages[0].text, /^LIV\. Then Kawad let Rufinus go/);   // the anchor opens the chapter's text
+  assert.ok(p.notes.some((n) => /Its author is not known/.test(n)));   // no authorship entry: its generic aliases would take others' chronicles
+  assert.match(f.resolve('Ps.-Joshua the Stylite, Chronicle 1').passages[0].text, /^I\. I have received the letter of your God-loving holiness/);
+  // the Bible's Joshua is not taken for him
+  assert.ok(f.resolve('Joshua 7').error);
+});
+test('Pearse: Salvian, On the Government of God (Sanford 1930), a book to a page, by book and chapter', () => {
+  const p = f.resolve('Salvian, Gov. 4.13');
+  assert.equal(p.passages[0].citation, 'Salvian of Marseilles, On the Government of God 4.13 (Sanford 1930:120)');
+  assert.match(p.passages[0].text, /^13\. I know it seems to most men intolerable/);
+  assert.match(f.resolve('Salv. De gub. Dei 7.15').passages[0].link, /salvian_gov_07_book7\.htm#p208$/);
+  // the preface to Salonius is chapter 0; the contents at the head of each page are left out
+  assert.match(f.resolve('Salvian 0').passages[0].text, /^TO THE HOLY BISHOP SALONIUS/);
+  assert.match(f.resolve('Salvian 1.1').passages[0].text, /^1\. By certain men God is said to be careless/);
+});
+test('Pearse: Gregory the Great, Dialogues (Gardner 1911), a book to a page, by book and chapter', () => {
+  const p = f.resolve('Gregory the Great, Dial. 2.35');
+  assert.equal(p.passages[0].citation, 'Gregory the Great, Dialogues 2.35 (Gardner 1911:96)');
+  assert.match(p.passages[0].text, /^At another time, Servandus, the Deacon/);
+  assert.equal(f.resolve('Gregory the Great, Vita Benedicti 2.33').passages[0].citation, 'Gregory the Great, Dialogues 2.33 (Gardner 1911:94)');
+  // each book's opening talk is chapter 0; book 1 is a book like the rest
+  assert.match(f.resolve('Gregory the Great, Dial. 1.0').passages[0].text, /^Being upon a certain day too much over-charged/);
+  // a bare 'Dial.' is still Justin's: a Pearse volume does not take a title from the Fathers
+  const d = f.resolve('Dial. 81');
+  assert.match(d.passages[0].citation, /^Justin Martyr, Dialogue with Trypho 81/);
+  assert.ok(d.notes.some((n) => /Gregory the Great, Dialogues/.test(n)));
+  // his other works keep their aliases
+  assert.match(f.resolve('Gregory the Great, Moralia 1.1').passages[0].citation, /^Gregory the Great, Morals on the Book of Job/);
+});
+test('Pearse: Sidonius Apollinaris, Letters (Dalton 1915), by book, letter and section; volume 2 paged ii.', () => {
+  const p = f.resolve('Sidonius, Ep. 7.6.4');
+  assert.equal(p.passages[0].citation, 'Sidonius Apollinaris, Letters 7.6.4 (Dalton 1915:ii.107)');
+  assert.match(p.passages[0].text, /^\[4\] Neither a saint like you can fitly here discuss/);
+  // a letter cited whole gives all its sections; book 1 is a book like the rest
+  const l = f.resolve('Sid. Apoll. Ep. 1.2');
+  assert.equal(l.passages[0].citation, 'Sidonius Apollinaris, Letters 1.2.1 (Dalton 1915:2)');
+  assert.ok(l.passages.length > 10);
+  assert.equal(f.resolve('Sidonius 4.1.1').passages[0].citation, 'Sidonius Apollinaris, Letters 4.1.1 (Dalton 1915:ii.3)');
+});
+test('Pearse: Cyril of Alexandria (Pusey 1881, LF 47), six works in one volume, some on several pages', () => {
+  // the Five Tomes, a tome to a page, with no chapters: by tome, or by page
+  const t = f.resolve('Cyril of Alexandria, Adv. Nest. 2');
+  assert.match(t.passages[0].citation, /^Cyril of Alexandria, Five Tomes against Nestorius 2 \(Pusey 1881:38/);
+  assert.match(t.passages[0].text, /^The tongue is a fire and an unruly evil/);   // not Pearse's title line or credit
+  assert.equal(f.resolve('Cyril of Alexandria, Adv. Nest. (Pusey 1881:40)').passages[0].citation, 'Cyril of Alexandria, Five Tomes against Nestorius 2 (Pusey 1881:39–41)');
+  assert.equal(f.resolve('Cyril of Alexandria, Schol. Inc. 9').passages[0].citation, 'Cyril of Alexandria, Scholia on the Incarnation 9 (Pusey 1881:194)');
+  // Against Theodore: two pages, books 2 and 3, whose ids do not clash with the Five Tomes' books
+  assert.match(f.resolve('Cyril of Alexandria, C. Theod. 3.1').passages[0].text, /^Hear therefore from us too/);
+  // a work whose page opens with its own page mark links to that page, not the volume's
+  assert.match(f.resolve('Cyril of Alexandria, C. Syn. 0').passages[0].link, /cyril_against_synousiasts_01_text\.htm#p363$/);
+  // a page of a long unnumbered work, with the work named: no false warning; the wrong work named is caught
+  assert.ok(!(f.resolve('Cyril of Alexandria, Quod unus sit Christus (Pusey 1881:250)').notes || []).some((n) => /is not the work/.test(n)));
+  assert.ok(f.resolve('Cyril of Alexandria, Scholia (Pusey 1881:250)').notes.some((n) => /is not the work/.test(n)));
+  // his other volumes keep their aliases
+  assert.match(f.resolve('Cyril of Alexandria, Comm. Luke 1').passages[0].citation, /^Cyril of Alexandria, Commentary on Luke 1 \(Payne Smith 1859/);
+});
 test('Web: Gregory the Great, Morals on Job (LF 1844-50), cited by book and section', () => {
   const m = f.resolve('Gregory the Great, Moralia 12.4');
   assert.equal(m.passages[0].citation, 'Gregory the Great, Morals on the Book of Job 12.4 (LF 1844-50:12.4)');

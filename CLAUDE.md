@@ -48,7 +48,11 @@ on the Nicene Creed (Mingana 1932) and the Lord's Prayer (Mingana 1933); pearse2
 pearse30 Nestorius' Bazaar (Driver-Hodgson 1925); pearse31 the Prologue to Acts attributed to Theodore of Mopsuestia
 (von Dobschütz 1898); pearse32 John of Ephesus (Payne Smith 1860, `book_chapter_marks`); pearse33 the Syriac Chronicle
 of Zachariah of Mitylene (Hamilton-Brooks 1899); pearse34-35 Pseudo-Dionysius (Parker 1897, 1899: two volumes, each
-paged from 1); pearse36 Cosmas Indicopleustes (McCrindle 1897). README's *Pearse results* has the details.
+paged from 1); pearse36 Cosmas Indicopleustes (McCrindle 1897). January 2027: pearse37 Philostorgius (Walford 1855);
+pearse38 Possidius (Weiskotten 1919); pearse39 Eugippius (Robinson 1914); pearse40 Joshua the Stylite (Wright 1882);
+pearse41 Salvian (Sanford 1930); pearse42 Gregory's Dialogues (Gardner 1911); pearse43 Sidonius' Letters (Dalton
+1915); pearse44 Cyril of Alexandria's LF 47 (Pusey 1881: six works, some on several pages, `page_works` with `pages`).
+Gildas (Williams 1899) waits: the transcription lacks a dozen chapter numbers. README's *Pearse results* has the details.
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
@@ -82,6 +86,9 @@ Order:
      Mopsuestia (Prologue to Acts); Nestorius, *Bazaar*~~ (pearse31, 30);
    - ~~Evagrius' *Ecclesiastical History*; Palladius~~ (pearse27-29); ~~John of Ephesus, Zachariah, Dionysius, Cosmas~~
      (pearse32-36).
+   - ~~Philostorgius, Possidius, Eugippius, Joshua the Stylite, Salvian, Gregory's *Dialogues*, Sidonius' Letters, Cyril
+     (Pusey's LF 47)~~ (pearse37-44). Gildas (Williams 1899) waits: Pearse's transcription of *The Ruin of Britain*
+     lacks the numbers of chapters 12-14, 34-36, 48, 63, 69, 77, 93 and 103, which would need placing from the scan.
    - Not on Pearse's site: ~~Gregory the Great's *Morals on Job*~~ (web01: Lectionary Central's transcription of LF
      1844-50, series Web, `web_to_thml.py`, cited by book and section); Ephrem's *Select Works* (Morris 1847) has only
      scans and needs a checked transcription (archive format).
@@ -89,8 +96,15 @@ Order:
 
 ### Next imports
 
-None queued: the list checked in December 2026 is imported (pearse27-36). Choose the next from Pearse's index (step 4
-above), check each edition's date on its title page or a library catalogue first, and number from pearse37. The
+Public domain by date and not yet imported (checked December 2026): Gregory Nazianzen's Invectives against Julian
+(King 1888), Gregory of Nyssa's Life of Macrina (Clarke 1916), Basil's Address to Young Men (1902) and Sermon 13
+(1843), Pacian (1842), Asterius (1904), Chrysostom's Four Discourses (1869), Eusebius' Martyrs of Palestine and
+Encomium (Cureton 1861) and Against Hierocles (Conybeare 1912), the Chronicle of Edessa (1864), John of Nikiu (Charles
+1916), Timothy I (Mingana 1928), Philoxenus' Three Letters (1902) and Life (Mingana 1920), the Life of Simeon Stylites
+(Lent 1915), Antiochus Strategos (1910), Ananias of Shirak (1896-97), Dioscorus (1922), Pionius (1889), the Spicilegium
+Syriacum (1855), Wright's Apocryphal Acts (1871), Legends of Eastern Saints (1913), the Sinai texts (1896); Gildas (see
+above). Translations released by their translators need the statement checked first. Check each edition's date on its
+title page or a library catalogue first, and number from pearse45. The
 conversion needs www.tertullian.org reachable from the shell (Claude's cloud sessions block it unless it is an allowed
 domain).
 

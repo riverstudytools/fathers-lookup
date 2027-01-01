@@ -413,7 +413,10 @@ class Fathers {
         const res = this.byPage(c.series, c.vol, c.from, c.to, opts);
         if (!res.error && rest) {
           const w = this.byWork(rest, { ...opts, claimedVol: c });
-          if (w.error || w.vol_id !== res.vol_id) {
+          // (a work too long to give whole, or needing a chapter, was still found); in a volume of several works
+          // (Pusey 1881) the page must be that work's
+          const named = w.work || w._work;
+          if (w.vol_id !== res.vol_id || (named && !res.passages.some((p) => p.citation.startsWith(`${named.author}, ${named.title} `)))) {
             res.notes = (res.notes || []).concat([`'${rest}' is not the work in ${this.volLabel(res.vol_id)}; this is its page ${c.from}.`]);
           }
         }
@@ -567,11 +570,16 @@ class Fathers {
       if (!author && new Set(ws.map((w) => w.author)).size > 1) {
         // no author, and a later series made the title ambiguous ('Dial.': Justin in ANF, now also Theodoret and
         // Sulpitius in NPNF²): if it was one author's before, it keeps that meaning; the note names the others
+        // A Pearse, Archive or Web volume never takes a bare title from the Fathers (Gregory's Dialogues: 'Dial.' is
+        // still Justin's), and among the Fathers the last series is the newcomer
         const rank = (w) => SERIES_ORDER.indexOf(this.volume(w.vol_id).series);
-        const max = Math.max(...ws.map(rank));
-        const first = ws.filter((w) => rank(w) < max);
-        if (first.length && new Set(first.map((w) => w.author)).size === 1) {
-          alsoNote = 'The title also fits ' + ws.filter((w) => rank(w) === max).map((w) => `${w.author}, ${w.title}`).join('; ') +
+        const fathers = ws.filter((w) => rank(w) < SERIES_ORDER.indexOf('Pearse'));
+        const pool = fathers.length ? fathers : ws;
+        const max = Math.max(...pool.map(rank));
+        let first = pool.filter((w) => rank(w) < max);
+        if (!(first.length && new Set(first.map((w) => w.author)).size === 1) && pool !== ws) first = pool;
+        if (first.length && first.length < ws.length && new Set(first.map((w) => w.author)).size === 1) {
+          alsoNote = 'The title also fits ' + ws.filter((w) => !first.includes(w)).map((w) => `${w.author}, ${w.title}`).join('; ') +
                      '; add the author to cite one of those.';
           ws = first;
           workIds = ws.map((w) => w.work_id);
@@ -710,15 +718,15 @@ class Fathers {
       }
       if (numbered && sectionsOnly) {
         const max = this.q(`SELECT MAX(section) AS s FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).s;
-        return { error: `${label}: give a ${hasBooks ? 'book and section' : 'section'} (${series} numbers its paragraphs, up to ${max})` };
+        return { error: `${label}: give a ${hasBooks ? 'book and section' : 'section'} (${series} numbers its paragraphs, up to ${max})`, vol_id: w.vol_id, _work: { author: w.author, title: w.title } };
       }
       if (numbered) {
         const max = this.q(`SELECT MAX(chapter) AS c FROM {p}paragraphs WHERE work_id=?`).get(w.work_id).c;
         return { error: `${label}: give a ${hasBooks ? 'book and chapter' : 'chapter'} (` +
-                 (hasBooks ? `it has books, and up to ${max} chapters` : this.unitsHeld(w.work_id, 'chapter', max)) + ')' };
+                 (hasBooks ? `it has books, and up to ${max} chapters` : this.unitsHeld(w.work_id, 'chapter', max)) + ')', vol_id: w.vol_id, _work: { author: w.author, title: w.title } };
       }
       return { error: `${label} is not numbered in ${series} and is too long to return whole (${n} paragraphs, ` +
-               `${where}): cite a page, or search within it` };
+               `${where}): cite a page, or search within it`, vol_id: w.vol_id, _work: { author: w.author, title: w.title } };   // vol_id: the work was found
     }
     if (end.length && end.length < start.length) end = start.slice(0, start.length - end.length).concat(end);
     // 'Serm. 52', 'En. Ps. 50': the alias cites the chapters by another numbering; turn it into the edition's
