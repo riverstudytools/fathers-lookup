@@ -178,6 +178,25 @@ const PREFACE = new Set(['pref', 'praef', 'praefatio', 'preface', 'prooem', 'pro
 const FILLER = ['saint', 'st', 'letter', 'epistle', 'epistola', 'ep', 'to', 'the', 'ad', 'of'];
 const SEP_WORDS = /\s+(?:and|ff|f|etc)\.?\s*$/i;
 
+// the two eras a search can be limited to: written before the Council of Nicaea (325), or after it
+const ERAS = ['ANF', 'NPNF'];
+/** 'anf', 'ante-nicene', 'NPNF', 'post' -> 'ANF' / 'NPNF'; '', 'all', 'both', null -> null (both eras); else undefined */
+function eraKey(e) {
+  if (e == null) return null;
+  const k = String(e).trim().toLowerCase().replace(/[\s_-]+/g, '');
+  if (!k || k === 'all' || k === 'both') return null;
+  if (k === 'anf' || k === 'ante' || k === 'antenicene') return 'ANF';
+  if (k === 'npnf' || k === 'post' || k === 'nicene' || k === 'postnicene' || k === 'niceneandpostnicene') return 'NPNF';
+  return undefined;
+}
+
+/** 180 -> '180', -150 -> '150 BC'; a range [a, b] -> '180–189', '150 BC–AD 200' */
+function yearsLabel(a, b) {
+  const y = (n, ad) => (n < 0 ? `${-n} BC` : `${ad ? 'AD ' : ''}${n}`);
+  if (a === b) return y(a);
+  return `${y(a)}–${y(b, a < 0 && b > 0)}`;
+}
+
 function seriesKey(s) {
   s = s.replace(/\s+/g, '').toUpperCase();
   return s === 'NPNF' ? 'NPNF1' : s;
@@ -189,6 +208,8 @@ class Fathers {
    * @param opts.schema  name of an ATTACHed database holding the fathers tables (optional)
    * @param opts.links   parsed links.json
    * @param opts.target  link target name (default: links.default)
+   * @param opts.era     'ANF' or 'NPNF': search, quotation checks, Scripture citations and the work list cover only
+   *                     that era unless a call names another (a citation is still looked up wherever it is)
    */
   constructor(db, opts = {}) {
     this.db = db;
@@ -200,6 +221,122 @@ class Fathers {
     this._pageOrd = new Map();
     this._authorAliases = null;
     this._workAliases = null;
+    const era = eraKey(opts.era);
+    if (era === undefined) throw new Error(`unknown era '${opts.era}'; give ANF or NPNF`);
+    this.era = era;
+    this._hasEra = null;
+  }
+
+  /**
+   * The era a call is limited to: its own opts.era ('ANF', 'NPNF', or 'all' for both), else the instance's.
+   * @returns 'ANF' | 'NPNF' | null, or { error } for a name it doesn't know
+   */
+  eraOf(opts = {}) {
+    if (opts.era === undefined) return this.era;
+    const e = eraKey(opts.era);
+    return e === undefined ? { error: `unknown era '${opts.era}': give ANF (before the Council of Nicaea), NPNF (after it) or all` } : e;
+  }
+
+  /** Every work's date and place (work_context, from work_context.json), by work_id. */
+  contexts() {
+    if (!this._contexts) {
+      this._contexts = new Map();
+      const has = this.q("SELECT 1 FROM {p}sqlite_master WHERE type='table' AND name='work_context'").get();
+      if (has) for (const r of this.q('SELECT * FROM {p}work_context').all()) this._contexts.set(r.work_id, r);
+    }
+    return this._contexts;
+  }
+
+  /**
+   * When and where a work was written, roughly: { years: '180–189', year_from, year_to, date_uncertain?,
+   * place: 'Lyons', region: 'Gaul', place_uncertain?, note? }, or null if nothing is recorded.
+   */
+  written(workId) {
+    const c = workId == null ? null : this.contexts().get(workId);
+    if (!c) return null;
+    const out = {};
+    if (c.year_from != null) {
+      out.years = yearsLabel(c.year_from, c.year_to);
+      out.year_from = c.year_from;
+      out.year_to = c.year_to;
+      if (c.date_uncertain) out.date_uncertain = true;
+    }
+    if (c.place) {
+      out.place = c.place;
+      out.region = c.region;
+      if (c.place_uncertain) out.place_uncertain = true;
+    }
+    if (c.note) out.note = c.note;
+    return out;
+  }
+
+  /**
+   * The works a date or place filter lets through, as a Set of work_ids; null when opts set no filter.
+   *   opts.from, opts.to   years (BC negative): works whose date range overlaps them (works with no date drop out)
+   *   opts.place           a place or region, matched inside either ('Carthage', 'North Africa', 'egypt');
+   *                        a work with several proposed places matches each
+   *   opts.dateCertain     with from/to: leave out works whose dating is disputed
+   *   opts.placeCertain    with place: leave out works whose place is only proposed
+   * @returns Set | null | { error }
+   */
+  contextFilter(opts = {}) {
+    const year = (v, name) => {
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < -1000 || n > 2000) throw new Error(`${name} must be a year, such as 180 (BC negative)`);
+      return n;
+    };
+    let from, to;
+    try { from = year(opts.from, 'from'); to = year(opts.to, 'to'); } catch (e) { return { error: e.message }; }
+    if (from != null && to != null && from > to) return { error: `from (${from}) is after to (${to})` };
+    const place = typeof opts.place === 'string' && opts.place.trim() ? norm(opts.place.trim()) : null;
+    if (from == null && to == null && !place) return null;
+    const ids = new Set();
+    for (const [id, c] of this.contexts()) {
+      if (from != null || to != null) {
+        if (c.year_from == null) continue;
+        if (to != null && c.year_from > to) continue;
+        if (from != null && c.year_to < from) continue;
+        if (opts.dateCertain && c.date_uncertain) continue;
+      }
+      if (place) {
+        if (!c.place && !c.region) continue;
+        if (!norm(`${c.place || ''}; ${c.region || ''}`).includes(place)) continue;
+        if (opts.placeCertain && c.place_uncertain) continue;
+      }
+      ids.add(id);
+    }
+    return ids;
+  }
+
+  /** ' AND <workCol> IN (…)' for a contextFilter() result, or '' for none. */
+  contextSql(workCol, ids) {
+    if (!ids) return '';
+    if (!ids.size) return ' AND 0';
+    return ` AND ${workCol} IN (${[...ids].sort((a, b) => a - b).join(',')})`;
+  }
+
+  /** The places and regions recorded, with how many works each has: for choosing a place filter. */
+  places() {
+    const regions = new Map(), places = new Map();
+    const shown = new Set(this.q('SELECT work_id FROM {p}works WHERE editorial = 0').all().map((r) => r.work_id));
+    for (const [id, c] of this.contexts()) {
+      if (!shown.has(id)) continue;
+      for (const r of (c.region || '').split(';').map((x) => x.trim()).filter(Boolean)) regions.set(r, (regions.get(r) || 0) + 1);
+      for (const p of (c.place || '').split(';').map((x) => x.trim()).filter(Boolean)) places.set(p, (places.get(p) || 0) + 1);
+    }
+    const list = (m) => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, works]) => ({ name, works }));
+    return { regions: list(regions), places: list(places) };
+  }
+
+  /** ' AND <volCol> IN (…the era's volumes…)', or '' for both eras. A database from before the era column goes by series. */
+  eraSql(volCol, era) {
+    if (!era) return '';
+    if (this._hasEra === null) {
+      try { this.q('SELECT era FROM {p}volumes LIMIT 1').get(); this._hasEra = true; } catch (e) { this._hasEra = false; }
+    }
+    const cond = this._hasEra ? `era = '${era}'` : (era === 'ANF' ? "series = 'ANF'" : "series <> 'ANF'");
+    return ` AND ${volCol} IN (SELECT vol_id FROM {p}volumes WHERE ${cond})`;
   }
 
   setTarget(name) {
@@ -217,7 +354,11 @@ class Fathers {
 
   q(sql) {
     const full = sql.replace(/\{p\}/g, this.p);
-    if (!this._stmts.has(full)) this._stmts.set(full, this.db.prepare(full));
+    if (!this._stmts.has(full)) {
+      // date and place filters put their works' ids in the SQL, so keep the cache from growing without end
+      if (this._stmts.size > 2000) this._stmts.clear();
+      this._stmts.set(full, this.db.prepare(full));
+    }
     return this._stmts.get(full);
   }
 
@@ -313,6 +454,8 @@ class Fathers {
       link: this.link(r.vol_id, { div_id: r.div_id, para_id: r.para_id, page: pages[0], work_slug: w.slug, loc }),
     };
     if (r.recension) out.recension = r.recension;
+    const when = this.written(r.work_id);
+    if (when) out.written = when;
     // Ignatius: the caution is about the longer recension; a shorter-recension passage needs none
     const a = r.work_id != null && r.recension !== 'shorter' ? this.authorship(r.work_id) : null;
     if (a) out.authorship = a;
@@ -610,8 +753,11 @@ class Fathers {
     return { work: this.work(workIds[0]), alternates, start: parts[0], end: parts[1], refiledNote, numbering, alsoNote };
   }
 
-  importedVolumes() {
-    return this.q("SELECT series, vol_num, title, label FROM {p}volumes ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 WHEN 'Archive' THEN 5 ELSE 6 END, vol_num").all()
+  /** @param opts.era  as for search() */
+  importedVolumes(opts = {}) {
+    const era = this.eraOf(opts);
+    if (era && era.error) return era;
+    return this.q(`SELECT series, vol_num, title, label FROM {p}volumes WHERE 1${this.eraSql('vol_id', era)} ORDER BY CASE series WHEN 'ANF' THEN 1 WHEN 'NPNF1' THEN 2 WHEN 'NPNF2' THEN 3 WHEN 'Pearse' THEN 4 WHEN 'Archive' THEN 5 ELSE 6 END, vol_num`).all()
       .map((v) => (LABELED.has(v.series) ? `${v.title} (${v.label})` : `${v.series} ${v.vol_num}`));
   }
 
@@ -1015,6 +1161,10 @@ class Fathers {
   search(query, opts = {}) {
     const toks = words(query);
     if (!toks.length) return { error: 'empty query' };
+    const era = this.eraOf(opts);
+    if (era && era.error) return era;
+    const ctx = this.contextFilter(opts);
+    if (ctx && ctx.error) return ctx;
     const match = toks.map((t) => `"${t}"`).join(' ');
     return this.ftsRows(match, opts, opts.limit || 10).map(({ r, w }) => {
       const hit = this.firstHit(r.text, toks);
@@ -1027,7 +1177,8 @@ class Fathers {
 
   ftsRows(match, opts, limit) {
     const filtered = !!(opts.author || opts.work);
-    const kinds = opts.includeNotes ? '' : "AND p.kind = 'text'";
+    const kinds = (opts.includeNotes ? '' : "AND p.kind = 'text'") + this.eraSql('p.vol_id', this.eraOf(opts)) +
+      this.contextSql('p.work_id', this.contextFilter(opts));
     const rows = this.q(`SELECT p.*, w.author AS w_author, w.title AS w_title, w.slug AS w_slug
                          FROM {p}paragraphs_fts f JOIN {p}paragraphs p ON p.para_rowid = f.rowid
                          JOIN {p}works w ON w.work_id = p.work_id
@@ -1074,6 +1225,10 @@ class Fathers {
   verify(quote, opts = {}) {
     const qt = words(quote);
     if (qt.length < 3) return { status: 'error', error: 'give at least three words to check' };
+    const era = this.eraOf(opts);
+    if (era && era.error) return { status: 'error', error: era.error };
+    const ctx = this.contextFilter(opts);
+    if (ctx && ctx.error) return { status: 'error', error: ctx.error };
     const base = { quote, link_note: this.targetWarning || undefined };
 
     // 1. exact phrase
@@ -1146,6 +1301,7 @@ class Fathers {
     if (!b) return { error: `could not read the Bible reference '${passage}'` };
     if (b.lo > b.hi) return { error: `${passage}: the range runs backwards` };
     const r = this.scriptureByKey(b.book, b.lo, b.hi, opts);
+    if (r.error) return r;
     const out = { passage, count: r.count };
     if (r.truncated) out.truncated = true;
     out.citations = r.citations;
@@ -1171,6 +1327,10 @@ class Fathers {
     if (typeof usfm !== 'string' || !/^[1-4A-Z][A-Z0-9]{2}$/.test(usfm)) return { error: `'${usfm}' is not a USFM book code` };
     lo = Math.trunc(Number(lo)); hi = Math.trunc(Number(hi));
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { error: 'lo and hi must be chapter*1000+verse numbers' };
+    const era = this.eraOf(opts);
+    if (era && era.error) return era;
+    const ctx = this.contextFilter(opts);
+    if (ctx && ctx.error) return ctx;
     let sql = `SELECT r.*, c.vol_id, c.div_id, c.para_id, c.book, c.chapter, c.section, c.kind AS para_kind,
                       c.recension, c.work_id, n.note_id, n.text AS note_text, w.author, w.title, w.slug
                FROM {p}scripture_refs r
@@ -1180,6 +1340,7 @@ class Fathers {
                JOIN {p}volumes v ON v.vol_id = c.vol_id
                WHERE r.usfm_book = ? AND r.start_key <= ? AND r.end_key >= ?`;
     if (opts.directOnly) sql += " AND (r.source = 'text' OR r.relation = 'reference')";
+    sql += this.eraSql('c.vol_id', era) + this.contextSql('c.work_id', ctx);
     sql += opts.byVerse
       ? ' ORDER BY r.start_key, r.end_key, v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?'
       : ' ORDER BY v.series, v.vol_num, c.ord, r.anchor_offset LIMIT ?';
@@ -1202,6 +1363,8 @@ class Fathers {
         scan_url: this.scanUrl(r.vol_id, r.anchor_page),
       };
       if (r.recension) item.recension = r.recension;
+      const when = this.written(r.work_id);
+      if (when) item.written = when;
       const a = r.recension !== 'shorter' ? this.authorship(r.work_id) : null;
       if (a) item.authorship = a;
       if (r.para_kind !== 'text') item.caution = "cited in editorial material, not the Father's own text";
@@ -1229,14 +1392,21 @@ class Fathers {
     return { works, authors };
   }
 
-  listWorks() {
+  /** @param opts.era, opts.from, opts.to, opts.place, opts.placeCertain, opts.dateCertain  as for search() */
+  listWorks(opts = {}) {
+    const era = this.eraOf(opts);
+    if (era && era.error) return era;
+    const ctx = this.contextFilter(opts);
+    if (ctx && ctx.error) return ctx;
     return this.q(`SELECT w.vol_id, w.author, w.title, w.slug, w.first_page, w.last_page,
                      (SELECT group_concat(alias_norm, ', ') FROM (SELECT alias_norm FROM {p}work_aliases a
                         WHERE a.work_id = w.work_id ORDER BY length(alias_norm) LIMIT 4)) AS abbreviations, w.work_id
-                   FROM {p}works w WHERE w.editorial = 0 ORDER BY w.work_id`).all()
+                   FROM {p}works w WHERE w.editorial = 0${this.eraSql('w.vol_id', era)}${this.contextSql('w.work_id', ctx)} ORDER BY w.work_id`).all()
       .map(({ work_id: id, ...w }) => {
         const a = this.authorship(id);
+        const when = this.written(id);
         return { ...w, pages: `${this.volLabel(w.vol_id)}:${w.first_page}–${w.last_page}`,
+                 ...(when ? { written: when } : {}),
                  ...(a ? { authorship: { status: a.status, note: a.note } } : {}) };
       });
   }
@@ -1289,4 +1459,4 @@ function align(a, b) {
   return { score: matched / n, i0: j, i1: bj - 1, missing: missing.reverse(), extra: extra.reverse() };
 }
 
-module.exports = { Fathers, parseBibleRef, norm, words, align };
+module.exports = { Fathers, ERAS, eraKey, yearsLabel, parseBibleRef, norm, words, align };

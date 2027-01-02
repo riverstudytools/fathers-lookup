@@ -65,7 +65,7 @@ test('server.js and fathers-queries.js use no Node APIs', () => {
 
 test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fathers.sqlite' }, () => {
   const ops = loadLikeRiver();
-  assert.deepEqual(Object.keys(ops).sort(), ['citationNames', 'document', 'forPassage', 'listWorks', 'resolve', 'search', 'searchDocuments', 'verify']);
+  assert.deepEqual(Object.keys(ops).sort(), ['citationNames', 'document', 'forPassage', 'listWorks', 'places', 'resolve', 'search', 'searchDocuments', 'verify']);
 
   const verse = ops.forPassage({ usfm: 'JHN', chapter: 1, fromVerse: 14, toVerse: 14, directOnly: true });
   assert.ok(verse.count > 10);
@@ -88,6 +88,19 @@ test('ops work with only what the sandbox provides', { skip: !haveDb && 'no fath
   assert.equal(ops.verify({ quote: 'it is a matter of necessity that every Church should agree with this Church' }).status, 'exact');
   assert.ok(ops.search({ q: 'apostolical tradition' }).length > 0);
   assert.ok(ops.listWorks().length > 100);
+  // the pane's ANF / NPNF checkboxes
+  const all = ops.listWorks().length, anfWorks = ops.listWorks({ era: 'ANF' }).length;
+  assert.ok(anfWorks > 100 && anfWorks < all);
+  assert.equal(anfWorks + ops.listWorks({ era: 'NPNF' }).length, all);
+  assert.ok(ops.search({ q: 'apostolical tradition', era: 'NPNF' }).every((p) => !/\(ANF \d/.test(p.citation)));
+  assert.equal(ops.verify({ quote: 'it is a matter of necessity that every Church should agree with this Church', era: 'ANF' }).status, 'exact');
+  assert.ok(ops.forPassage({ usfm: 'JHN', chapter: 1, fromVerse: 14, toVerse: 14, era: 'ANF' }).citations.every((c) => !/\(NPNF/.test(c.citation)));
+  assert.throws(() => ops.search({ q: 'grace', era: 'medieval' }), /era must be ANF or NPNF/);
+  // the pane's date and place filter
+  assert.ok(ops.search({ q: 'baptism heretics', place: 'Carthage' }).every((p) => /Carthage/.test(p.written.place)));
+  assert.ok(ops.listWorks({ from: 100, to: 150 }).every((w) => w.written.year_from <= 150 && w.written.year_to >= 100));
+  assert.ok(ops.places().regions.some((r) => r.name === 'North Africa'));
+  assert.throws(() => ops.search({ q: 'grace', from: 'soon' }), /must be a year/);
   const names = ops.citationNames();
   assert.ok(names.works.includes('against heresies') && names.works.length > 1000);
   assert.ok(names.authors.some((a) => a.alias === 'irenaeus' && a.byDefault));

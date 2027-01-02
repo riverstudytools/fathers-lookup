@@ -31,6 +31,8 @@
     ref: '',
     q: '', author: '', includeNotes: false,
     quote: '',
+    anf: true, npnf: true,      // the eras searched: before the Council of Nicaea, and from it on (at least one)
+    from: '', to: '', place: '', placeCertain: false,   // only works written in these years, in this place or region
   };
   var restored = false;
   var ctx = null;
@@ -38,10 +40,45 @@
   var seq = 0;                  // newest request; older replies are dropped
   var results = {};             // per mode: what to show when switching back to it
   var works = null;
+  var worksKey = null;          // the filters `works` was loaded for
+  var placeNames = null;        // the places op's answer, for the place list
+
+  // what the ops are asked for: 'ANF', 'NPNF', or undefined for both
+  function era() { return state.anf && state.npnf ? undefined : state.anf ? 'ANF' : 'NPNF'; }
+  // the era, date and place filters, added to an op's arguments
+  function withEra(args) {
+    var e = era();
+    if (e) args.era = e;
+    if (state.from !== '') args.from = Number(state.from);
+    if (state.to !== '') args.to = Number(state.to);
+    if (state.place) { args.place = state.place; if (state.placeCertain) args.placeCertain = true; }
+    return args;
+  }
+  function filterKey() { return JSON.stringify(withEra({})); }
+  function yearText(y) { y = Number(y); return y < 0 ? -y + ' BC' : String(y); }
+  // the date and place filter in words: 'written 180–300, in North Africa'
+  function whenWhereText() {
+    var parts = [];
+    if (state.from !== '' && state.to !== '') parts.push(yearText(state.from) + '–' + yearText(state.to));
+    else if (state.from !== '') parts.push('from ' + yearText(state.from));
+    else if (state.to !== '') parts.push('by ' + yearText(state.to));
+    if (state.place) parts.push('in ' + state.place + (state.placeCertain ? ' (certain)' : ''));
+    return parts.join(', ');
+  }
+  // the texts searched, for the pane's messages
+  function scope() {
+    var e = era();
+    var s = e === 'ANF' ? 'the Ante-Nicene Fathers (ANF 1–9 and the translations of that era)'
+      : e === 'NPNF' ? 'the Nicene and Post-Nicene Fathers (NPNF¹ and NPNF² 1–14, and the Pearse, archive.org and other online texts)'
+      : 'ANF 1–9, NPNF¹ and NPNF² 1–14, and the Pearse, archive.org and other online texts';
+    var w = whenWhereText();
+    return w ? s + ', written ' + w : s;
+  }
 
   function save() {
     river.setState({
-      mode: state.mode, directOnly: state.directOnly, ref: state.ref,
+      mode: state.mode, directOnly: state.directOnly, ref: state.ref, anf: state.anf, npnf: state.npnf,
+      from: state.from, to: state.to, place: state.place, placeCertain: state.placeCertain,
       q: state.q, author: state.author, includeNotes: state.includeNotes,
       quote: state.quote.slice(0, 5000),
     });
@@ -121,6 +158,16 @@
     });
   }
 
+  // When and where the work was written: '180–189 · Lyons, Gaul', with the doubts marked and the note as a tooltip.
+  function writtenLine(w) {
+    if (!w || (!w.years && !w.place)) return null;
+    var bits = [];
+    if (w.years) bits.push((w.date_uncertain ? 'c. ' : '') + w.years + (w.date_uncertain ? ' (date disputed)' : ''));
+    if (w.place) bits.push(w.place.replace(/; /g, ' or ') + (w.region && w.region !== w.place ? ', ' + w.region.replace(/; /g, ' / ') : '') +
+      (w.place_uncertain ? ' (place uncertain)' : ''));
+    return el('div', { class: 'f-written f-small river-dim', title: w.note || 'When and where the work was written, roughly' }, 'Written ' + bits.join(' · '));
+  }
+
   // One passage of ANF text (resolve, search and verify all return these).
   function passageCard(p, opts) {
     opts = opts || {};
@@ -130,6 +177,7 @@
     if (p.caution) tags.push(el('span', { class: 'f-tag f-tag-warn', title: p.caution }, p.kind === 'note' ? 'footnote' : 'editorial'));
     return el('div', { class: 'river-card f-card' }, [
       el('div', { class: 'f-cite' }, [p.citation, tags.length ? ' ' : null, tags]),
+      writtenLine(p.written),
       p.text == null && opts.body == null
         ? el('div', { class: 'river-dim f-small' }, 'Text left out to keep the reply short: look this passage up on its own.')
         : el('div', { class: 'f-text river-serif' }, body),
@@ -146,9 +194,103 @@
   // ------------------------------------------------------------ frame
 
   var tabs = el('div', { class: 'f-tabs', role: 'tablist' });
+  var eras = el('div', { class: 'f-eras', role: 'group', 'aria-label': 'Which Fathers' });
   var form = el('div', { class: 'f-form' });
   var out = el('div', { class: 'f-out' });
-  add(root, [tabs, form, out]);
+  add(root, [tabs, eras, form, out]);
+
+  // ANF, NPNF or both: untick the one ticked alone and the other takes its place, so one is always on
+  var eraBoxes = {};
+  [['anf', 'ANF', 'The Ante-Nicene Fathers: the writers before the Council of Nicaea (325)'],
+   ['npnf', 'NPNF', 'The Nicene and Post-Nicene Fathers: the writers from the Council of Nicaea (325) on, with the Pearse, archive.org and other online texts of that time']]
+    .forEach(function (e) {
+      var box = eraBoxes[e[0]] = el('input', { type: 'checkbox', onchange: function () { setEra(e[0], box.checked); } });
+      eras.appendChild(el('label', { class: 'f-check', title: e[2] + '. Looking up a reference finds it in either.' }, [box, ' ' + e[1]]));
+    });
+  // the date and place filter: a button that opens the fields, labelled with what is set
+  var wwButton = el('button', { type: 'button', class: 'river-btn f-ww-btn', 'aria-expanded': 'false',
+    title: 'Only works written in certain years, or in a certain place or region', onclick: function () { toggleWhenWhere(); } });
+  eras.appendChild(wwButton);
+  var fromBox = el('input', { class: 'river-input f-year', type: 'number', placeholder: 'from', 'aria-label': 'Written from (year; BC negative)', step: '1' });
+  var toBox = el('input', { class: 'river-input f-year', type: 'number', placeholder: 'to', 'aria-label': 'Written up to (year)', step: '1' });
+  var placeBox = el('select', { class: 'river-input f-place', 'aria-label': 'Written in' });
+  var certainBox = el('input', { type: 'checkbox' });
+  var ww = el('div', { class: 'f-ww', hidden: true }, [
+    el('div', { class: 'f-row' }, [el('span', { class: 'f-small river-dim' }, 'Written'), fromBox, '–', toBox,
+      el('button', { type: 'button', class: 'river-btn f-small', title: 'Clear the date and place', onclick: function () { clearWhenWhere(); } }, 'Clear')]),
+    el('div', { class: 'f-row' }, [el('span', { class: 'f-small river-dim' }, 'in'), placeBox]),
+    el('label', { class: 'f-check', title: 'Leave out works whose place is only proposed' }, [certainBox, ' Only where the place is certain']),
+    el('div', { class: 'f-small river-dim' }, 'Dates and places are approximate, as scholars now place the works; works with none recorded drop out.'),
+  ]);
+  root.insertBefore(ww, form);
+  [fromBox, toBox].forEach(function (b) {
+    b.addEventListener('change', readWhenWhere);
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); readWhenWhere(); } });
+  });
+  placeBox.addEventListener('change', readWhenWhere);
+  certainBox.addEventListener('change', readWhenWhere);
+
+  function fillPlaces() {
+    var keep = state.place;
+    placeBox.textContent = '';
+    placeBox.appendChild(el('option', { value: '' }, 'anywhere'));
+    if (placeNames) {
+      [['Regions', placeNames.regions], ['Places', placeNames.places]].forEach(function (g) {
+        var og = el('optgroup', { label: g[0] });
+        g[1].forEach(function (p) { og.appendChild(el('option', { value: p.name }, p.name + ' (' + p.works + ')')); });
+        placeBox.appendChild(og);
+      });
+    }
+    if (keep && !Array.prototype.some.call(placeBox.options, function (o) { return o.value === keep; })) placeBox.appendChild(el('option', { value: keep }, keep));
+    placeBox.value = keep;
+  }
+  function showWhenWhere() {
+    fromBox.value = state.from; toBox.value = state.to; certainBox.checked = state.placeCertain;
+    fillPlaces();
+    var w = whenWhereText();
+    wwButton.textContent = w ? 'Written ' + w : 'Date & place';
+    wwButton.classList.toggle('f-ww-on', !!w);
+  }
+  function toggleWhenWhere(open) {
+    open = open == null ? ww.hidden : open;
+    ww.hidden = !open;
+    wwButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !placeNames) river.call('places').then(function (p) { placeNames = p; fillPlaces(); }, function () {});
+  }
+  function readWhenWhere() {
+    var f = fromBox.value.trim(), t = toBox.value.trim();
+    var ok = function (v) { return v === '' || /^-?\d{1,4}$/.test(v); };
+    if (!ok(f) || !ok(t)) return;
+    if (f !== '' && t !== '' && Number(f) > Number(t)) { var x = f; f = t; t = x; }
+    state.from = f; state.to = t; state.place = placeBox.value; state.placeCertain = certainBox.checked;
+    showWhenWhere();
+    refilter();
+  }
+  function clearWhenWhere() {
+    state.from = ''; state.to = ''; state.place = ''; state.placeCertain = false;
+    showWhenWhere();
+    refilter();
+  }
+
+  function showEraBoxes() { eraBoxes.anf.checked = state.anf; eraBoxes.npnf.checked = state.npnf; showWhenWhere(); }
+  showEraBoxes();
+
+  function setEra(which, on) {
+    state[which] = on;
+    if (!state.anf && !state.npnf) state[which === 'anf' ? 'npnf' : 'anf'] = true;
+    showEraBoxes();
+    refilter();
+  }
+
+  // the era, date or place changed: show the current view again with the new filter
+  function refilter() {
+    save();
+    results = {};
+    if (state.mode === 'passage') { passageKey = null; showPassage(); }
+    else if (state.mode === 'search' && state.q) doSearch(true);
+    else if (state.mode === 'quote' && state.quote) doVerify(true);
+    else if (state.mode === 'ref' && !(state.ref && /\d/.test(state.ref))) showWorks(inputs.ref ? inputs.ref.value.trim() : '');
+  }
 
   MODES.forEach(function (m) {
     tabs.appendChild(el('button', {
@@ -220,7 +362,7 @@
 
   function showPassage(more) {
     var t = target();
-    var key = t ? JSON.stringify([t.args, state.directOnly, !!more]) : 'none';
+    var key = t ? JSON.stringify([t.args, state.directOnly, filterKey(), !!more]) : 'none';
     if (key === passageKey) return;
     passageKey = key;
     form.textContent = '';
@@ -234,7 +376,7 @@
       ]),
     ]));
 
-    var args = Object.assign({ directOnly: state.directOnly }, t.args, more ? { limit: 3000 } : null);
+    var args = withEra(Object.assign({ directOnly: state.directOnly }, t.args, more ? { limit: 3000 } : null));
     run('passage', function () {
       return river.call('forPassage', args).then(function (r) { return passageResults(r, t); });
     });
@@ -255,8 +397,8 @@
   function passageResults(r, t) {
     if (!r.count) {
       return [empty(state.directOnly
-        ? 'No Father in ANF 1–9 or NPNF¹ and NPNF² 1–14 cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
-        : 'No citation of this passage is indexed in ANF 1–9 or NPNF¹ and NPNF² 1–14.'),
+        ? 'No Father in ' + scope() + ' cites this passage directly. Untick “Direct citations only” to include “compare” notes.'
+        : 'No citation of this passage is indexed in ' + scope() + '.'),
         el('p', { class: 'f-small river-dim f-center' }, 'Only passages the ANF and NPNF translators and editors footnoted are indexed.')];
     }
     var nodes = [];
@@ -291,6 +433,7 @@
     if (c.recension) tags.push(el('span', { class: 'f-tag', title: 'Ignatius: ANF prints two recensions side by side' }, c.recension + ' recension'));
     return el('div', { class: 'river-card f-card' }, [
       el('div', { class: 'f-cite' }, c.citation),
+      writtenLine(c.written),
       c.cited_text ? el('div', { class: 'f-text river-serif' }, c.cited_text) : null,
       el('div', { class: 'f-meta' }, [tags, ' ', el('span', { class: 'river-dim', title: 'The reference as the edition prints it' }, c.scripture_as_printed)]),
       c.note_text ? el('details', { class: 'f-note' }, [el('summary', null, 'The note'), el('div', { class: 'river-serif' }, c.note_text)]) : null,
@@ -342,6 +485,7 @@
     var my = ++seq;
     var render = function () {
       if (my !== seq) return;
+      if (worksKey !== filterKey()) { load(); return; }
       var f = filter.toLowerCase();
       var list = works.filter(function (w) {
         return !f || (w.author + ' ' + w.title + ' ' + (w.abbreviations || '')).toLowerCase().indexOf(f) >= 0;
@@ -349,24 +493,28 @@
       results.ref = null;
       out.textContent = '';
       add(out, [
-        el('div', { class: 'f-summary river-dim' }, 'Works in ANF 1–9, NPNF¹ and NPNF² 1–14, and the Pearse, archive.org and other online texts (' + list.length + '). Pick one, then add a chapter.'),
+        el('div', { class: 'f-summary river-dim' }, 'Works in ' + scope() + ' (' + list.length + '). Pick one, then add a chapter.'),
         el('div', { class: 'f-list' }, list.map(function (w) {
           return el('div', { class: 'river-card f-card f-click', title: w.abbreviations ? 'Also: ' + w.abbreviations : null,
             onclick: function () { var i = input('ref'); i.value = w.title + ' '; i.focus(); } }, [
             el('div', { class: 'f-cite' }, [w.title, w.authorship ? ' ' : null, w.authorship ? el('span', { class: 'f-tag f-tag-warn', title: w.authorship.note }, w.authorship.status) : null]),
             el('div', { class: 'f-small river-dim' }, w.author + ' · ' + w.pages),
+            writtenLine(w.written),
           ]);
         })),
       ]);
     };
-    if (works) { render(); return; }
-    out.textContent = '';
-    out.appendChild(loading());
-    river.call('listWorks').then(function (w) { works = w; render(); }, function (err) {
-      if (my !== seq) return;
+    var load = function () {
+      var want = filterKey();
       out.textContent = '';
-      out.appendChild(errorBox(err.message || err));
-    });
+      out.appendChild(loading());
+      river.call('listWorks', withEra({})).then(function (w) { works = w; worksKey = want; render(); }, function (err) {
+        if (my !== seq) return;
+        out.textContent = '';
+        out.appendChild(errorBox(err.message || err));
+      });
+    };
+    if (works && worksKey === filterKey()) render(); else load();
   }
 
   // ------------------------------------------------------------ search
@@ -378,8 +526,8 @@
     if (!state.q) return;
     var q = state.q;
     run('search', function () {
-      return river.call('search', { q: q, author: state.author, includeNotes: state.includeNotes }).then(function (list) {
-        if (!list.length) return [empty('Nothing in ANF 1–9, NPNF¹ and NPNF² 1–14 or the Pearse, archive.org and other online texts has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
+      return river.call('search', withEra({ q: q, author: state.author, includeNotes: state.includeNotes })).then(function (list) {
+        if (!list.length) return [empty('Nothing in ' + scope() + ' has all of these words' + (state.author ? ' in ' + state.author : '') + '.')];
         return [el('div', { class: 'f-summary river-dim' }, list.length + (list.length >= 25 ? ' best' : '') + ' match' + (list.length === 1 ? '' : 'es'))]
           .concat(list.map(function (p) { return passageCard(p, { body: highlighted(p.text, q) }); }));
       });
@@ -393,9 +541,10 @@
     if (restoring !== true) save();
     if (!state.quote) return;
     run('quote', function () {
-      return river.call('verify', { quote: state.quote }).then(function (r) {
+      return river.call('verify', withEra({ quote: state.quote })).then(function (r) {
         if (r.status === 'error') return [errorBox(r.error)];
         var s = STATUS[r.status] || [r.status, ''];
+        if (r.status === 'not_found') s = [s[0], 'Nothing like this is in ' + scope() + '.'];
         var nodes = [el('div', { class: 'f-verdict f-status-' + r.status }, [
           el('strong', null, s[0]), r.similarity != null ? el('span', null, ' · ' + Math.round(r.similarity * 100) + '% alike') : null,
           el('div', { class: 'f-small' }, r.advice || s[1]),
@@ -473,7 +622,12 @@
         ['mode', 'ref', 'q', 'author', 'quote'].forEach(function (k) { if (typeof s[k] === 'string') state[k] = s[k]; });
         if (typeof s.directOnly === 'boolean') state.directOnly = s.directOnly;
         if (typeof s.includeNotes === 'boolean') state.includeNotes = s.includeNotes;
+        if (typeof s.anf === 'boolean' && typeof s.npnf === 'boolean' && (s.anf || s.npnf)) { state.anf = s.anf; state.npnf = s.npnf; }
+        ['from', 'to'].forEach(function (k) { if (typeof s[k] === 'string' && /^-?\d{0,4}$/.test(s[k])) state[k] = s[k]; });
+        if (typeof s.place === 'string' && s.place.length <= 100) state.place = s.place;
+        if (typeof s.placeCertain === 'boolean') state.placeCertain = s.placeCertain;
       }
+      showEraBoxes();
       setMode(state.mode, true);
       if (state.mode === 'ref' && state.ref) lookUp(state.ref, true);
       else if (state.mode === 'search' && state.q) doSearch(true);

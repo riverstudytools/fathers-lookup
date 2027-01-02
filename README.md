@@ -8,6 +8,8 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 |---|---|
 | `import_ccel_thml.py` | ThML XML → `fathers.sqlite`. Re-running for a volume replaces that volume. ANF volumes are read from their division titles and headings; NPNF volumes from the `type=` and `n=` CCEL puts on each division (Book, Chapter, Letter, Sermon, Tractate, Homily, Section, Part). |
 | `work_aliases.json` | Abbreviations and Latin titles per work (Adv. Haer., Dial., 1 Apol., Ign. Smyrn., …), keyed by volume; author aliases; and `volumes`, per-volume settings the XML cannot supply: `author` (a volume whose top divisions are Parts, ANF 3), `work_authors` (works printed under another author's name), `div1_authors`, `div1_works` (a top division that is one work, its divisions books: the *Apostolic Constitutions*), `collections` (divisions whose children are separate works, with their author if different, or `"=title"` when the division itself names the author), `editorial_divs` (translator's material not titled as such), `editorial_paras` (openings of unmarked editor's remarks), `bare_arabic_divs` (divisions numbered "1 But…" with no point). For NPNF volumes also `text_divs` (an author's own preface, prologue or argument whose title looks editorial), `work_titles` (a work's title where its division's is not one), `pieces` (untitled letters or homilies inside a work, numbered in the edition's order), `headed` (lines above a division's '1.' are its title), `argument_editorial` (an argument over a homily is the editor's), `chapter_starts` (a paragraph where a chapter whose heading CCEL lost begins), `work_divs` (a division inside a work that is a work of its own: the *Gift of Perseverance*, printed as Book II of the *Predestination of the Saints*), `benedictine` (NPNF¹ 5's "Chapter 5 [III.]" headings), `psalm_parts` (NPNF¹ 8: a psalm's later sermons number from 1 again), `div_authors` (a division whose work is by another author: Sozomen in NPNF² 2, the councils' letters of Cyril and Leo), `book_types` and `chapter_types` (which division types are books and chapters: Athanasius' Discourses, Cassian's Conferences), `para_heads` (a division's opening "§N." line is the editor's heading of section N; off for NPNF² 7), `roman_sections` (paragraphs numbered "II." are sections: Gregory Nazianzen), `roman_heads` (short "II. Summary." lines head sections: Leo) and `canon_notes` (NPNF² 14: in a canon, everything from "Notes." on is the editor's). NPNF² volumes also read "Section" divisions' `n=`, short unpunctuated title lines and "§N." headings (`section_divs`, `short_heads`, on by default for NPNF²). `notes`: a note a lookup of a work carries where its numbering differs from what modern citations use; `chapter_notes`: one a lookup of a single chapter carries (text CCEL lost there); `numbering`: the aliases that cite a work by another numbering of its chapters, and that numbering. The importer warns about any setting or alias that names a work it did not find. |
+| `work_context.json` | When and where each work was written, roughly: an author's default date range, place and region, and each work's own where it differs (Augustine's treatises, Chrysostom's homily series, the apocrypha one by one). `date_uncertain` and `place_uncertain` mark a disputed date or a place that is only proposed; a place list (`"Rome; Corinth; Alexandria"`) names every place proposed, or every place a collection was written in. Formatted by hand; the `_comment` gives the fields and the `regions` list the region names allowed. See *Dates and places*. |
+| `tools/check_context.py` | Checks `work_context.json` against the database: every work dated, every name a real work or author (`.venv/bin/python tools/check_context.py`, `--places` lists the works with no place). |
 | `epub_to_thml.py` | Rebuilds a volume's ThML from CCEL's ePUB when CCEL has no XML for it (NPNF² 5): divisions from `toc.ncx`, paragraph ids, page breaks with their page-image links, footnotes and Scripture references as CCEL's ThML has them. |
 | `pearse_to_thml.py` | Converts a work from Roger Pearse's [Additional Texts](https://www.tertullian.org/fathers/) (English translations not in ANF/NPNF) to the same ThML: page markers ("\|33", Pearse's `#p33` anchors), footnotes from the separate notes page (or from each page's foot, or a notes page for each page), SPIonic-font Greek to Unicode, book and chapter divisions from the page's anchors or headings, works spread over many pages (each page mark linked to its own page; a second volume's restarted pages cited `ii.47`), section numbers printed in the text (`inline_sections`: Palladius), the author's book and chapter printed where a translator who rearranges the work lets him speak (`book_chapter_marks`: John of Ephesus), and every paragraph marked `text` or `editorial`. The Scripture references printed in the text are marked with `printed_refs.py`. `--fetch` downloads the work's pages first (one at a time, with a pause). See *Pearse results*. |
 | `pearse_works.json` | What `pearse_to_thml.py` needs to know about each work (one volume each: `pearse01`…): its pages, translator and edition, the label citations use (`Crafer 1919`), the anchors that start the introduction, the text, books and chapters, and which paragraphs are the translator's. The `_comment` lists the keys. |
@@ -18,14 +20,17 @@ Builds `fathers.sqlite` from CCEL's ThML XML so a reference such as *Adv. Haer.*
 | `tools/find_quotations.py` | Finds quotations of the deuterocanon (with 1–2 Esdras, 3–4 Maccabees, the Prayer of Manasseh) in the Fathers' own words, footnoted or not: runs of six or more words shared with a verse of the KJV 1611 Apocrypha, the Douay-Rheims (both from ebible.org, `--fetch`) or Brenton's Septuagint (from River's `bible.sqlite`, `--river`), leaving out phrases the canonical books share. Writes a review workbook (`--out …xlsx`) with stars, any naming formula nearby ('it is written', 'Solomon'), whether the Scripture index has it, and columns for a verdict. Needs openpyxl. |
 | `verify_pages.py` | Checks page placement against the margin page numbers in CCEL's PDF and against the printed subject index. |
 | `lookup.py` | Python test client from step 1 (`ref`, `search`, `verify`, `scripture`). The Node module below is the one to build on. |
-| `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 so River Bible can use it directly. |
+| `node/fathers-queries.js` | The query module: reference parser, lookups, search, quote verification, Scripture citations, link targets. Written for better-sqlite3 (or node:sqlite, the same calls) so River Bible can use it directly. |
 | `node/mcp-server.js` | MCP server exposing the module to an AI. |
-| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, an end-to-end MCP test and the River module tests (`npm test`, 362 tests; one needs `RIVER_DIR`). |
+| `node/open-db.js` | Opens the database with Node's built-in SQLite (`node:sqlite`, Node 22.13 and later), else better-sqlite3. |
+| `node/test/` | Citation/lookup tests for ANF 1–9, NPNF¹ 1–14 and NPNF² 1–14, the Pearse volumes, the two eras, dates and places, an end-to-end MCP test and the River module tests (`npm test`, 386 tests; one needs `RIVER_DIR`). |
 | `river/` | The River Bible module: `manifest.json`, `server.js` (runs in River's sandbox), `documents.js` (the Fathers as documents River reads in its own tabs, and search results that open them), `ui.js` and `ui.css` (the "Fathers" sidebar pane). |
 | `tools/verify_sources.js` | Checks a spreadsheet of patristic citations against the database: `node tools/verify_sources.js WORKBOOK.xlsx [--sheet Sources] [--map MAP.json] [--out report.tsv]`. Each row is looked up from its Reference, Author and Work columns, and the phrases it quotes are checked against the passage found. The report gives a status per row (CONFIRMED, LOCATED, QUOTE_ELSEWHERE, QUOTE_NOT_MATCHED, WORK_ONLY, FOUND_BY_QUOTE, PASSAGE_MISSING, NOT_IN_DATABASE, NO_LOCATION; see the script's header), with the citation, pages and scan link. QUOTE_NOT_MATCHED often means only that the sheet quotes a modern translation. |
 | `tools/numbering_restarts.py` | Lists works whose chapter numbers start again part-way through: usually several pieces ANF/NPNF print as one (the Fragments of Caius held the Muratorian Fragment), so a chapter number matches one in each and links go to the wrong page. Fix with `collections`, `work_divs`, `div_authors`, `work_titles`, `book_divs`, `div_chapters`, `unnumbered_divs` in `work_aliases.json`. |
 | `tools/canon-research.map.json` | The `--map` for the NT-canon workbook: works ANF/NPNF print under another name or inside another work (the Muratorian Fragment, which ANF prints among the fragments of Caius; Hippo c. 36 as Carthage 419 c. 24), and a title the database must not match (the sayings Gospel of Thomas). |
 | `build_river_module.sh` | Packs `river/`, the query module, `links.json` and `fathers.sqlite` into `dist/fathers/` and `dist/fathers-river-module.tar.gz`. |
+| `build_mcpb.sh` | Packs the MCP server into `.mcpb` bundles for Claude Desktop: `dist/fathers-anf.mcpb`, `dist/fathers-npnf.mcpb` and `dist/fathers-all.mcpb` (see *The two eras*). |
+| `tools/split_eras.py` | Copies `fathers.sqlite` keeping one era only (`--era ANF` or `NPNF`), for the single-era bundles. |
 | `texts/` | CCEL source files per volume (`anfNN.xml`, `npnf1NN.xml`, `npnf2NN.xml`, the PDFs, and the `.txt` made from each PDF for the page check; for NPNF² 5 the ePUB, from which `npnf205.xml` is rebuilt). Not in Git: `fetch_texts.sh` downloads them. |
 | `fetch_texts.sh` | Downloads `texts/` from CCEL. |
 | `links.json` | Where text links point: CCEL now, earlychristianbible.org once the website runs a River with document tabs and this module. |
@@ -89,7 +94,9 @@ Claude Desktop (`~/.config/Claude/claude_desktop_config.json` on Linux):
 { "mcpServers": { "fathers": { "command": "node", "args": ["/path/to/fathers/node/mcp-server.js"] } } }
 ```
 
-Options: `--db PATH` (default `../fathers.sqlite`), `--links PATH` (default `../links.json`), `--target ccel|earlychristianbible`; or the environment variables `FATHERS_DB`, `FATHERS_LINKS`, `FATHERS_LINK_TARGET`.
+Options: `--db PATH` (default `../fathers.sqlite`), `--links PATH` (default `../links.json`), `--target ccel|earlychristianbible`, `--era ANF|NPNF` (search, quotation checks, Scripture citations and the work list keep to that era; references are still looked up in both); or the environment variables `FATHERS_DB`, `FATHERS_LINKS`, `FATHERS_LINK_TARGET`, `FATHERS_ERA`. With both eras and no `--era`, `search_fathers`, `verify_quote`, `scripture_citations` and `list_works` take an optional `era` argument.
+
+Claude Desktop can also install the server as an extension, with no Node or database to set up: see *The two eras*.
 
 Tools:
 
@@ -99,7 +106,10 @@ Tools:
 | `verify_quote` | `exact` / `close` / `loose` / `not_found`, the ANF wording and differences for near matches, and the exact page(s) of the matched words. |
 | `search_fathers` | Full-text search of the Fathers' own text, filterable by author or work. |
 | `scripture_citations` | Every spot a verse, range or chapter is cited, with the quoted words and a link to the footnote marker. |
-| `list_works` | What's imported, with abbreviations. |
+| `list_works` | What's imported, with abbreviations and when and where each work was written. |
+| `list_places` | The regions and places the works were written in, with how many works each: the names the `place` filter takes. |
+
+`search_fathers`, `verify_quote`, `scripture_citations` and `list_works` also take `from_year`, `to_year`, `place`, `certain_place_only` and `certain_date_only` (see *Dates and places*).
 
 The server also sends the AI rules for citing: verify before quoting, always give the page and scan link, never pass off footnotes as the Father's words, and say so when a page or quotation doesn't check out.
 
@@ -118,6 +128,40 @@ Latin and English titles and their abbreviations (`Adv. Haer.`, `Haer.`, `AH`, `
 - John Chrysostom (NPNF¹ 9–14): the Latin titles and the usual abbreviations (`Hom. in Matt. 50.3`, `Hom. in Jo. 1.2`, `Hom. in 1 Cor. 7.4`, `Hom. in Heb. 1.1`, `Comm. in Gal. 1`, `De sac. 3.4`, `Ad pop. Ant. 2.3`, `Cat. illum. 2.3`, `In Eutrop. 2.5`). See "NPNF¹ 9–14 results".
 - Augustine (NPNF¹ 1–8): the Latin titles and their abbreviations (`Conf. 8.12.29`, `Civ. Dei 19.13`, `Doctr. chr. 1.35.39`, `Ep. 54.2`, `In Ioh. tr. 26.4`, `In ep. Ioh. tr. 7.8`, `Spir. et litt. 3.5`, `En. Ps. 50.3`, `Serm. 52.1`, `NPNF1 1:127`). Titles Augustine shares with an ANF work need the author: `De Trinitate` (Novatian), `On Baptism` and `De patientia` (Tertullian), `Ep.` (Cyprian and others). See "NPNF¹ 1–8 results" for how the numbers map.
 
+### Dates and places
+
+Every work carries `written`: when and where it was written, roughly, as scholars now place it (`work_context.json`). For example, `{ years: '180–189', place: 'Lyons', region: 'Gaul' }`, with `date_uncertain` or `place_uncertain` when the dating is disputed or the place only proposed, and a `note` where one helps. The date is the work's own, not its translation's or a later compiler's: the *Philocalia* has Origen's dates.
+
+- **Covered:** all 805 works have a date. 81 have no place, because nobody knows where they were written: most of the apocrypha, the Pseudo- works with no agreed home, and the medieval Latin pieces.
+- **Regions:** Italy, Gaul, Spain, North Africa, Egypt, Palestine, Syria, Mesopotamia, Persia, Armenia, Asia Minor, Constantinople, Greece, the Balkans and Cyprus. Places are cities or areas (Carthage, Alexandria, Antioch, Caesarea (Palestine), Nisibis; Edessa).
+- **Filters:** search, quotation checks, Scripture citations and the work list take `from`/`to` (years, BC negative) and `place`. A work counts if its date range reaches the years asked for (from 200 to 250 finds a work of 180–210). A place matches the place or the region, with case and accents ignored (`north africa`, `Lerins`). A work with several proposed places matches each one. `placeCertain` leaves out works whose place is only proposed, and `dateCertain` those whose date is disputed. A work with no date or place drops out of that filter.
+- **Updating:** the importer loads each volume's dates and places with the volume. After editing `work_context.json`, `python3 import_ccel_thml.py --set-context` reloads them all, and `tools/check_context.py` checks the file.
+
+The dates and places come from the standard handbooks and the editors' introductions. They are a guide for searching, not a ruling.
+
+### The two eras
+
+Every volume belongs to one of two eras (`volumes.era`):
+
+- **ANF**: the writers before the Council of Nicaea (325). These are ANF 1–9, plus the extra translations of that time: Irenaeus' *Demonstration* (pearse11), Origen's *Philocalia* (pearse12; compiled later, but Origen's text) and the Marcionite and Anti-Marcionite prologues (pearse07, 08).
+- **NPNF**: the writers from Nicaea on. These are NPNF¹ and NPNF² 1–14 and every other Pearse, archive.org and web volume. Eusebius' *Demonstratio* and *Praeparatio* (pearse13, 14) were written just before 325 but count as NPNF, where his other works are.
+
+By default the ANF series is ANF and every other volume NPNF. A volume written before 325 sets `"era": "ANF"` in its `work_aliases.json` volume entry; the importer records it, and `python3 import_ccel_thml.py --set-eras` rewrites every volume's era from that file without re-importing.
+
+`./build_mcpb.sh` makes three MCP Bundles for Claude Desktop, each with its own copy of the texts. Install one by opening the file, or through Settings ▸ Extensions:
+
+| Bundle | Server | Holds |
+|---|---|---|
+| `fathers-anf.mcpb` (about 35 MB) | Church Fathers: Ante-Nicene | The ANF era only |
+| `fathers-npnf.mcpb` (about 105 MB) | Church Fathers: Nicene and Post-Nicene | The NPNF era only |
+| `fathers-all.mcpb` (about 145 MB) | Church Fathers: ANF and NPNF | Both, with the `era` argument |
+
+- **One era:** install just that bundle.
+- **The whole collection:** install the ANF and NPNF bundles side by side. Each server tells Claude that the other era lives in the other server, and a lookup or quotation it can't find says so.
+- **Everything in one server:** use `fathers-all.mcpb` instead. It ranks search results across both eras at once. Don't install it beside the other two.
+
+Claude Desktop lets you switch each extension on or off, so you can choose per conversation. The bundles run on Claude Desktop's own Node with its built-in SQLite, so they contain no compiled code and work on every platform Claude Desktop runs on. `build_mcpb.sh` fetches the `mcpb` packing tool with `npx`.
+
 ### River Bible module
 
 `./build_river_module.sh` builds the module River installs:
@@ -131,6 +175,10 @@ To install the module:
 
 - **Desktop:** Settings ▸ Modules ▸ Install from File… takes the package. If the package and its `.sha256` are attached to a GitHub release, Install from Address takes `https://github.com/riverstudytools/fathers-lookup/releases/latest/download/fathers-river-module.tar.gz`, and Check for Update then finds later releases.
 - **Website:** `./build_river_module.sh --install /path/to/river-bible/modules`, then restart River.
+
+Each result shows when and where its work was written, with "date disputed" or "place uncertain" where that applies; hover for the note. **Date & place**, beside the era checkboxes, limits the pane to works written in certain years (BC negative), or in a region or place picked from the list, with "Only where the place is certain" to leave out proposed places. The button shows the filter that is on.
+
+The **ANF** and **NPNF** checkboxes at the top choose the era: one, the other or both (at least one stays ticked). They apply to the passage list, search, quotation checks and the list of works; a reference is looked up in either era. The choice is kept with the tab. River's own search box still searches both eras.
 
 The pane follows the passage in view. It lists every place in ANF 1–9 and NPNF¹ and NPNF² 1–14 that cites it, grouped by verse when a range or chapter is open, and uses River's standard numbering, so an LXX psalm finds the English one. "Direct citations only" leaves out "compare" notes and editors' remarks. The other tabs:
 

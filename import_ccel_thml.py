@@ -4,6 +4,8 @@ import_ccel_thml.py — import a CCEL ThML volume (ANF / NPNF) into fathers.sqli
 
 Usage:
     python3 import_ccel_thml.py anf01.xml [--db fathers.sqlite] [--aliases work_aliases.json]
+    python3 import_ccel_thml.py --set-eras [--db fathers.sqlite]   # each volume's era (ANF/NPNF) from the aliases file
+    python3 import_ccel_thml.py --set-context [--db fathers.sqlite]   # each work's date and place from work_context.json
 
 What it records:
   * every paragraph with the printed page it starts on, the page it ends on, and
@@ -388,7 +390,8 @@ CREATE TABLE IF NOT EXISTS volumes (
     vol_num     INTEGER NOT NULL,
     title       TEXT,
     ccel_base   TEXT NOT NULL,         -- 'https://ccel.org/ccel/schaff/anf01'; for a Pearse volume, its page on tertullian.org
-    label       TEXT                   -- how a citation names the volume when not '<series> <vol_num>': 'Crafer 1919'
+    label       TEXT,                  -- how a citation names the volume when not '<series> <vol_num>': 'Crafer 1919'
+    era         TEXT                   -- 'ANF' (written before the Council of Nicaea, 325) or 'NPNF' (after it): see volume_era()
 );
 CREATE TABLE IF NOT EXISTS works (
     work_id     INTEGER PRIMARY KEY,
@@ -404,6 +407,16 @@ CREATE TABLE IF NOT EXISTS work_authorship (   -- works whose authorship is spur
     work_id     INTEGER PRIMARY KEY,
     status      TEXT NOT NULL,         -- spurious | pseudepigraphal | misattributed | disputed | anonymous | mixed | revised
     note        TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS work_context (     -- when and where a work was written, roughly (work_context.json)
+    work_id         INTEGER PRIMARY KEY,
+    year_from       INTEGER,               -- years AD, BC negative: the range it was written in
+    year_to         INTEGER,
+    date_uncertain  INTEGER NOT NULL DEFAULT 0,   -- the dating is seriously disputed
+    place           TEXT,                  -- 'Carthage', 'Antioch; Constantinople' (moved, or more than one proposed)
+    region          TEXT,                  -- 'North Africa', 'Syria; Constantinople'
+    place_uncertain INTEGER NOT NULL DEFAULT 0,   -- the place is proposed, not known
+    note            TEXT
 );
 CREATE TABLE IF NOT EXISTS work_notes (       -- a note every lookup of the work carries (numbering that differs from modern editions)
     work_id     INTEGER PRIMARY KEY,
@@ -1330,6 +1343,10 @@ def migrate(con):
     vcols = {r[1] for r in con.execute("PRAGMA table_info(volumes)")}
     if vcols and "label" not in vcols:
         con.execute("ALTER TABLE volumes ADD COLUMN label TEXT")
+    if vcols and "era" not in vcols:
+        con.execute("ALTER TABLE volumes ADD COLUMN era TEXT")
+        con.execute("UPDATE volumes SET era = CASE series WHEN 'ANF' THEN 'ANF' ELSE 'NPNF' END")
+        print("  note: volumes.era added from the series; run --set-eras to apply work_aliases.json's eras")
     cols = {r[1] for r in con.execute("PRAGMA table_info(paragraphs)")}
     for col, typ in (("note_id", "TEXT"), ("note_anchor", "INTEGER"), ("recension", "TEXT")):
         if cols and col not in cols:
@@ -1432,6 +1449,8 @@ def delete_volume(con, v, rebuild=True):
     con.execute("DELETE FROM work_aliases WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM work_authorship WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM work_notes WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
+    if con.execute("SELECT 1 FROM sqlite_master WHERE name='work_context'").fetchone():
+        con.execute("DELETE FROM work_context WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM chapter_numbers WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM chapter_notes WHERE work_id IN (SELECT work_id FROM works WHERE vol_id=?)", (v,))
     con.execute("DELETE FROM paragraphs WHERE vol_id=?", (v,))
@@ -1441,6 +1460,84 @@ def delete_volume(con, v, rebuild=True):
         con.execute("INSERT INTO paragraphs_fts(paragraphs_fts) VALUES('rebuild')")
 
 
+def volume_era(series, volume):
+    """'ANF' or 'NPNF': the volume's own "era" in work_aliases.json, else ANF for the ANF series and NPNF for the rest."""
+    era = volume.get("era") or ("ANF" if series == "ANF" else "NPNF")
+    if era not in ("ANF", "NPNF"):
+        sys.exit(f"era must be 'ANF' or 'NPNF', not {era!r}")
+    return era
+
+
+def set_eras(con, volumes):
+    """Rewrite every volume's era from work_aliases.json's volumes (no re-import needed)."""
+    rows = con.execute("SELECT vol_id, series, era FROM volumes ORDER BY vol_id").fetchall()
+    changed = 0
+    for vol_id, series, old in rows:
+        era = volume_era(series, volumes.get(vol_id, {}))
+        if era != old:
+            con.execute("UPDATE volumes SET era=? WHERE vol_id=?", (era, vol_id))
+            changed += 1
+    return len(rows), changed
+
+
+CONTEXT_FIELDS = ("date", "date_uncertain", "place", "region", "place_uncertain", "note")
+
+
+def work_context(data, vol_id, slug, author):
+    """A work's date and place from work_context.json: the author's defaults, then the work's own entry over them.
+    Returns {year_from, year_to, date_uncertain, place, region, place_uncertain, note}, or None if the file says
+    nothing about the work; raises ValueError for a region not in the file's list or a malformed date."""
+    base = (data.get("authors") or {}).get(author)
+    own = ((data.get("works") or {}).get(vol_id) or {}).get(slug)
+    if base is None and own is None:
+        return None
+    c = {}
+    for part in (base or {}, own or {}):
+        for k in CONTEXT_FIELDS:
+            if k in part:
+                c[k] = part[k]
+    date = c.get("date")
+    if date is not None and not (isinstance(date, list) and len(date) == 2 and all(isinstance(y, int) for y in date)
+                                 and date[0] <= date[1]):
+        raise ValueError(f"{vol_id}/{slug}: date must be [from, to] in years, from <= to, not {date!r}")
+    regions = set(data.get("regions") or [])
+    for r in (c.get("region") or "").split(";"):
+        if r.strip() and regions and r.strip() not in regions:
+            raise ValueError(f"{vol_id}/{slug}: unknown region {r.strip()!r} (add it to the regions list)")
+    return {
+        "year_from": date[0] if date else None, "year_to": date[1] if date else None,
+        "date_uncertain": 1 if c.get("date_uncertain") else 0,
+        "place": c.get("place") or None, "region": c.get("region") or None,
+        "place_uncertain": 1 if c.get("place_uncertain") else 0,
+        "note": c.get("note") or None,
+    }
+
+
+def load_context(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def set_context(con, data, vol_id=None):
+    """Rewrite work_context for one volume (or all) from work_context.json's data. Returns (works, dated)."""
+    con.executescript(SCHEMA)
+    rows = con.execute("SELECT work_id, vol_id, slug, author FROM works" + (" WHERE vol_id=?" if vol_id else ""),
+                       (vol_id,) if vol_id else ()).fetchall()
+    con.executemany("DELETE FROM work_context WHERE work_id=?", [(r[0],) for r in rows])
+    dated = 0
+    for work_id, v, slug, author in rows:
+        c = work_context(data, v, slug, author)
+        if not c:
+            continue
+        con.execute("INSERT INTO work_context VALUES (?,?,?,?,?,?,?,?)",
+                    (work_id, c["year_from"], c["year_to"], c["date_uncertain"], c["place"], c["region"],
+                     c["place_uncertain"], c["note"]))
+        dated += c["year_from"] is not None
+    return len(rows), dated
+
+
 def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None, numbering=None, chapter_notes=None):
     con = sqlite3.connect(db_path)
     migrate(con)
@@ -1448,8 +1545,8 @@ def write_db(imp, db_path, title, aliases, authors, authorship=None, notes=None,
     v = imp.vol_id
     delete_volume(con, v, rebuild=False)   # replace this volume
 
-    con.execute("INSERT INTO volumes (vol_id, series, vol_num, title, ccel_base, label) VALUES (?,?,?,?,?,?)",
-                (v, imp.series, imp.vol_num, title, imp.ccel_base, getattr(imp, "label", None)))
+    con.execute("INSERT INTO volumes (vol_id, series, vol_num, title, ccel_base, label, era) VALUES (?,?,?,?,?,?,?)",
+                (v, imp.series, imp.vol_num, title, imp.ccel_base, getattr(imp, "label", None), imp.era))
     # author aliases are shared by all volumes; rewrite them from the JSON each time
     con.execute("DELETE FROM author_aliases")
     for author, info in authors.items():
@@ -1632,11 +1729,36 @@ def alias_norm(s):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("xml", help="the ThML file; with --remove, the volume id to remove (pearse06)")
+    ap.add_argument("xml", nargs="?", help="the ThML file; with --remove, the volume id to remove (pearse06)")
     ap.add_argument("--db", default="fathers.sqlite")
     ap.add_argument("--aliases", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "work_aliases.json"))
     ap.add_argument("--remove", action="store_true", help="remove the volume named instead of importing")
+    ap.add_argument("--context", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "work_context.json"))
+    ap.add_argument("--set-context", action="store_true",
+                    help="rewrite every work's date and place from work_context.json instead of importing")
+    ap.add_argument("--set-eras", action="store_true",
+                    help="rewrite every volume's era (ANF/NPNF) from work_aliases.json instead of importing")
     args = ap.parse_args()
+    if args.set_eras:
+        with open(args.aliases, encoding="utf-8") as f:
+            volumes = json.load(f).get("volumes", {})
+        con = sqlite3.connect(args.db)
+        migrate(con)
+        n, changed = set_eras(con, volumes)
+        con.commit()
+        print(f"eras: {n} volumes, {changed} changed")
+        return
+    if args.set_context:
+        con = sqlite3.connect(args.db)
+        try:
+            n, dated = set_context(con, load_context(args.context))
+        except ValueError as e:
+            sys.exit(str(e))
+        con.commit()
+        print(f"context: {n} works, {dated} dated (tools/check_context.py lists the rest)")
+        return
+    if not args.xml:
+        ap.error("give the ThML file to import (or --set-eras, --set-context)")
     if args.remove:
         con = sqlite3.connect(args.db)
         n = con.execute("SELECT COUNT(*) FROM volumes WHERE vol_id=?", (args.xml,)).fetchone()[0]
@@ -1677,6 +1799,7 @@ def main():
     else:
         imp = Importer(book_id, series, vol_num, f"{CCEL}/ccel/{author_id}/{book_id}")
     imp.volume_author = volume.get("author")
+    imp.era = volume_era(series, volume)
     imp.collections = volume.get("collections", {})
     imp.div1_authors = volume.get("div1_authors", {})
     imp.div1_works = volume.get("div1_works", {})
@@ -1759,6 +1882,11 @@ def main():
             print(f"  warning: work_aliases.json names unknown work {slug!r}")
     tag_recensions(imp)
     con = write_db(imp, args.db, title, aliases, authors, authorship, notes, numbering, chapter_notes)
+    try:
+        set_context(con, load_context(args.context), book_id)
+    except ValueError as e:
+        print(f"  warning: work_context.json: {e}")
+    con.commit()
     q = lambda sql: con.execute(sql, (book_id,)).fetchone()[0]
     print(f"{book_id}: {series} vol. {vol_num} — {title}")
     print(f"  pages        {q('SELECT count(*) FROM pages WHERE vol_id=?')}")

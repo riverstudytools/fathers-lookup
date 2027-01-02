@@ -25,7 +25,7 @@ test.after(async () => { await client.close(); });
 test('server advertises its tools and citing rules', async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(),
-    ['list_works', 'lookup_reference', 'scripture_citations', 'search_fathers', 'verify_quote']);
+    ['list_places', 'list_works', 'lookup_reference', 'scripture_citations', 'search_fathers', 'verify_quote']);
   assert.match(client.getInstructions(), /Never give a Fathers quotation from memory/);
 });
 
@@ -121,4 +121,51 @@ test('list_works', async () => {
   assert.ok(r.data.works.some((w) => w.slug === 'the-confessions' && w.author === 'Augustine'));
   assert.ok(r.data.works.some((w) => w.slug === 'against-heresies'));
   assert.ok(r.data.works.some((w) => w.slug === 'the-stromata-or-miscellanies' && w.author === 'Clement of Alexandria'));
+});
+
+test('a server with both eras lets each tool keep to one', async () => {
+  const { tools } = await client.listTools();
+  const withEra = tools.filter((t) => t.inputSchema.properties && t.inputSchema.properties.era).map((t) => t.name).sort();
+  assert.deepEqual(withEra, ['list_works', 'scripture_citations', 'search_fathers', 'verify_quote']);
+  assert.match(client.getInstructions(), /Both eras are here/);
+  const anf = await call('search_fathers', { query: 'glory of God living man', era: 'ANF', limit: 10 });
+  assert.ok(anf.data.results.length > 0 && anf.data.results.every((p) => /\(ANF \d/.test(p.citation)));
+  const w = await call('list_works', { era: 'ANF' });
+  assert.equal(w.data.imported_volumes.length, 13);
+  // an era the schema doesn't know is refused before the tool runs
+  const bad = await client.callTool({ name: 'search_fathers', arguments: { query: 'grace', era: 'medieval' } }).catch((e) => ({ isError: true, e }));
+  assert.ok(bad.isError);
+});
+
+test('search by date and place, and the places list', async () => {
+  const s = await call('search_fathers', { query: 'baptism heretics', place: 'North Africa', from_year: 250, to_year: 260 });
+  assert.ok(s.data.results.length > 0);
+  for (const p of s.data.results) {
+    assert.match(p.written.region, /North Africa/);
+    assert.ok(p.written.year_from <= 260 && p.written.year_to >= 250);
+  }
+  const pl = await call('list_places', {});
+  assert.ok(pl.data.regions.some((r) => r.name === 'Egypt'));
+  assert.match(client.getInstructions(), /"written"/);
+});
+
+test('a server limited to one era (--era) says so and points to the other', async () => {
+  const one = new Client({ name: 'e2e-npnf', version: '0' });
+  await one.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: [path.join(__dirname, '..', 'mcp-server.js'), '--era', 'NPNF'],
+    stderr: 'ignore',
+  }));
+  try {
+    assert.equal(one.getServerVersion().name, 'fathers-npnf');
+    assert.match(one.getInstructions(), /Nicene and Post-Nicene Fathers only/);
+    const { tools } = await one.listTools();
+    assert.ok(tools.every((t) => !(t.inputSchema.properties || {}).era), 'no era argument');
+    const r = await one.callTool({ name: 'verify_quote', arguments: { quote: 'every Church should agree with this Church, on account of its pre-eminent authority' } });
+    const v = JSON.parse(r.content[0].text);
+    assert.notEqual(v.status, 'exact');
+    if (v.status === 'not_found') assert.match(v.era_note, /ANF package/);
+  } finally {
+    await one.close();
+  }
 });

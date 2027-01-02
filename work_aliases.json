@@ -1,5 +1,5 @@
 {
-  "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped.",
+  "_comment": "authors: names a citation may use for an author (key = works.author as imported), with an optional default work for citations like 'Irenaeus 3.3.2'. works: per-volume abbreviations and alternative titles, keyed by work slug. Matching ignores case, punctuation and diacritics; 'Letter to the', 'Epistle to the', 'To the', 'Ad' and 'Ep.' are also tried stripped. volumes.era: 'ANF' (written before the Council of Nicaea, 325) or 'NPNF' (after it); by default the ANF series is ANF and every other volume NPNF, so only a Pearse, archive.org or web volume written before 325 sets \"era\": \"ANF\". The ANF and NPNF MCP packages and River's era checkboxes go by it; `import_ccel_thml.py --set-eras` rewrites every volume's era from this file without re-importing.",
   "volumes": {
     "archive01": {"typed": true, "div_authors": {"w1": "Gelasius", "w2": "Anonymous", "w3": "Nicephorus", "w4": "Athanasius"}, "_comment": "M. R. James 1924: the lists of apocryphal books, each a work"},
     "web01": {"author": "Gregory the Great", "typed": true, "_comment": "the Morals on Job (LF 1844-50, Lectionary Central's transcription), cited by book and section"},
@@ -32,12 +32,12 @@
     "pearse15": {"author": "Eusebius of Caesarea", "typed": true},
     "pearse14": {"author": "Eusebius of Caesarea", "typed": true},
     "pearse13": {"author": "Eusebius of Caesarea", "typed": true},
-    "pearse11": {"author": "Irenæus", "typed": true},
-    "pearse12": {"author": "Origen", "typed": true},
+    "pearse11": {"author": "Irenæus", "typed": true, "era": "ANF", "_comment_era": "Irenaeus (c. 180)"},
+    "pearse12": {"author": "Origen", "typed": true, "era": "ANF", "_comment_era": "Origen's text, compiled c. 360"},
     "pearse10": {"author": "Jerome", "typed": true, "_comment": "Jerome's Vulgate prefaces, one work to a page"},
     "pearse09": {"author": "Anonymous", "typed": true, "_comment": "Phillips' complete text; the same work as ANF 8's Teaching of Addaeus (Cureton)"},
-    "pearse07": {"author": "Anonymous", "typed": true},
-    "pearse08": {"author": "Anonymous", "typed": true},
+    "pearse07": {"author": "Anonymous", "typed": true, "era": "ANF", "_comment_era": "second or third century"},
+    "pearse08": {"author": "Anonymous", "typed": true, "era": "ANF", "_comment_era": "traditionally second century; some date them to the fourth"},
     "pearse05": {"author": "Jerome", "typed": true, "_comment": "Letter 120 only; the same work as NPNF2 6's Letters"},
     "pearse02": {"author": "Photius", "typed": true},
     "pearse03": {"author": "Photius", "typed": true, "_comment": "codex 232 only, in Harnack's translation; the same work as pearse02"},

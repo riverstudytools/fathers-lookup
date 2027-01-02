@@ -29,6 +29,26 @@ function text(v, name, maxLen) {
   return v.trim();
 }
 
+// the era the pane's checkboxes chose: 'ANF' (before the Council of Nicaea), 'NPNF' (from Nicaea on), or both (left out)
+function era(v) {
+  if (v == null || v === '' || v === 'all') return undefined;
+  if (v === 'ANF' || v === 'NPNF') return v;
+  fail(`era must be ANF or NPNF, not '${v}'`);
+}
+
+// the pane's date and place filter: from/to (years, BC negative), place (a place or region), placeCertain
+function whenWhere(a) {
+  const out = {};
+  for (const k of ['from', 'to']) {
+    if (a[k] == null || a[k] === '') continue;
+    out[k] = Number(a[k]);
+    if (!Number.isInteger(out[k]) || out[k] < -1000 || out[k] > 2000) fail(`${k} must be a year, such as 180 (BC negative)`);
+  }
+  if (a.place != null && a.place !== '') out.place = text(a.place, 'place', 100);
+  if (a.placeCertain) out.placeCertain = true;
+  return out;
+}
+
 exports.ops = {
   /**
    * Every place in the Fathers that cites a Bible passage, in standard (English/MT) numbering.
@@ -36,6 +56,10 @@ exports.ops = {
    *   { usfm: 'JHN', chapter: 1 }                                the whole chapter
    *   toChapter        for a range that runs into a later chapter
    *   directOnly       leave out "compare" notes and mentions in editors' remarks
+   *   era              'ANF' or 'NPNF' for one era only (default both)
+   *   from, to         only works written in these years (a work counts if its date range reaches them)
+   *   place            only works written in this place or region ('Carthage', 'North Africa')
+   *   placeCertain     with place: leave out works whose place is only proposed
    *   limit            most citations (default 300, at most 3000); `truncated` says if there were more
    * Citations come in verse order for a range, and in the order of the volumes for one verse.
    */
@@ -53,7 +77,7 @@ exports.ops = {
     const hi = toChapter * 1000 + toVerse;
     if (hi < lo) fail('the range runs backwards');
     const limit = a.limit == null ? 300 : whole(a.limit, 'limit', 1, 3000);
-    const r = fathers.scriptureByKey(usfm, lo, hi, { directOnly: !!a.directOnly, byVerse: lo !== hi, limit });
+    const r = fathers.scriptureByKey(usfm, lo, hi, { directOnly: !!a.directOnly, byVerse: lo !== hi, limit, era: era(a.era), ...whenWhere(a) });
     if (r.error) fail(r.error);
     return {
       usfm, lo, hi,
@@ -74,7 +98,7 @@ exports.ops = {
     return fathers.resolve(ref, opts);
   },
 
-  /** Full-text search: every word must occur; case and diacritics are ignored. */
+  /** Full-text search: every word must occur; case and diacritics are ignored. era, from, to, place: as for forPassage. */
   search(a) {
     a = a || {};
     const q = text(a.q, 'search words', 500);
@@ -82,16 +106,18 @@ exports.ops = {
     if (typeof a.author === 'string' && a.author.trim()) opts.author = a.author.trim();
     if (typeof a.work === 'string' && a.work.trim()) opts.work = a.work.trim();
     if (a.includeNotes) opts.includeNotes = true;
+    opts.era = era(a.era);
+    Object.assign(opts, whenWhere(a));
     const r = fathers.search(q, opts);
     if (r && r.error) fail(r.error);
     return r;
   },
 
-  /** Is this quotation in ANF? status exact | close | loose | not_found, with where it is. */
+  /** Is this quotation in ANF? status exact | close | loose | not_found, with where it is. era, from, to, place: as for forPassage. */
   verify(a) {
     a = a || {};
     const quote = text(a.quote, 'quotation', 5000);
-    return fathers.verify(quote, a.includeNotes ? { includeNotes: true } : {});
+    return fathers.verify(quote, { includeNotes: !!a.includeNotes, era: era(a.era), ...whenWhere(a) });
   },
 
   /** Work and author names a citation may use, for finding citations in running text. */
@@ -99,9 +125,17 @@ exports.ops = {
     return fathers.citationNames();
   },
 
-  /** Every work, with its pages, common abbreviations and any authorship caution. */
-  listWorks() {
-    return fathers.listWorks();
+  /** Every work (of one era, given era), with its pages, common abbreviations and any authorship caution. */
+  listWorks(a) {
+    a = a || {};
+    const r = fathers.listWorks({ era: era(a.era), ...whenWhere(a) });
+    if (r && r.error) fail(r.error);
+    return r;
+  },
+
+  /** The regions and places the works were written in, with how many works each: for the place filter. */
+  places() {
+    return fathers.places();
   },
 
   /**

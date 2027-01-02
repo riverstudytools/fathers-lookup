@@ -11,12 +11,20 @@ README.md describes the files, import settings and results; read it before chang
   replaces it, and reloads that volume's aliases from `work_aliases.json`. After importer changes, check that
   the other volumes' text is unchanged (compare paragraph counts and text length before and after).
 - `work_aliases.json` is formatted by hand: edit it in place, don't re-dump it with a JSON library.
-- Tests: `cd node && npm test`, 362 tests (one skipped unless RIVER_DIR is set). Add a citation case to
+- Tests: `cd node && npm test`, 386 tests (one skipped unless RIVER_DIR is set). Add a citation case to
   `node/test/references.test.js` for every new alias, setting or fix.
 - `tools/verify_sources.js` checks a spreadsheet of citations against the database; the NT-canon workbook lives
   in `../canon-research/` (its map is `tools/canon-research.map.json`). Re-run it after adding texts.
-- Releases: bump `node/package.json`, build with `build_river_module.sh`, publish a GitHub release on
-  riverstudytools/fathers-lookup. Commit, push and release only when asked.
+- Eras: every volume is ANF (before the Council of Nicaea, 325) or NPNF (from it on), `volumes.era`. A new volume
+  written before 325 that is not in the ANF series needs `"era": "ANF"` in its `work_aliases.json` volume entry
+  (`import_ccel_thml.py --set-eras` refreshes every volume). README, *The two eras*.
+- Dates and places: `work_context.json` (hand-formatted) gives every work a date range and, where known, a place and
+  region, with `date_uncertain` / `place_uncertain`. A new volume's works need an entry (a new author needs an
+  author default; an Anonymous work its own); `.venv/bin/python tools/check_context.py` must report 0 problems.
+  `import_ccel_thml.py --set-context` reloads them. README, *Dates and places*.
+- Releases: bump `node/package.json`, build with `build_river_module.sh` and `build_mcpb.sh`, publish a GitHub release
+  on riverstudytools/fathers-lookup with the module, the database and the three `.mcpb` bundles (each with its
+  `.sha256`). Commit, push and release only when asked.
 
 ## Roger Pearse's "Additional Texts" (under way: pilot imported)
 
@@ -56,7 +64,8 @@ Gildas (Williams 1899) waits: the transcription lacks a dozen chapter numbers. R
 
 Adding a work: download, inspect its anchors, page markers and notes page, write its `pearse_works.json` entry, convert
 (read the warnings), check every paragraph's text/editorial class and the chapters against the contents page, add
-aliases, author (also `lookup.py` KNOWN_AUTHORS), a work note if needed, and a test; re-run the canon workbook check.
+aliases, author (also `lookup.py` KNOWN_AUTHORS), a work note if needed, its date and place in `work_context.json`,
+and a test; re-run the canon workbook check.
 
 ### Scope
 
